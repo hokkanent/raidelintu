@@ -12,7 +12,7 @@ Kartta toimii puhelimen ja tietokoneen selaimessa. Se on ilmainen, eikä se vaad
 
 > **Tämä on kokeellinen projekti.** Kartta voi muuttua, toimia väärin tai olla poissa käytöstä ilman ennakkoilmoitusta. Tarkista matkasi aikataulut aina junayhtiöltä.
 
-Nimi tulee siitä, että raiteita katsotaan lintuperspektiivistä. Inspiraationa sovelluksen tekemiseen: [OVNL](https://ovnl.matttimmermans.com), tekijä Matt Timmermans.
+Nimi tulee siitä, että raiteita katsotaan lintuperspektiivistä. Sovelluksen innoittajana on ollut Matt Timmermansin tekemä [OVNL](https://ovnl.matttimmermans.com).
 
 **Sisältö:** [Mihin sitä voi käyttää](#mihin-sitä-voi-käyttää) · [Käyttö](#käyttö) · [Mikä on totta ja mikä kuvitusta](#mikä-on-totta-ja-mikä-kuvitusta) · [Datankulutus](#datankulutus) · [Yksityisyys](#yksityisyys) · [Tunnetut rajoitukset](#tunnetut-rajoitukset) · [Viat ja ideat](#viat-ja-ideat) · [Miten se toimii](#miten-se-toimii) · [Kehittäminen](#kehittäminen) · [Lisenssi](#lisenssi) · [Lähteet](#lähteet)
 
@@ -30,7 +30,7 @@ Nimi tulee siitä, että raiteita katsotaan lintuperspektiivistä. Inspiraationa
 2. Napauta junaa kartalla tai hae juna tai asema haulla.
 3. Paina **Nouse kyytiin** ja valitse näkymä: Ulkoa, Ohjaamo tai Vaunu.
 
-Junaan tai asemalle voi myös linkittää suoraan, esimerkiksi [`#juna=27`](https://hokkanent.github.io/raidelintu/#juna=27) tai [`#asema=TPE`](https://hokkanent.github.io/raidelintu/#asema=TPE). Näppäimistöllä `/` avaa haun ja `Esc` sulkee paneelin tai poistuu kyydistä.
+Yksittäiseen junaan tai asemaan voi myös viitata suoralla linkillä, esimerkiksi [`#juna=27`](https://hokkanent.github.io/raidelintu/#juna=27) tai [`#asema=TPE`](https://hokkanent.github.io/raidelintu/#asema=TPE). Näppäin `/` avaa haun, ja `Esc` sulkee paneelin tai poistuu kyydistä.
 
 ### Junat ja asemat
 
@@ -56,7 +56,7 @@ Ohjaamossa ja vaunussa katsetta käännetään vetämällä. Puhelimella katseen
 
 Aurinko, kuu ja tähdet ovat kartalla oikeilla paikoillaan. Pilvet, sade, lumisade, sumu ja lumipeite tulevat lähimmiltä sääasemilta. Pimeällä junilla on etuvalot, jotka vaihtuvat lyhyiksi toisen junan tullessa vastaan, ja matkustamon ikkunoista tulee valoa radan varteen.
 
-Asetuksista voi
+Asetuksissa voi
 
 - valita valoksi aamun, päivän, illan tai yön
 - poistaa näkyvistä taivaan, sään, ilmakuvat, maaston muodot, puut ja rakennukset
@@ -87,7 +87,7 @@ Jos kokoonpanoa ei ole ilmoitettu, se arvioidaan junatyypin perusteella, ja arvi
 
 ## Datankulutus
 
-Kyydissä ilmakuvat vievät noin 0,3 Mt kilometriltä, jos samaa rataa ei ole ajettu aiemmin. Junatiedot vievät noin 0,1 Mt minuutissa. Maaston korkeudet ladataan vasta lähennettäessä.
+Kyydissä ilmakuvat kuluttavat dataa noin 0,3 Mt kilometriä kohti, jos samaa rataa ei ole katsottu aiemmin. Junatiedot kuluttavat noin 0,1 Mt minuutissa. Maaston korkeudet ladataan vasta lähennettäessä.
 
 Hitaalla laitteella kartta piirretään epätarkempana, jotta liike pysyy sujuvana. Sivua on testattu Chromella automaattisesti, myös puhelimen kokoisena. Sujuvuutta oikeilla puhelimilla ei ole vielä mitattu.
 
@@ -118,7 +118,7 @@ Sivu on pelkkiä staattisia tiedostoja. Omaa palvelinta, tietokantaa tai API-ava
 4. Valitun junan aikataulu ja kokoonpano päivittyvät 30 sekunnin välein, muiden 90 sekunnin välein.
 5. MapLibre GL JS piirtää kartan, maaston ja talot. three.js piirtää samaan kuvaan junat, kiskot, ajolangat ja puut. Junamallit luodaan koodilla, joten mallitiedostoja ei ladata.
 6. Ilmakuvat tulevat näkyviin lähennettäessä, ja tarkan kuvan alla on aina karkeampi kuva. Kyydissä tarkat kuvat haetaan vain radan vierestä, noin 15 sekunnin ajomatkalta eteenpäin ja vaunussa vain ikkunan puolelta. Kuvat säilyvät laitteella noin kuukauden ja vievät enintään noin 45 Mt. Jos kuvia ei saada, alta näkyy piirretty kartta.
-7. Auringon, kuun ja tähtien paikat lasketaan selaimessa. Säähavainnot haetaan 10 minuutin välein ja vain lähennettynä tai kyydissä. Haku koskee aina koko Suomea, joten se ei kerro, mitä aluetta katsot. Yksi haku vie noin 28 kt.
+7. Auringon, kuun ja tähtien paikat lasketaan selaimessa. Säähavainnot haetaan 10 minuutin välein ja vain lähennettynä tai kyydissä. Haku koskee aina koko Suomea, joten se ei kerro, mitä aluetta katsot. Yhden haun koko on noin 28 kt.
 8. Äänitorven ääni (26 kt) ladataan vasta, kun ohjaamo avataan.
 
 ### Käytetyt rajapinnat
@@ -140,7 +140,7 @@ Digitraffic-kutsuissa on otsake `Digitraffic-User: Raidelintu/0.1`, jolla sovell
 
 ## Kehittäminen
 
-Tarvitset Node.js:n (kehitetty versiolla 22).
+Kehittämiseen tarvitaan Node.js. Sovellus on kehitetty versiolla 22.
 
 ```sh
 git clone https://github.com/hokkanent/raidelintu
@@ -196,7 +196,7 @@ Skripti hakee raiteet, ajolangat ja tunnelit Väyläviraston rajapinnasta, liitt
 
 ### Julkaisu
 
-GitHub Pages julkaisee haaran `gh-pages`. Lähdekoodi on haarassa `main`. Päivitys tehdään ajamalla `npm run build` ja viemällä `dist/`-kansion sisältö haaran `gh-pages` juureen. Julkaisu ei tapahdu itsestään, kun `main` muuttuu.
+GitHub Pages julkaisee haaran `gh-pages`. Lähdekoodi on haarassa `main`. Päivitys tehdään suorittamalla `npm run build` ja viemällä `dist/`-kansion sisältö haaran `gh-pages` juureen. Julkaisu ei tapahdu itsestään, kun `main` muuttuu.
 
 Käännös tekee myös sivut `juna/<numero>/`, joista jaetun junan linkki saa esikatselunsa otsikon. GitHub Actions päivittää ne joka yö (`.github/workflows/junasivut.yml`), koska sama numero voi eri päivinä kulkea eri reittiä.
 
@@ -206,7 +206,7 @@ Sama yöajo piirtää junien jakokuvat (`scripts/share-images.mjs`): junan numer
 
 Koodi on [MIT-lisenssillä](LICENSE): sitä saa käyttää, muokata ja jakaa, kun tekijänoikeusilmoitus säilyy mukana.
 
-MIT-lisenssi ei koske tietoaineistoja, vaan niillä on alla luetellut lisenssinsä ja lähde pitää mainita. Äänitorven äänitys `src/horn.mp3` on CC BY 4.0 -lisenssillä. Lähteen mainitseminen koskee myös tiedostoa `public/data/rails.bin`. Se on tehty Väyläviraston aineistosta ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi)) katkaisemalla raiteet vaihteista, yksinkertaistamalla niiden muotoa ja lisäämällä tieto sähköistyksestä ja tunneleista. Repositoriossa olevissa kuvakaappauksissa näkyy samoja aineistoja.
+MIT-lisenssi ei koske tietoaineistoja, vaan niillä on omat, alla luetellut lisenssinsä, ja lähde on mainittava. Äänitorven äänitys `src/horn.mp3` on CC BY 4.0 -lisenssillä. Lähteen mainitseminen koskee myös tiedostoa `public/data/rails.bin`. Se on tehty Väyläviraston aineistosta ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi)) katkaisemalla raiteet vaihteista, yksinkertaistamalla niiden muotoa ja lisäämällä tieto sähköistyksestä ja tunneleista. Repositoriossa olevissa kuvakaappauksissa näkyy samoja aineistoja.
 
 Kirjastojen ja fonttien lisenssit kootaan tiedostoon [licenses.txt](https://hokkanent.github.io/raidelintu/licenses.txt), kun sivu rakennetaan.
 
