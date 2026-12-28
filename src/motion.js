@@ -1,12 +1,14 @@
-import { dist, bearing, clamp } from './geo.js';
+import { dist, bearing, clamp, mLon, M_LAT } from './geo.js';
 
 const SNAP = 90;        // m, GPS-pisteen suurin etäisyys raiteesta
 const TAIL = 1500;      // m, junan taakse säilytettävä reitti
 const AHEAD = 700;      // m, ennakointi viimeisen havainnon ohi
+const SURE = 1.5;       // m, näin lähellä raidetta oleva havainto kertoo raiteen varmasti
+const ASIDE = 2.5;      // m, näin paljon kauempana oleva reitti on väärällä raiteella (raideväli on vähintään noin 4 m)
 
 /** Yhden junan liike: GPS-havainnot sovitetaan raiteille ja paikka lasketaan niiden väliin. */
 export class Motion {
-  constructor(graph) { this.g = graph; this.pos = null; this.fixes = []; this.path = []; this.disp = null; this.offRail = false; }
+  constructor(graph) { this.g = graph; this.pos = null; this.fixes = []; this.path = []; this.disp = null; this.offRail = false; this.aimed = false; }
 
   reset() { this.pos = null; this.fixes = []; this.path = []; this.disp = null; }
 
@@ -16,33 +18,72 @@ export class Motion {
     if (last && f.t <= last.t) return;
     const near = this.g.nearest(f.lon, f.lat, SNAP);
     if (!near.length) return this.free(f, last);
+    f.d = near[0].d;
     if (this.offRail) { this.reset(); this.offRail = false; }
     if (!this.pos || !last) return this.start(f, near, toward);
 
+    if (!this.aimed && toward && f.speed < 4) return this.start(f, near, toward); // määränpää selvisi vasta nyt: käännä seisova juna oikein päin
     const straight = dist(last.lon, last.lat, f.lon, f.lat);
-    if (f.speed < 4 && straight < 35) return this.push(f, last.s); // seisova juna: ohita GPS-kohina
+    const astray = near[0].d < SURE && this.off(f, last.s, straight + 60) > near[0].d + ASIDE;
+    if (f.speed < 4 && straight < 35 && !astray) return this.push(f, last.s); // seisova juna: ohita GPS-kohina
     const targets = [];
     for (const c of near) for (const dir of [0, 1]) {
       const L = this.g.edges[c.e].len;
-      targets.push({ h: c.e * 2 + dir, s: dir ? L - c.s : c.s, cost: (c.d / 4) ** 2 * 10 });
+      targets.push({ h: c.e * 2 + dir, s: dir ? L - c.s : c.s, cost: c.d ** 2 * 8, d: c.d });
     }
     const r = this.g.route(this.pos, targets, straight * 1.6 + 400);
+    if (near[0].d < SURE && (astray || r) && !(r?.target.d <= near[0].d + ASIDE) && this.reroute(f, targets, near[0].d + ASIDE)) return;
+    this.lost = astray ? (this.lost || 0) + 1 : 0;
+    if (this.lost > 2 && straight >= 35) { this.lost = 0; return this.start(f, near, null, bearing(last.lon, last.lat, f.lon, f.lat)); } // väärällä raiteella eikä reittiä oikealle: aloita alusta
+    if (astray && f.speed < 4 && straight < 35) return this.start(f, near, null, this.at(last.s)[2]);
     if (!r || r.len > straight * 1.6 + 250) {
       if (straight < 60) return this.push(f, last.s);
       // Ei jatku eteenpäin: juna on kääntynyt tai havaintojen väli on pitkä.
       return this.start(f, near, null, bearing(last.lon, last.lat, f.lon, f.lat));
     }
-    this.cut(last.s);
-    let s = last.s;
+    this.follow(f, r, last.s);
+  }
+
+  /** Jatka reittiä r matkasta s eteenpäin havaintoon f. */
+  follow(f, r, s) {
+    this.cut(s);
     for (const [h, a, b] of r.steps) if (b > a) for (const p of this.g.slice(h, a, b).slice(1)) s = this.append(p);
     this.pos = { h: r.target.h, s: r.target.s };
     this.push(f, s);
-    this.extend(s);
+    this.extend();
     this.trim();
   }
 
+  /** Juna onkin toisella raiteella: valitse vaihteet uudelleen aiemmasta havainnosta alkaen. Palauttaa, löytyikö reitti. */
+  reroute(f, targets, limit) {
+    const sure = targets.filter(t => t.d <= limit);
+    for (let k = this.fixes.length - 1; k >= 0; k--) {
+      const a = this.fixes[k], d = dist(a.lon, a.lat, f.lon, f.lat); if (!a.pos) continue;
+      const r = this.g.route(a.pos, sure, d * 1.6 + 250); if (!r) continue;
+      const between = this.fixes.splice(k + 1); this.follow(f, r, a.s);
+      const end = this.fixes.pop(); let s = a.s;
+      for (const b of between) { s = Math.min(end.s, Math.max(s, this.nearestS(b, a.s, end.s).s)); this.fixes.push({ ...b, s, pos: null }); }
+      this.fixes.push(end); return true;
+    }
+    return false;
+  }
+
+  /** Reitin lähin kohta matkojen a ja b välillä: { s, d }. */
+  nearestS(f, a, b) {
+    const k = mLon(f.lat), p = this.path; let best = { s: a, d: Infinity };
+    for (let i = 1; i < p.length; i++) {
+      const u = p[i - 1], v = p[i]; if (v[2] < a || u[2] > b) continue;
+      const ax = (u[0] - f.lon) * k, ay = (u[1] - f.lat) * M_LAT, dx = (v[0] - u[0]) * k, dy = (v[1] - u[1]) * M_LAT;
+      const t = clamp(-(ax * dx + ay * dy) / (dx * dx + dy * dy || 1), 0, 1), d = Math.hypot(ax + dx * t, ay + dy * t);
+      if (d < best.d) best = { s: u[2] + (v[2] - u[2]) * t, d };
+    }
+    return best;
+  }
+  /** Havainnon etäisyys nykyisestä reitistä matkan s lähellä. */
+  off(f, s, reach) { return this.nearestS(f, s - reach, s + reach).d; }
+
   start(f, near, toward, brg) {
-    const c = near[0], e = this.g.edges[c.e];
+    const c = near[0], e = this.g.edges[c.e]; this.aimed = !!toward || brg !== undefined;
     let h = c.e * 2;
     if (brg === undefined && toward && dist(f.lon, f.lat, ...toward) > 40) {
       // Kumpi suunta vie lähemmäs seuraavaa asemaa?
@@ -70,7 +111,7 @@ export class Motion {
     this.trim();
   }
 
-  push(f, s) { this.fixes.push({ lon: f.lon, lat: f.lat, t: f.t, v: f.speed / 3.6, s }); if (this.fixes.length > 12) this.fixes.shift(); }
+  push(f, s) { this.fixes.push({ lon: f.lon, lat: f.lat, t: f.t, d: f.d, v: f.speed / 3.6, s, pos: this.offRail ? null : this.pos }); if (this.fixes.length > 12) this.fixes.shift(); }
   append(p) {
     const q = this.path[this.path.length - 1];
     if (!q) { this.path.push([p[0], p[1], 0]); return 0; }
