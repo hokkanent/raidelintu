@@ -201,8 +201,8 @@ function setLens(view) {
   if (!SEAT[view]) { map.setVerticalFieldOfView(FOV); scene.interior.set(null); }
 }
 /** Kuvakulmat myös painikkeista, koska kaikki eivät voi vetää tai nipistää. */
-const ANGLES = { takaa: [24, 78], sivulta: [100, 80], edesta: [205, 78], ylhaalta: [24, 35] }, SEATS = { vasen: -60, eteen: 0, oikea: 60 }, NEAR = { lahella: .6, keski: 1, kaukana: 2.4 };
-const reachOf = () => (innerWidth < 700 ? 95 : 85);
+const ANGLES = { takaa: [24, 78], sivulta: [100, 80], edesta: [205, 78], ylhaalta: [24, 35] }, SEATS = { vasen: -60, eteen: 0, oikea: 60 }, NEAR = { lahella: .5, keski: 1, kaukana: 2.4 };
+const reachOf = () => (innerWidth < 700 ? 190 : 170);
 function setAngle(k) {
   if (k === 'suomi') travel(full().d); else if (k in NEAR) travel(reachOf() * NEAR[k], far() ? 1700 : 500); else if (k in SEATS) { aim.yaw = SEATS[k]; aim.pitch = 0; } else if (k in ANGLES) { [orbit.yaw, orbit.pitch] = ANGLES[k]; stir = performance.now() + 300; if (far()) closer(); }
   else if (k === 'pohjoinen') map.easeTo({ bearing: 0 }); else map.easeTo({ pitch: k === 'vinosti' ? 60 : 0 });
