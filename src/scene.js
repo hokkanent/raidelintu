@@ -10,6 +10,7 @@ import { Precipitation } from './precip.js';
 import { edgesNear } from './railgraph.js';
 import { dist } from './geo.js';
 
+export const WIDEST = 1.5; // näin monta kertaa todellista leveämpänä juna enintään piirretään
 const GAP = .6, MAX_CARS = 420, TREES = 6500, R_TRACK = 1100, R_TREES = 620, AREA_ZOOM = 14;
 
 export class Scene3D {
@@ -70,27 +71,28 @@ export class Scene3D {
     const vb = this.map.getBearing() * Math.PI / 180, vp = this.map.getPitch() * Math.PI / 180, V = new THREE.Vector3(Math.sin(vb) * Math.sin(vp), Math.cos(vb) * Math.sin(vp), -Math.cos(vp));
     let lit = false; this.head.begin(this.lamp);
     for (const t of list) {
-      let s = t.s; const k = t.scale;
+      // Kaukaa katsottuna juna levenee hieman, jotta se erottuu, mutta ei viereisen raiteen päälle. Pituus on aina oikea: muuten perä liikkuisi taaksepäin loitonnettaessa.
+      let s = t.s; const k = Math.min(t.scale, WIDEST);
       if (t.lit && this.lamp > .25) { // valaistut vaunut ensimmäisestä viimeiseen; veturit ja tavaravaunut eivät valaise
         let q = t.s, head = null, tail = 0; for (const [type] of t.cars) { const m = carModel(type); if (m.spec.rows.length) { head ??= q; tail = q - m.len; } q -= m.len + GAP; }
         if (head !== null) { this.spill.update(t.path, head - .8, tail + .8, this.lamp); lit = true; }
       }
       for (let i = 0; i < t.cars.length && n < MAX_CARS; i++) {
-        const [type, flip] = t.cars[i], m = carModel(type), L = m.len * k;
+        const [type, flip] = t.cars[i], m = carModel(type), L = m.len;
         const inset = L * .18, a = t.path.at(s - inset), b = t.path.at(s - L + inset);
-        s -= L + GAP * k; if (!a || !b) continue;
+        s -= L + GAP; if (!a || !b) continue;
         const A = this.local(a[0], a[1], this.ground(a[0], a[1])), B = this.local(b[0], b[1], this.ground(b[0], b[1]));
         F.set(A[0] - B[0], A[1] - B[1], A[2] - B[2]); if (F.lengthSq() < 1) continue; F.normalize();
         X.crossVectors(F, up).normalize(); Z.crossVectors(X, F);
         const o = this.cars[n] || (this.scene.add(this.cars[n] = new THREE.Mesh()), this.cars[n]); n++;
         o.geometry = m.geometry; o.material = m.material; o.visible = true; o.matrixAutoUpdate = false; o.frustumCulled = false;
-        const cx = (A[0] + B[0]) / 2, cy = (A[1] + B[1]) / 2, cz = (A[2] + B[2]) / 2 + .35 * k, d = flip ? -k : k;
-        o.matrix.makeBasis(X.clone().multiplyScalar(d), F.clone().multiplyScalar(d), Z.clone().multiplyScalar(k)).setPosition(cx, cy, cz);
+        const cx = (A[0] + B[0]) / 2, cy = (A[1] + B[1]) / 2, cz = (A[2] + B[2]) / 2 + .35 * k, d = flip ? -1 : 1;
+        o.matrix.makeBasis(X.clone().multiplyScalar(d * k), F.clone().multiplyScalar(d), Z.clone().multiplyScalar(k)).setPosition(cx, cy, cz);
         o.userData.train = t.id;
         const end = i === 0 ? 1 : i === t.cars.length - 1 ? -1 : 0;
         for (const e of t.cars.length === 1 ? [1, -1] : [end]) if (e) {
-          const h = L / 2 + .15 * k, col = e > 0 ? [1, .95, .8] : [1, .08, .04], w = .75 * k;
-          for (const q of [-w, w]) light([cx + F.x * h * e + X.x * q, cy + F.y * h * e + X.y * q, cz + F.z * h * e + 1.35 * k], col, (e > 0 ? (1.5 + 2.5 * this.lamp) * (1 - .45 * t.low * this.lamp) * (1 + 1.1 * (1 - t.low) * this.lamp * Math.max(0, -F.dot(V)) ** 2) : .7 + .9 * this.lamp) * k);
+          const h = L / 2 + .15, col = e > 0 ? [1, .95, .8] : [1, .08, .04], w = .75 * k;
+          for (const q of [-w, w]) light([cx + F.x * h * e + X.x * q, cy + F.y * h * e + X.y * q, cz + F.z * h * e + 1.35 * k], col, (e > 0 ? (1.5 + 2.5 * this.lamp) * (1 - .45 * t.low * this.lamp) * (1 + 1.1 * (1 - t.low) * this.lamp * Math.max(0, -F.dot(V)) ** 2) : .7 + .9 * this.lamp) * t.scale);
           if (e > 0 && this.lamp > .2) {
             const front = new THREE.Vector3(cx + F.x * h, cy + F.y * h, cz + F.z * h);
             if (t.main && this.scenery.visible) this.head.addMain(t.path, t.s, front, F, t.low);
