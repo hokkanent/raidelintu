@@ -30,6 +30,7 @@ Nimi tulee siitä, että raiteita katsotaan lintuperspektiivistä. Sovelluksen i
 2. Sivu avautuu koko Suomen kartalta, ja kamera laskeutuu satunnaisen junan luo. Napautus ohittaa kamera-ajon. Nuolilla pääsee seuraavaan ja edelliseen junaan.
 3. Paina **Juna**, kun etsit tiettyä junaa tai asemaa, lähimpiä asemia tai koko maan karttaa.
 4. Painikkeella **Ohjaamo** siirryt ohjaamoon ja painikkeella **Ulkoa** takaisin.
+5. Kosketa toista junaa, niin näet hetken sen tunnuksen ja reitin. Painikkeella **Hyppää kyytiin** vaihdat siihen. Samat junat ovat luettelona kohdassa **Juna** > **Junat lähellä**.
 
 Yksittäiseen junaan tai asemaan voi myös viitata suoralla linkillä, esimerkiksi [`#juna=27`](https://hokkanent.github.io/raidelintu/#juna=27) tai [`#asema=TPE`](https://hokkanent.github.io/raidelintu/#asema=TPE). Näppäin `/` avaa haun, ja `Esc` sulkee paneelin. Kyydissä kameraa voi kääntää nuolinäppäimillä ja etäisyyttä muuttaa näppäimillä `+` ja `-`.
 

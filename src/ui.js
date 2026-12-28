@@ -26,9 +26,10 @@ export function createUI(app, act) {
   const badge = t => `<span class="badge ${t.cat === 'Commuter' ? 'c' : t.cat === 'Long-distance' ? '' : 'o'}">${esc(t.cat === 'Long-distance' ? shareName(t) : t.line || t.type || '–')}</span>`;
   const late = d => (d === null || d === undefined ? '<span>ei tietoa</span>' : d <= 0 ? '<span class="ok">ajallaan</span>' : `<span class="late">${esc(d)} min myöhässä</span>`);
   const title = t => (t.line ? `${t.line}-juna ${t.num}` : `${{ PYO: 'Yöjuna', S: 'Pendolino', IC: 'InterCity', HDM: 'Taajamajuna', HL: 'Lähijuna' }[t.type] || t.type || 'Juna'} ${t.num}`);
+  const route = t => (t.rows.length ? `${sname(t.rows[0].code)} – ${sname(destination(t.rows))}` : 'Reitti ei ole tiedossa');
   const show = (m, a, html) => {
     const same = mode === m && arg === a, keep = same ? sheet.scrollTop : 0, at = same && sheet.contains(document.activeElement) ? [...sheet.querySelectorAll('button,input,a')].indexOf(document.activeElement) : -1;
-    if (sheet.hidden) opener = document.activeElement; mode = m; arg = a; sheet.innerHTML = html; sheet.hidden = false; sheet.scrollTop = keep; document.body.classList.add('sheet');
+    untag(); if (sheet.hidden) opener = document.activeElement; mode = m; arg = a; sheet.innerHTML = html; sheet.hidden = false; sheet.scrollTop = keep; document.body.classList.add('sheet');
     sheet.querySelector('.x')?.addEventListener('click', close); if (same) { if (at >= 0) sheet.querySelectorAll('button,input,a')[at]?.focus(); } else sheet.querySelector('h2')?.focus();
   };
   const shut = () => { mode = arg = null; clearInterval(timer); sheet.hidden = true; document.body.classList.remove('sheet'); if (opener?.isConnected) opener.focus({ preventScroll: true }); opener = null; };
@@ -70,9 +71,9 @@ export function createUI(app, act) {
 
   /** Juna: haku, kartta, lähimmät asemat, selaus ja asetukset samassa paneelissa. */
   function find() {
-    clearInterval(timer); const n = count();
+    clearInterval(timer); const n = count(), by = act.nearby().length;
     show('find', 0, head('', 'Juna', '') + `<label class="lbl" for="q">Junan numero tai asema</label><input id="q" class="field" type="search" placeholder="Esim. Tampere tai IC 148" autocomplete="off" enterkeyhint="search"><div class="res"></div><p class="sr" role="status" data-n></p>
-      <div class="rows">${row('map', MAP, 'Kaikki junat kartalla', n + ' liikkeellä')}${row('near', NEAR, 'Lähimmät asemat', 'Kysyy sijaintiasi vasta tästä')}${row('dice', DICE, 'Selaa satunnaisia junia', 'Nuolilla junan kyydistä toiseen')}${row('set', SET, 'Asetukset', 'Kuvakulma, valo, sää, junat ja maisema')}${row('about', INFO, 'Tietoja ja lähteet', 'Aineistot, lisenssit ja käyttöohje')}</div>`);
+      <div class="rows">${row('map', MAP, 'Kaikki junat kartalla', n + ' liikkeellä')}${by ? row('by', OUT, 'Junat lähellä', `${by} ${by === 1 ? 'juna' : 'junaa'} tämän junan ympärillä`) : ''}${row('near', NEAR, 'Lähimmät asemat', 'Kysyy sijaintiasi vasta tästä')}${row('dice', DICE, 'Selaa satunnaisia junia', 'Nuolilla junan kyydistä toiseen')}${row('set', SET, 'Asetukset', 'Kuvakulma, valo, sää, junat ja maisema')}${row('about', INFO, 'Tietoja ja lähteet', 'Aineistot, lisenssit ja käyttöohje')}</div>`);
     const f = sheet.querySelector('.field'), res = sheet.querySelector('.res'), rows = sheet.querySelector('.rows');
     f.oninput = () => {
       const q = f.value.trim().toLowerCase().replace(/\s+/g, ' '); rows.hidden = !!q; if (!q) { res.innerHTML = ''; sheet.querySelector('[data-n]').textContent = ''; return; }
@@ -86,8 +87,14 @@ export function createUI(app, act) {
     bindRows();
   }
   const stationRow = s => `<button data-s="${esc(s.code)}"><span>${esc(s.name)}</span><small>${s.d === undefined ? 'kaikki pysähtyvät junat' : s.d < 950 ? Math.round(s.d / 10) * 10 + ' m' : (s.d / 1000).toFixed(s.d < 9950 ? 1 : 0).replace('.', ',') + ' km'}</small></button>`;
-  const rowDo = { map: () => { shut(); act.showMap(); }, near, dice: () => { shut(); act.browse(); }, set: () => layers(), about: () => $('#about').showModal() };
+  const rowDo = { map: () => { shut(); act.showMap(); }, by, near, dice: () => { shut(); act.browse(); }, set: () => layers(), about: () => $('#about').showModal() };
   const bindRows = () => sheet.querySelectorAll('[data-r]').forEach(b => (b.onclick = () => rowDo[b.dataset.r]()));
+  /** Samat junat, jotka voi tunnistaa myös koskettamalla. Luettelo toimii näppäimistöllä ja ruudunlukijalla. */
+  function by() {
+    clearInterval(timer); const list = act.nearby();
+    show('by', 0, head('', 'Junat lähellä', 'Lähin ensin. Valinta vie junan kyytiin') + `<div class="res">${list.map(t => `<button data-t="${esc(t.id)}">${badge(t)}<span>${esc(route(t))}</span><small>${esc(t.num)}</small></button>`).join('') || '<p class="msg">Lähellä ei ole nyt muita junia.</p>'}</div>`);
+    sheet.querySelectorAll('[data-t]').forEach(e => (e.onclick = () => { const t = state.trains.get(e.dataset.t); shut(); if (t) act.startRide(t); else toast('Juna ei enää lähetä sijaintiaan.'); }));
+  }
   function near() {
     if (!navigator.geolocation) return toast('Selain ei anna sijaintia.'); load('Haetaan sijaintia', 'Selain voi kysyä luvan', { wait: 300, who: 'paikka' });
     navigator.geolocation.getCurrentPosition(({ coords: c }) => {
@@ -151,6 +158,7 @@ export function createUI(app, act) {
   viewBtn.onclick = () => {
     if (!state.ride) { const t = state.selected; close(); return t ? act.startRide(t) : act.browse(); }
     if (act.aloft()) { shut(); return act.closer(); }
+    untag();
     state.view = state.view === 'chase' ? 'cab' : 'chase'; if (state.view === 'cab') primeHorn(); $('#toast').hidden = true; if (mode === 'layers') layers(); rideUI();
   };
   const fullName = () => fullBtn.setAttribute('aria-label', isFull() ? 'Poistu koko ruudun tilasta' : 'Koko ruutu'); fullBtn.innerHTML = FULL; fullName();
@@ -195,6 +203,27 @@ export function createUI(app, act) {
     set('[data-kmh]', String(v), `<b>${v}</b> km/h`);
   }
 
+  // ---------- kosketetun junan lappu ----------
+  // Näkyy hetken ja häviää itsestään, mutta ei silloin, kun käyttäjä on juuri siinä (hiiri tai näppäimistö).
+  const tagBox = $('#tag'), TAG_MS = 10e3; let tagged = null, tagT = 0;
+  const untag = () => {
+    if (!tagged) return; clearTimeout(tagT); tagged = null; const had = tagBox.contains(document.activeElement); tagBox.hidden = true; if (had) info.querySelector('[data-b=info]')?.focus({ preventScroll: true }); map.triggerRepaint();
+  };
+  const fade = () => { clearTimeout(tagT); tagT = setTimeout(() => (tagBox.matches(':hover, :focus-within') ? fade() : untag()), TAG_MS); };
+  /** back = kosketuskohta metreinä keulasta, jotta lappu osoittaa siihen, mihin koskettiin. */
+  function tag(t, back) {
+    const own = t === state.ride, name = t.type ? title(t) : 'Juna ' + t.num; tagged = { train: t, back };
+    tagBox.innerHTML = `<div class="who">${badge(t)}<p><b>${esc(route(t))}</b><span>${esc(name)}</span></p></div>${own ? '<p class="own">Olet tämän junan kyydissä</p>' : '<button class="go">Hyppää kyytiin</button>'}<i aria-hidden="true"></i>`;
+    tagBox.setAttribute('aria-label', name); tagBox.style.visibility = 'hidden'; tagBox.hidden = false; $('#toast').hidden = true;
+    $('#tila').textContent = `${name}, ${route(t)}.${own ? ' Olet tämän junan kyydissä.' : ''}`;
+    const go = tagBox.querySelector('.go'); const born = performance.now(); if (go) go.onclick = () => { if (performance.now() - born < 400) return; untag(); act.startRide(t); }; // kaksoisnapautus ei saa viedä vahingossa kyytiin
+    fade(); map.triggerRepaint();
+  }
+  function moveTag(place) {
+    const top = $('#top').getBoundingClientRect().bottom + 4, dock = (cab.hidden ? $('#dock') : cab).getBoundingClientRect(), { x, y, under, tip } = place([tagBox.offsetWidth, tagBox.offsetHeight], { left: 12, right: innerWidth - 12, top, bottom: dock.top - 8 });
+    tagBox.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; tagBox.style.visibility = ''; tagBox.className = tip === null ? '' : under ? 'under' : 'over'; if (tip !== null) tagBox.style.setProperty('--tip', Math.round(tip) + 'px');
+  }
+
   // ---------- palvelun tila ----------
   let link = { state: 'live', at: 0 }; const TELL = { live: 'Live', poikki: 'Yhdistetään', vanha: 'Tiedot myöhässä' };
   const paintStatus = () => info.querySelectorAll('[data-live]').forEach(e => { e.className = 'live ' + link.state; e.textContent = TELL[link.state]; });
@@ -219,7 +248,7 @@ export function createUI(app, act) {
   let tt; function toast(m, ms = 6000) { const e = $('#toast'); e.textContent = m; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => (e.hidden = true), ms); }
   $('#aboutX').onclick = () => $('#about').close(); $('#about').onclick = e => { if (e.target.id === 'about') $('#about').close(); };
   $('#src').onclick = e => { if (!e.target.closest('[href="#tietoja"]')) return; e.preventDefault(); $('#about').showModal(); $('#made').scrollIntoView(); };
-  addEventListener('keydown', e => { if ($('#about').open) return; if (e.key === 'Escape') close(); if (e.key === '/' && e.target.tagName !== 'INPUT') { e.preventDefault(); find(); } });
+  addEventListener('keydown', e => { if ($('#about').open) return; if (e.key === 'Escape') { if (tagged) untag(); else close(); } if (e.key === '/' && e.target.tagName !== 'INPUT') { e.preventDefault(); find(); } });
   rideUI(); set('[data-h]', 'Suomen junat livenä');
-  return { train, station, close, count, toast, ride: rideUI, hud, weather, load, loaded, loading, status, refresh: () => { if (mode === 'train') train(arg); if (state.ride) rideUI(); } };
+  return { tag, untag, moveTag, tagged: () => tagged, train, station, close, count, toast, ride: rideUI, hud, weather, load, loaded, loading, status, refresh: () => { if (mode === 'train') train(arg); if (state.ride) rideUI(); } };
 }

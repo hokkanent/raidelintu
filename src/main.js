@@ -17,7 +17,7 @@ import { fetchLocations, fetchStations, fetchTrains, fetchTrainsById, currentUni
 import { createUI, LOW } from './ui.js';
 import { trainHash, parseHash, notRunning, isPassenger, shareName } from './share.js';
 import { every, until, request, wake, wakeOnReturn } from './net.js'; import { baseProtocol, prefetchBase, retryTiles, setGate } from './tiles.js'; import { decodeOverview } from './overview.js';
-import { clamp, angleDiff, dist, lerp } from './geo.js'; import { dimForMeetings } from './meeting.js';
+import { clamp, angleDiff, dist, lerp } from './geo.js'; import { dimForMeetings } from './meeting.js'; import { pickTrain, placeTag } from './pick.js';
 import { FAR, clampPan, farView, flight, merc, ramp, reachBy, swing, unmerc, unwrap, wholeCountry, zoomOf } from './zoomout.js';
 
 setWorkerUrl(workerUrl); addProtocol('photo', photoProtocol); addProtocol('maasto', heightProtocol); addProtocol('pohja', baseProtocol); wakeOnReturn();
@@ -213,7 +213,7 @@ export function startRide(t, { browse = false, linked = false, station = null } 
   map.stop(); map.setPadding({ top: 0, right: 0, bottom: 0, left: 0 }); map.setMaxPitch(110); fence(false);
   map.setCenterClampedToGround(false); document.body.classList.add('riding'); for (const h of HANDS) map[h].disable();
   // Selatessa osoite pysyy tyhjänä, jotta sivun avaaminen uudelleen antaa taas uuden junan.
-  history.replaceState(null, '', browse ? location.pathname + location.search : trainHash(t));
+  ui.untag(); history.replaceState(null, '', browse ? location.pathname + location.search : trainHash(t));
   ui.ride(); if (from) dive(Math.min(from, full().d), !first); updateLight(true); settle(t, from && !first);
 }
 /** Latausnäkymä pysyy, kunnes juna on paikallaan ja maisema sen ympärillä. */
@@ -233,7 +233,7 @@ async function settle(t, flying) {
 }
 /** Pois kyydistä: koko Suomen kartalle tai annettuun paikkaan. */
 export function stopRide() {
-  if (!state.ride) return; settling++; ui.loaded(); Object.assign(state, { ride: null, selected: null, browse: false, linked: false, station: null, view: 'chase' }); sharpen(follow(null)); trip = null; setLens('chase'); watchTilt(); map.setMaxPitch(MAX_PITCH); fence(true); document.body.classList.remove('riding'); for (const h of HANDS) map[h].enable();
+  if (!state.ride) return; settling++; ui.loaded(); ui.untag(); Object.assign(state, { ride: null, selected: null, browse: false, linked: false, station: null, view: 'chase' }); sharpen(follow(null)); trip = null; setLens('chase'); watchTilt(); map.setMaxPitch(MAX_PITCH); fence(true); document.body.classList.remove('riding'); for (const h of HANDS) map[h].enable();
   history.replaceState(null, '', location.pathname + location.search); map.setCenterClampedToGround(true); ui.ride();
 }
 function showMap() { stopRide(); setGate(true, false); fence(true); map.stop(); map.jumpTo({ ...HOME, pitch: 0, bearing: 0, padding: { top: 0, right: 0, bottom: 0, left: 0 } }); updateLight(true); }
@@ -344,6 +344,33 @@ function drawLabels(list, zoom) {
     cx.fillStyle = c === '#a566c4' ? '#fff' : '#04150c'; cx.fillText(s, x, y + .5); hits.push([x, y, Math.max(w / 2, 20), 20, t]);
   }
 }
+// ---------- junan tunnistus koskettamalla ----------
+let around = []; // juuri piirretyt junat: [{ train, s, scale }]
+const SIGHT = 1200; // m; tätä kauempana juna on taivaanrannassa eikä erotu, joten sitä ei tunnisteta vahingossa
+/** Junan keskiviiva ruudulla keulasta perään; kameran takana ja liian kaukana olevat kohdat jäävät pois. */
+function outline({ train: t, s, scale }) {
+  const W = innerWidth, H = innerHeight, line = [], end = t.length * scale, step = Math.max(12, end / 40), px = H / 2 / Math.tan(map.getVerticalFieldOfView() * Math.PI / 360);
+  const perM = 512 * 2 ** map.getZoom() / (40075016.7 * Math.cos(map.getCenter().lat * Math.PI / 180));
+  for (let back = 0; ; back = Math.min(end, back + step)) {
+    const p = t.motion.at(s - back), q = p && scene.project(p[0], p[1], scene.ground(p[0], p[1]) + 2.2 * scale, W, H);
+    if (q && q[2] / perM < SIGHT * scale) line.push([q[0], q[1], 1.9 * scale * perM * px / q[2], back]); if (back >= end) return line;
+  }
+}
+/** Kosketetun junan lappu. Oman junan sisältä ei omaa junaa voi koskea. */
+function identify(x, y) {
+  const hit = pickTrain(around.filter(o => o.train !== state.ride || state.view === 'chase').map(o => ({ train: o.train, line: outline(o) })), x, y);
+  if (hit) ui.tag(hit.train, hit.back); else ui.untag();
+}
+/** Lappu ja junan korostus kulkevat junan mukana. */
+function followTag() {
+  const g = ui.tagged(); if (!g) return; const o = around.find(q => q.train === g.train); if (!o || far()) return ui.untag();
+  const line = outline(o), i = line.findIndex(p => p[3] >= g.back), b = line[i] || line.at(-1), a = line[i - 1] || b, k = b && b[3] > a[3] ? clamp((g.back - a[3]) / (b[3] - a[3]), 0, 1) : 0;
+  if (!b) return ui.untag(); // juna jäi kameran taakse tai liian kauas
+  cx.lineCap = cx.lineJoin = 'round'; for (const [w, c] of [[6, 'rgb(14 26 51 / .8)'], [3, '#ffd27a']]) { cx.beginPath(); for (const p of line) cx.lineTo(p[0], p[1]); cx.lineWidth = w; cx.strokeStyle = c; cx.stroke(); }
+  ui.moveTag((size, room) => placeTag([lerp(a[0], b[0], k), lerp(a[1], b[1], k)], size, room));
+}
+/** Junat tämän junan ympärillä, lähin ensin: sama tieto kuin koskettamalla, mutta luettelona. */
+const nearby = () => { const p = state.ride?.p; return p && !far() ? around.filter(o => o.train !== state.ride).map(o => [dist(p[0], p[1], o.train.p[0], o.train.p[1]), o.train]).sort((a, b) => a[0] - b[0]).map(o => o[1]).slice(0, 30) : []; };
 let aheadAt = 0;
 let falling = false;
 /** Kamera-ajon ja zoomauksen aikana karttaa ei haeta matkan varrelta, vaan näkyvissä on koko maan kevyt kartta. Kamera-ajossa määränpää haetaan ennakkoon. */
@@ -384,7 +411,7 @@ function frame(now) {
     if (!visible(t) && t !== state.ride && t !== state.selected) continue; list.push(t);
     if (near && dist(t.p[0], t.p[1], c.lng, c.lat) < reach) { setCars(t); solid.push({ id: t.id, path: t.motion, s, cars: t.cars, scale, low: 0, train: t, lit: t === state.ride, main: t === state.ride, d: dist(t.p[0], t.p[1], c.lng, c.lat) }); }
   }
-  dimForMeetings(solid.map(x => x.train), dt); for (const x of solid) x.low = x.train.low;
+  around = solid; dimForMeetings(solid.map(x => x.train), dt); for (const x of solid) x.low = x.train.low;
   // Kartalla tarkat etuvalot saa valittu juna tai muuten lähin.
   if (!state.ride && solid.length) (solid.find(x => x.id === state.selected?.id) || solid.reduce((a, b) => (b.d < a.d ? b : a))).main = true;
   const was = busy; scene.placeTrains(solid); busy = solid.length > 0 || (!!state.ride && near) || scene.precip.active; scene.sky.drift(dt, weather.wind);
@@ -394,19 +421,19 @@ function frame(now) {
     if (up !== aloft()) { up = aloft(); ui.ride(); updateLight(true); }
   }
   if (near || wasNear) { const q = map.getCenter(); if (now - sceneryAt > 250) { sceneryAt = now; const p = state.ride?.p || [q.lng, q.lat]; scene.updateScenery(p[0], p[1], detail()); wasNear = near; } scene.settle(); if (busy || was) map.triggerRepaint(); }
-  drawLabels(list, map.getZoom());
+  drawLabels(list, map.getZoom()); if (state.ride) followTag();
 }
 let sT; const refreshScenery = f => { clearTimeout(sT); sT = setTimeout(() => { const c = state.ride?.p || map.getCenter().toArray(); scene.updateScenery(c[0], c[1], detail(), f); map.triggerRepaint(); }, 350); };
 
 // ---------- käyttöliittymä ----------
-const ui = createUI(app, { startRide, showMap, browse, setAngle, wake, applyOptions, delay, nextStop, colorOf, label, flyToTrain, flyToStation, visible, setCars, toggleTilt, tiltSupported, weatherText, toggleWipers, aloft, closer });
+const ui = createUI(app, { startRide, showMap, browse, setAngle, wake, applyOptions, delay, nextStop, colorOf, label, flyToTrain, flyToStation, visible, setCars, toggleTilt, tiltSupported, weatherText, toggleWipers, aloft, closer, nearby });
 function pad() { const s = $('#sheet'); if (LOW.matches) return { left: s.offsetWidth, bottom: 0 }; return { left: 0, bottom: innerWidth < 760 && !s.hidden ? Math.min(s.offsetHeight, innerHeight * .62) : 0 }; }
 function flyToTrain(t) { const p = t.p || t.motion.at(t.motion.disp || 0); if (p) map.flyTo({ center: [p[0], p[1]], zoom: Math.max(14.8, map.getZoom()), pitch: 55, padding: pad(), duration: 1800 }); }
 function flyToStation(s) { map.flyTo({ center: [s.lon, s.lat], zoom: Math.max(14.6, Math.min(16.5, map.getZoom())), pitch: 55, padding: pad(), duration: 1800 }); }
 map.on('click', e => {
   if (state.ride && trip) return skip();
-  if (state.ride && !aloft()) return;
-  const { x, y } = e.point, h = [...hits].reverse().find(([a, b, w, k]) => Math.abs(a - x) <= w && Math.abs(b - y) <= k);
+  const { x, y } = e.point; if (state.ride && !aloft()) return identify(x, y);
+  const h = [...hits].reverse().find(([a, b, w, k]) => Math.abs(a - x) <= w && Math.abs(b - y) <= k);
   if (h) return ui.train(h[4]);
   const f = map.queryRenderedFeatures([[x - 14, y - 14], [x + 14, y + 14]], { layers: ['station', 'station-dot'] })[0];
   if (f) return ui.station(f.properties.code);
