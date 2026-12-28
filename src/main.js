@@ -3,7 +3,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'; import './style.css';
 import { Map as MapGL, LngLat, setWorkerUrl, addProtocol } from 'maplibre-gl';
 import { photoProtocol, follow } from './photo.js';
 import { followTilt, requestTilt, tiltSupported } from './tilt.js';
-import { heightProtocol, prefetchHeights } from './heights.js';
+import { heightProtocol, levelAlong, prefetchHeights } from './heights.js';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { mapStyle, applyEnvironment, LABELS, OVERVIEW } from './mapstyle.js';
 import { environment, sunMoment, weathered, snowy } from './env.js';
@@ -418,7 +418,7 @@ const styleReady = new Promise(r => map.once('style.load', r));
 // Mikään haku ei jää tekemättä: ne yrittävät itse uudelleen, ja ruudussa lukee, mitä odotetaan.
 let fails = 0; const failed = () => { fails++; }, opened = performance.now(), asked = parseHash(location.hash);
 const STUCK = 12e3, OLD = 20e3; // ms; milloin latauksesta kerrotaan, ettei palvelu vastaa, ja milloin yhteys on poikki
-const railsReady = until(() => request(import.meta.env.BASE_URL + 'data/rails.bin', { timeout: 20000, read: r => r.arrayBuffer() }), { onError: failed }).then(b => { state.graph = scene.graph = new RailGraph(decodeRails(new Uint8Array(b))); });
+const railsReady = until(() => request(import.meta.env.BASE_URL + 'data/rails.bin', { timeout: 20000, read: r => r.arrayBuffer() }), { onError: failed }).then(b => { state.graph = scene.graph = new RailGraph(decodeRails(new Uint8Array(b))); levelAlong(state.graph); });
 const stationsReady = until(fetchStations).then(m => { state.stations = m; ui.refresh(); });
 styleReady.then(() => { map.addLayer(scene, LABELS); applyOptions(); });
 // Avaus alkaa koko Suomen kartalta. Säästötilassa ja ilman liikettä mennään suoraan junaan.

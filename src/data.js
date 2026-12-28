@@ -37,12 +37,16 @@ const units = s => ({
   locos: s.locomotives.map(l => l.locomotiveType),
   order: [...s.locomotives.map(l => [l.location, 0, l.locomotiveType]), ...s.wagons.map(w => [w.location, 1, w.wagonType])].sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]),
 });
+/** Kaikki matkustajajunat, jotka pysähtyvät asemalla: ohi jatkavat, sieltä lähtevät ja sinne päättyvät. */
 export async function fetchBoard(code) {
-  const now = Date.now(), list = await get(`/v1/live-trains/station/${encodeURIComponent(code)}?arrived_trains=0&arriving_trains=0&departed_trains=0&departing_trains=25&include_nonstopping=false`);
+  const now = Date.now(), list = await get(`/v1/live-trains/station/${encodeURIComponent(code)}?arrived_trains=0&arriving_trains=25&departed_trains=0&departing_trains=25&include_nonstopping=false`);
+  return board(list, code, now);
+}
+export function board(list, code, now) {
   return list.filter(t => t.trainCategory === 'Long-distance' || t.trainCategory === 'Commuter').map(t => {
-    const rows = t.timeTableRows.map(row), d = rows.find(r => r.code === code && r.dep && !r.act && (r.est || r.sched) > now - 6e4), stops = rows.filter(r => r.stop);
-    return d && { num: t.trainNumber, date: t.departureDate, line: t.commuterLineID || '', type: t.trainType, cat: t.trainCategory, cancelled: t.cancelled || d.cancelled, to: destination(rows), row: d, stops };
-  }).filter(Boolean).sort((a, b) => a.row.sched - b.row.sched).slice(0, 14);
+    const rows = t.timeTableRows.map(row), here = rows.filter(r => r.code === code && r.stop && !r.act && (r.est || r.sched) > now - 6e4), d = here.find(r => r.dep) || here[0], stops = rows.filter(r => r.stop);
+    return d && { num: t.trainNumber, date: t.departureDate, line: t.commuterLineID || '', type: t.trainType, cat: t.trainCategory, cancelled: t.cancelled || d.cancelled, from: rows[0].code, to: destination(rows), ends: !d.dep, row: d, stops };
+  }).filter(Boolean).sort((a, b) => a.row.sched - b.row.sched).slice(0, 25);
 }
 /** Kehäradan junat päättyvät lähtöasemalleen: näytetään silloin lentoasema. */
 export function destination(rows) {

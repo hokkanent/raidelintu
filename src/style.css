@@ -61,7 +61,7 @@ body.full #info { display:none; }
 .units { display:flex; gap:2px; margin:0 0 14px; } .units i { height:14px; flex:var(--l) 1 0; border-radius:2px; background:var(--uc,var(--vr)); max-width:60px; } .units i:first-child { border-radius:2px 8px 2px 2px; order:9; }
 .unitname { font-size:14px; color:var(--dim); margin-bottom:6px; }
 table { width:100%; border-collapse:collapse; font-family:'Barlow Semi Condensed',Barlow,sans-serif; font-size:17px; font-variant-numeric:tabular-nums; }
-td { padding:9px 0; border-top:1px solid var(--line); vertical-align:middle; } td + td { padding-left:10px; } td.t { width:1%; white-space:nowrap; } td.tr { text-align:right; color:var(--dim); width:1%; white-space:nowrap; }
+td { padding:9px 0; border-top:1px solid var(--line); vertical-align:middle; } td + td { padding-left:10px; } td.nm small { display:block; color:var(--dim); font-size:14px; } td.t { width:1%; white-space:nowrap; } td.tr { text-align:right; color:var(--dim); width:1%; white-space:nowrap; }
 tr.past td { color:var(--dim); } tr.cx .nm,tr.cx .old { text-decoration:line-through; } .old { text-decoration:line-through; color:var(--dim); font-size:15px; margin-right:6px; }
 tr[data-t],tr[data-s] { cursor:pointer; } td button { text-align:left; width:100%; min-height:28px; }
 @media (hover:hover) { tr[data-t]:hover td,.res button:hover { background:var(--ink2); } }
@@ -94,5 +94,5 @@ body.no3d :is(#dock,#load,#src,#top) { display:none; }
   body.full #dock { left:auto; background:none; } body.full .acts button { background:rgb(14 26 51 / .8); }
   #sheet { left:0; right:auto; top:0; bottom:0; width:calc(372px + var(--sl)); max-height:none; border-radius:0; padding:12px 16px max(12px,var(--sb)) calc(16px + var(--sl)); } .head { top:-12px; margin:-12px -16px 0; padding:12px 16px 8px; }
 }
-@media (max-width:365px) { .acts button { font-size:15px; gap:5px; } .acts svg { width:17px; height:17px; } .acts { gap:6px; } .main { gap:8px; } }
+@media (max-width:365px) { .old { display:block; } .acts button { font-size:15px; gap:5px; } .acts svg { width:17px; height:17px; } .acts { gap:6px; } .main { gap:8px; } }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } #load svg { animation:none; transform:translateX(78px); } }
