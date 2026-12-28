@@ -73,7 +73,7 @@ Asetuksissa voi
 
 ### Puhelin vaaka-asennossa
 
-Vaakatilassa tiedot ja painikkeet ovat yhdellä rivillä ruudun alareunassa. Koko ruudun painike pitää näytön päällä. iPhonessa selaimen palkit saa piiloon lisäämällä sivun Safarin jakovalikosta Koti-valikkoon.
+Vaakatilassa tiedot ja painikkeet ovat yhdellä rivillä ruudun alareunassa. Koko ruudun painike piilottaa muut painikkeet ja junan tiedot ja pitää näytön päällä. Sama painike tuo ne takaisin. iPhonessa selaimen palkit saa piiloon lisäämällä sivun Safarin jakovalikosta Koti-valikkoon.
 
 ![Ohjaamo puhelimen vaakatilassa](docs/vaaka.jpg)
 

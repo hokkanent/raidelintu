@@ -1,9 +1,8 @@
-// Koko ruudun tila. iPhonen selaimet eivät anna sivun mennä koko ruudulle, joten siellä piilotetaan vain omat painikkeet ja kortti.
+// Koko ruudun tila. iPhonen selaimet eivät anna sivun mennä koko ruudulle, joten siellä piilotetaan vain omat painikkeet ja tiedot.
 // Näyttö pysyy päällä vain tässä tilassa.
 const root = document.documentElement; let want = false, lock = null;
-export const nativeFull = !!(document.fullscreenEnabled && root.requestFullscreen);
+const nativeFull = !!(document.fullscreenEnabled && root.requestFullscreen);
 export const isFull = () => want;
-export const standalone = () => !!navigator.standalone || matchMedia('(display-mode:standalone)').matches;
 
 async function awake() {
   if (!want || document.hidden || (lock && !lock.released)) return;

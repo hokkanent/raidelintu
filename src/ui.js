@@ -1,6 +1,6 @@
 import { fetchBoard, destination, cleanName } from './data.js';
 import { trainHash, shareUrl, shareName } from './share.js';
-import { enterFull, isFull, leaveFull, nativeFull, standalone } from './full.js';
+import { enterFull, isFull, leaveFull } from './full.js';
 import { hornDown, hornSupported, hornUp, primeHorn } from './horn.js';
 import { dist } from './geo.js';
 const $ = q => document.querySelector(q), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -127,8 +127,8 @@ export function createUI(app, act) {
   function weather() { const p = mode === 'layers' && sheet.querySelector('[data-w]'); if (p) { const s = act.weatherText(); p.textContent = s && 'Nyt ' + s; p.hidden = !s; } }
 
   // ---------- alapalkki ----------
-  // Tiedot ja painikkeet ovat aina näkyvissä. Vain koko ruudun tila piilottaa tiedot.
-  let hinted = false, fullTip = false, hornTip = false, shape = '', hudAt = 0;
+  // Tiedot ja painikkeet ovat aina näkyvissä. Vain koko ruudun tila piilottaa ne.
+  let hinted = false, hornTip = false, shape = '', hudAt = 0;
   const hint = () => { if (hinted || state.view !== 'chase') return; hinted = true; toast(matchMedia('(pointer: coarse)').matches ? 'Voit liikuttaa näkymää sormella. Nipistämällä pääset koko Suomen kartalle asti.' : 'Voit liikuttaa näkymää hiirellä. Rullalla pääset koko Suomen kartalle asti.'); };
   const set = (q, text, html) => { const e = info.querySelector(q); if (!e || e.told === text) return; e.told = text; html ? (e.innerHTML = html) : (e.textContent = text); };
   function rideUI() {
@@ -163,10 +163,7 @@ export function createUI(app, act) {
   };
   const fullName = () => fullBtn.setAttribute('aria-label', isFull() ? 'Poistu koko ruudun tilasta' : 'Koko ruutu'); fullBtn.innerHTML = FULL; fullName();
   new MutationObserver(fullName).observe(document.body, { attributeFilter: ['class'] });
-  fullBtn.onclick = () => {
-    if (isFull()) return leaveFull(); close(); enterFull();
-    if (!nativeFull && !standalone() && !fullTip) { fullTip = true; toast('Selaimen palkit saat pois, kun avaat Raidelinnun Safarissa ja lisäät sen jakovalikosta Koti-valikkoon.', 9000); }
-  };
+  fullBtn.onclick = () => { if (isFull()) return leaveFull(); untag(); close(); enterFull(); };
   $('#findBtn').onclick = () => (mode === 'find' ? close() : find());
   $('#home').onclick = () => { close(); act.browse(); };
   /** Torvi soi niin kauan kuin painiketta pidetään pohjassa. Näppäimistöllä ja ruudunlukijalla tulee yksi töräys. */
@@ -218,6 +215,7 @@ export function createUI(app, act) {
   const fade = () => { clearTimeout(tagT); tagT = setTimeout(() => (tagBox.matches(':hover, :focus-within') ? fade() : untag()), TAG_MS); };
   /** back = kosketuskohta metreinä keulasta, jotta lappu osoittaa siihen, mihin koskettiin. */
   function tag(t, back) {
+    if (isFull()) return; // koko ruudun tilassa ei tuoda painikkeita
     const own = t === state.ride, name = t.type ? title(t) : 'Juna ' + t.num; tagged = { train: t, back };
     tagBox.innerHTML = `<div class="who">${badge(t)}<p><b>${esc(route(t))}</b><span>${esc(name)}</span></p></div>${own ? '<p class="own">Olet tämän junan kyydissä</p>' : '<button class="go">Hyppää kyytiin</button>'}<i aria-hidden="true"></i>`;
     tagBox.setAttribute('aria-label', name); tagBox.style.visibility = 'hidden'; tagBox.hidden = false; $('#toast').hidden = true;
