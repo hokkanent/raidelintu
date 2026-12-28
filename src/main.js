@@ -16,7 +16,7 @@ import { consist, carLength } from './models.js';
 import { fetchLocations, fetchStations, fetchTrains, fetchTrainsById, currentUnits } from './data.js';
 import { createUI, LOW } from './ui.js';
 import { trainHash, parseHash, notRunning, isPassenger, shareName } from './share.js';
-import { every, until, request, wake, wakeOnReturn } from './net.js'; import { baseProtocol, prefetchBase, retryTiles, setGate } from './tiles.js'; import { decodeOverview } from './overview.js';
+import { every, until, request, wake, wakeOnReturn } from './net.js'; import { baseProtocol, openAlong, prefetchBase, retryTiles, setGate } from './tiles.js'; import { decodeOverview } from './overview.js';
 import { clamp, angleDiff, dist, lerp } from './geo.js'; import { dimForMeetings } from './meeting.js'; import { hideGhosts, hidden } from './ghosts.js'; import { pickTrain, placeTag } from './pick.js';
 import { FAR, clampPan, farView, flight, merc, ramp, reachBy, swing, unmerc, unwrap, wholeCountry, zoomOf } from './zoomout.js';
 
@@ -453,7 +453,7 @@ const styleReady = new Promise(r => map.once('style.load', r));
 // Mikään haku ei jää tekemättä: ne yrittävät itse uudelleen, ja ruudussa lukee, mitä odotetaan.
 let fails = 0; const failed = () => { fails++; }, opened = performance.now(), asked = parseHash(location.hash);
 const STUCK = 12e3, OLD = 20e3; // ms; milloin latauksesta kerrotaan, ettei palvelu vastaa, ja milloin yhteys on poikki
-const railsReady = until(() => request(import.meta.env.BASE_URL + 'data/rails.bin', { timeout: 20000, read: r => r.arrayBuffer() }), { onError: failed }).then(b => { state.graph = scene.graph = new RailGraph(decodeRails(new Uint8Array(b))); levelAlong(state.graph); });
+const railsReady = until(() => request(import.meta.env.BASE_URL + 'data/rails.bin', { timeout: 20000, read: r => r.arrayBuffer() }), { onError: failed }).then(b => { state.graph = scene.graph = new RailGraph(decodeRails(new Uint8Array(b))); levelAlong(state.graph); openAlong(state.graph); });
 const stationsReady = until(fetchStations).then(m => { state.stations = m; ui.refresh(); });
 styleReady.then(() => { map.addLayer(scene, LABELS); applyOptions(); });
 // Avaus alkaa koko Suomen kartalta. Säästötilassa ja ilman liikettä mennään suoraan junaan.

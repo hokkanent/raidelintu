@@ -109,7 +109,7 @@ Selain hakee tiedot suoraan palveluista, joten ne näkevät IP-osoitteesi. Kartt
 
 - Ilmakuvat tulevat Kapsin karttapalvelusta, jota ylläpitävät vapaaehtoiset. Ne voivat olla välillä poissa.
 - Pitkissä tunneleissa sijainti voi puuttua. Silloin juna pysähtyy kartalla ja hyppää myöhemmin eteenpäin.
-- Talot ovat laatikoita. Sillat ja tunnelit seuraavat maanpintaa.
+- Talot ovat laatikoita. Jos talon korkeutta ei ole kartta-aineistossa, se piirretään viiden metrin korkuisena. Radan päällä olevien rakennusten aukot ja laiturihallien pylväät on päätelty raiteiden paikoista. Sillat ja tunnelit seuraavat maanpintaa.
 - Busseja, raitiovaunuja ja metroa ei ole.
 
 ## Viat ja ideat

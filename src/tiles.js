@@ -2,6 +2,7 @@
 // Muidenkin lähteiden epäonnistuneet ruudut haetaan uudelleen täältä.
 import { request, until, pause } from './net.js';
 import { OMT_ZOOM } from './overview.js';
+import { openBuildings } from './underpass.js';
 const HOST = 'https://tiles.openfreemap.org/';
 export const TILES = 'pohja://';
 const gate = { low: false, hold: false }, queue = new Set(); let template = '';
@@ -16,13 +17,21 @@ export function allowed(signal, low = false) {
     queue.add(test); signal?.addEventListener('abort', test); test();
   });
 }
+let setGraph; const graph = new Promise(ok => { setGraph = ok; });
+/** Rataverkko on ladattu: radan päällä oleviin rakennuksiin voidaan tehdä aukot (underpass.js). */
+export { setGraph as openAlong };
+async function opened(path, data) {
+  const [, z, x, y] = path.match(/\/(\d+)\/(\d+)\/(\d+)\.pbf/)?.map(Number) || []; if (z !== 14) return data;
+  const g = await graph; try { return openBuildings(g, z, x, y, data); } catch (e) { console.warn(e); return data; }
+}
 const warm = new Map(), read = async r => ({ data: await r.arrayBuffer(), cacheControl: r.headers.get('cache-control'), expires: r.headers.get('expires') });
+const load = async (path, signal) => { const t = await request(HOST + path, { signal, read }); return { ...t, data: await opened(path, t.data) }; };
 /** Määränpään ruudut haetaan jo lennon aikana. points = [lon, lat] */
 export function prefetchBase(points) {
   if (!template) return; const n = 2 ** 14;
   for (const [lon, lat] of points) {
     const path = template.replace('{z}', 14).replace('{x}', Math.floor((lon + 180) / 360 * n)).replace('{y}', Math.floor((1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * n)); if (warm.has(path)) continue;
-    const p = request(HOST + path, { read }); p.catch(() => warm.delete(path)); warm.set(path, p); if (warm.size > 8) warm.delete(warm.keys().next().value);
+    const p = load(path); p.catch(() => warm.delete(path)); warm.set(path, p); if (warm.size > 8) warm.delete(warm.keys().next().value);
   }
 }
 /** MapLibren protokolla pohja://polku */
@@ -34,7 +43,7 @@ export async function baseProtocol({ url, type }, abort) {
   }
   const z = path.match(/\/(\d+)\/\d+\/\d+\.pbf/)?.[1]; if (z) await allowed(signal, z < 9);
   const got = warm.get(path); if (got) { warm.delete(path); try { return await got; } catch { /* haetaan uudelleen */ } }
-  return request(HOST + path, { signal, read });
+  return load(path, signal);
 }
 /** Epäonnistunut ruutu haetaan uudelleen, kunnes se onnistuu tai poistuu näkymästä. */
 export function retryTiles(map) {
