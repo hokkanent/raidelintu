@@ -1,6 +1,7 @@
 // Ilmakuvat Kapsin WMS-palvelusta. Kyydissä tarkimmat ruudut haetaan vain radan vierestä ja ennakkoon, muualla riittää karkeampi kuva.
 // Haetut kuvat jäävät muistiin ja laitteelle, jottei vapaaehtoisten palvelua eikä kävijän liittymää kuormiteta turhaan.
 // Kapsin valmiit karttaruudut (/ortokuva/z/x/y.jpg) ohjaavat osoitteeseen, jonka varmenne ei kelpaa selaimille (tarkistettu 12/2026).
+import { request } from './net.js';
 
 const WMS = 'https://tiles.kartat.kapsi.fi/ortokuva?service=WMS&version=1.1.1&request=GetMap&layers=ortokuva&styles=&srs=EPSG:3857&format=image/jpeg';
 const HALF = 20037508.342789244, MAX = 200; // ruutua muistissa
@@ -19,11 +20,9 @@ async function load(z, x, y, px) {
   if (c) keep(c, url, data.slice(0)).catch(() => {}); // tila voi olla täynnä
   return data;
 }
-async function get(url) {
-  const r = await fetch(url, { signal: AbortSignal.timeout(12000) });
-  if (!r.ok || !/^image/.test(r.headers.get('content-type') || '')) throw new Error('Ilmakuva ' + r.status);
-  return r.arrayBuffer();
-}
+const get = url => request(url, { timeout: 12000, read: r => {
+  if (!/^image/.test(r.headers.get('content-type') || '')) throw new Error('Ilmakuva ' + r.status); return r.arrayBuffer();
+} });
 async function keep(c, url, data) {
   await c.put(url, new Response(data, { headers: { 'content-type': 'image/jpeg', 'x-haettu': Date.now() } })); if (puts++ % 50) return;
   const all = await c.keys(); await Promise.all(all.slice(0, Math.max(0, all.length - KEEP)).map(k => c.delete(k)));

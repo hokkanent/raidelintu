@@ -1,11 +1,12 @@
 // Maaston korkeusruudut. Muisti on yhteinen maastolle ja rinnevarjoille, ja kyydissä seuraavat ruudut haetaan ennakkoon,
 // jottei maa hypähdä karkeasta korkeudesta tarkkaan junan edessä.
+import { request } from './net.js';
 const URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/', MAX = 40; // ruutua muistissa
 export const DEM_ZOOM = 12;
 const tiles = new Map(); // z/x/y -> lupaus
 function tile(k) {
   let p = tiles.get(k); if (p) { tiles.delete(k); tiles.set(k, p); return p; }
-  p = fetch(`${URL}${k}.png`, { signal: AbortSignal.timeout(20000) }).then(r => { if (!r.ok) throw new Error('Korkeusruutu ' + r.status); return r.arrayBuffer(); });
+  p = request(`${URL}${k}.png`, { timeout: 20000, read: r => r.arrayBuffer() });
   p.catch(() => tiles.delete(k)); tiles.set(k, p);
   if (tiles.size > MAX) tiles.delete(tiles.keys().next().value);
   return p;

@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { getPosition, getMoonPosition } from 'suncalc';
 import { clamp } from './geo.js';
+import { Aurora } from './aurora.js';
+import { request, until } from './net.js';
 
 const D = Math.PI / 180;
 /** Ilmansuunta ja korkeus asteina -> yksikkövektori: x itään, y pohjoiseen, z ylös. */
@@ -71,20 +73,21 @@ export class Sky {
         vec3 e=normalize(d); if(e.z<.015) discard; vec2 p=e.xy/(e.z+.16)*.16+drift; float n=texture2D(noise,p).r*.68+texture2D(noise,p*2.7+drift*.6).r*.32;
         float cut=mix(.8,.2,cover), a=smoothstep(cut,cut+.2,n)*smoothstep(.015,.2,e.z); gl_FragColor=vec4(mix(bright,shade,smoothstep(cut,cut+.42,n)),a*min(1.,cover*3.)*.92); }` }));
     this.clouds.frustumCulled = false; this.clouds.visible = false; this.group.add(this.clouds);
+    this.aurora = new Aurora(FAR, cloudNoise); this.aurora.mesh.renderOrder = -9.5; this.group.add(this.aurora.mesh);
     // Tähdet ensin, sitten kuu ja aurinko, pilvet kaiken päälle; puut ja junat piirtyvät omassa järjestyksessään syvyyden mukaan.
     this.sun.renderOrder = -9; this.moon.renderOrder = -8; this.clouds.renderOrder = -7;
   }
   loadStars() {
     if (this.asked) return; this.asked = true;
-    fetch(this.base + 'data/stars.bin').then(r => { if (!r.ok) throw new Error('Tähdet ' + r.status); return r.arrayBuffer(); }).then(b => {
+    until(() => request(this.base + 'data/stars.bin', { read: r => r.arrayBuffer() }), { most: 60000 }).then(b => {
       const s = decodeStars(b), tint = new Float32Array(s.n * 3), g = new THREE.BufferGeometry();
       for (let i = 0; i < s.n; i++) { const t = clamp((s.bv[i] + .2) / 1.8, 0, 1); tint.set([.72 + .28 * Math.min(1, t * 2.2), .82 + .12 * Math.sin(t * 3), 1 - .38 * t], i * 3); }
       g.setAttribute('position', new THREE.BufferAttribute(s.dir, 3)); g.setAttribute('mag', new THREE.BufferAttribute(s.mag, 1)); g.setAttribute('tint', new THREE.BufferAttribute(tint, 3));
       this.stars = new THREE.Points(g, this.starMat); this.stars.frustumCulled = false; this.stars.renderOrder = -10; this.group.add(this.stars); this.onload?.();
-    }).catch(e => { console.warn(e); setTimeout(() => (this.asked = false), 6e4); });
+    });
   }
-  /** @param env valaistus (env.js)  @param cloud pilvisyys 0–1  @param bodies näytetäänkö aurinko, kuu ja tähdet */
-  update(date, lat, lon, env, cloud, bodies) {
+  /** @param env valaistus (env.js)  @param cloud pilvisyys 0–1  @param bodies näytetäänkö aurinko, kuu ja tähdet  @param aurora revontulet 0–1 */
+  update(date, lat, lon, env, cloud, bodies, aurora = 0) {
     this.group.visible = bodies || cloud > .05; const clear = Math.max(0, 1 - cloud * 1.05);
     const sun = getPosition(date, lat, lon), sd = direction(sun.azimuth, sun.altitude), moon = moonAt(date, lat, lon);
     this.sun.visible = bodies && sun.altitude > -5 && clear > 0; this.moon.visible = bodies && moon.alt > -1 && moon.lit > .01 && clear > 0;
@@ -97,6 +100,7 @@ export class Sky {
     const faint = faintest(sun.altitude, moon.alt > 0 ? moon.lit * clear : 0), stars = bodies && faint > -1.5 && clear > 0;
     if (stars) this.loadStars(); if (this.stars) this.stars.visible = stars;
     if (stars) { this.rot.set(...skyRotation(date, lat, lon)); this.starMat.uniforms.faint.value = faint; this.starMat.uniforms.k.value = clear; }
+    this.aurora.set(bodies ? aurora * clear * clamp((-6 - sun.altitude) / 6, 0, 1) : 0); // vain pimeällä, ja pilvet peittävät
     this.clouds.visible = cloud > .05;
     if (this.clouds.visible) {
       const u = this.clouds.material.uniforms; u.noise.value ??= cloudNoise(); u.cover.value = cloud;

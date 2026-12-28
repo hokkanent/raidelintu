@@ -1,6 +1,7 @@
 // Junan äänitorvi: Leipzigissa äänitetty torvi, josta soitetaan alku, silmukassa toistuva keskikohta ja irrotuksen jälkeen kaiku.
 // Äänitys: Garuda1982, https://freesound.org/people/Garuda1982/sounds/543432/, CC BY 4.0. Leikattu, tasattu ja pakattu.
 import url from './horn.mp3?url';
+import { request } from './net.js';
 const LOOP = [.95, 2.05], BLEND = .3, TAIL = 2.24, FADE = .06, SHORTEST = .35, LEVEL = .9; // sekunteja äänitteessä
 
 /** Häivyttää silmukan lopun sen alkua edeltävään ääneen, jotta sauma ei kuulu. */
@@ -24,7 +25,7 @@ export async function prepare(ctx, bytes) {
 let ctx = null, out = null, sound = null, stop = null, held = false, sleep = 0;
 const rest = ms => { clearTimeout(sleep); sleep = setTimeout(() => { if (!held) ctx?.suspend().catch(() => {}); }, ms); };
 /** Ääni haetaan vasta ohjaamossa. Epäonnistunut haku yritetään uudelleen seuraavalla kerralla. */
-const load = () => (sound ||= fetch(url).then(r => { if (!r.ok) throw new Error('Äänitorvi ' + r.status); return r.arrayBuffer(); }).then(b => prepare(ctx, b)).catch(e => { console.warn(e); sound = null; return null; }));
+const load = () => (sound ||= request(url, { read: r => r.arrayBuffer() }).then(b => prepare(ctx, b)).catch(e => { console.warn(e); sound = null; return null; }));
 /** Kutsutaan napautuksesta ennen torven käyttöä: iPhone sallii äänen vasta, kun sormi on kerran noussut ruudulta. */
 export function primeHorn() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;

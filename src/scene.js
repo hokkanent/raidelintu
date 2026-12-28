@@ -240,7 +240,7 @@ export class Scene3D {
     this.glow.material.uniforms.px.value = ppm * (h / 2) / Math.tan(args.fov / 2);
     const cv = this.map.getCanvas(), dpr = cv.width / (cv.clientWidth || cv.width); this.sky.starMat.uniforms.dpr.value = dpr;
     this.precip.render(P, this.camera.projectionMatrixInverse, this.glow.material.uniforms.px.value, dpr, z > 15 || !!this.interior.view, performance.now());
-    this.renderer.resetState(); this.renderer.render(this.scene, this.camera);
+    this.renderer.resetState(); this.sky.aurora.render(this.renderer, performance.now()); this.renderer.render(this.scene, this.camera);
     const c = this.map.getCanvas(); this.interior.render(this.renderer, this.map.getVerticalFieldOfView(), c.width / c.height, c.height);
   }
   /** Projisoi näytölle: [x, y, w] tai null, jos kameran takana. */

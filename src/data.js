@@ -1,12 +1,9 @@
 // Fintraffic / Digitraffic, CC BY 4.0
+import { request } from './net.js';
 const API = 'https://rata.digitraffic.fi/api';
-const HEAD = { 'Digitraffic-User': 'Raidelintu/0.1' };
-async function get(path) {
-  const r = await fetch(API + path, { headers: HEAD });
-  if (!r.ok) throw Object.assign(new Error('Digitraffic ' + r.status), { status: r.status });
-  return r.json();
-}
-export const fetchLocations = () => get('/v1/train-locations/latest/');
+const HEAD = { 'Digitraffic-User': 'Raidelintu/1.0' };
+const get = path => request(API + path, { headers: HEAD });
+export const fetchLocations = () => request(API + '/v1/train-locations/latest/', { headers: HEAD, timeout: 12000 });
 export async function fetchStations() {
   const m = new Map();
   for (const s of await get('/v1/metadata/stations')) if (s.countryCode === 'FI' || s.passengerTraffic)
@@ -28,9 +25,7 @@ export async function fetchTrainsById(date, nums) {
   return graph('trainsByDepartureDate', `(departureDate: "${date}", where: { or: [${nums.map(n => `{ trainNumber: { equals: ${+n} } }`).join(',')}] })`);
 }
 async function graph(root, args) {
-  const r = await fetch(API + '/v2/graphql/graphql', { method: 'POST', headers: { ...HEAD, 'Content-Type': 'application/json' }, body: JSON.stringify({ query: `{ ${root}${args} ${FIELDS} }` }) });
-  if (!r.ok) throw new Error('Digitraffic ' + r.status);
-  const j = await r.json();
+  const j = await request(API + '/v2/graphql/graphql', { timeout: 15000, method: 'POST', headers: { ...HEAD, 'Content-Type': 'application/json' }, body: JSON.stringify({ query: `{ ${root}${args} ${FIELDS} }` }) });
   if (!j.data) throw new Error(j.errors?.[0]?.message || 'GraphQL');
   return j.data[root].map(t => ({
     num: t.trainNumber, date: t.departureDate, line: t.commuterLineid || '', op: t.operator.shortCode, type: t.trainType.name, cat: t.trainType.trainCategory.name,

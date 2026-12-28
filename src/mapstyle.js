@@ -1,3 +1,4 @@
+import { TILES } from './tiles.js';
 const cls = (...c) => ['in', ['get', 'class'], ['literal', c]];
 const z = (...s) => ['interpolate', ['exponential', 1.6], ['zoom'], ...s];
 const name = ['coalesce', ['get', 'name:fi'], ['get', 'name']];
@@ -10,9 +11,9 @@ export function mapStyle(e) {
     paint: { 'text-color': e.label, 'text-halo-color': e.halo, 'text-halo-width': 1.4 },
   });
   return {
-    version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+    version: 8, glyphs: TILES + 'fonts/{fontstack}/{range}.pbf',
     sources: {
-      omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
+      omt: { type: 'vector', url: TILES + 'planet' },
       dem: { type: 'raster-dem', tiles: ['maasto://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 12 },
       dem2: { type: 'raster-dem', tiles: ['maasto://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 12 },
       rails: { type: 'geojson', tolerance: .6, data: { type: 'FeatureCollection', features: [] } },

@@ -1,6 +1,7 @@
 // Oikea sää Ilmatieteen laitoksen avoimista havainnoista (CC BY 4.0). Koko Suomen asemat haetaan kerralla,
 // joten palvelu ei näe, mitä aluetta katsotaan, ja yksi haku riittää 10 minuutiksi.
 import { clamp, dist } from './geo.js';
+import { request } from './net.js';
 const API = 'https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::observations::weather::multipointcoverage&bbox=19,59,32,71&timestep=10';
 const PARAMS = ['t2m', 'n_man', 'wawa', 'vis', 'ri_10min', 'ws_10min', 'wd_10min', 'snow_aws'];
 const STEP = 6e5, REACH = 150e3; // m; kauempana olevaa asemaa ei käytetä
@@ -8,8 +9,8 @@ export const CLEAR = { cloud: 0, rain: 0, snow: 0, fog: 0, depth: 0, temp: null,
 
 const utc = t => new Date(t).toISOString().slice(0, 19) + 'Z';
 export async function fetchWeather(now = Date.now()) {
-  const end = Math.floor(now / STEP) * STEP, r = await fetch(`${API}&parameters=${PARAMS}&starttime=${utc(end - 2 * STEP)}&endtime=${utc(end)}`, { signal: AbortSignal.timeout(20000) });
-  if (!r.ok) throw new Error('Ilmatieteen laitos ' + r.status); return parseWeather(await r.text());
+  const end = Math.floor(now / STEP) * STEP, url = `${API}&parameters=${PARAMS}&starttime=${utc(end - 2 * STEP)}&endtime=${utc(end)}`;
+  return parseWeather(await request(url, { timeout: 20000, read: r => r.text() }));
 }
 /** Asemat ja kunkin suureen tuorein arvo. Vastauksessa on kaksi rinnakkaista taulukkoa: paikat ja arvot. */
 export function parseWeather(xml) {

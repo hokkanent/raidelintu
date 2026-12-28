@@ -1,11 +1,10 @@
-// Ohjaamon ja matkustamon ikkunan reunat. Piirretään kartan päälle omalla kameralla, joka vain kääntyy katseen mukana.
+// Ohjaamon reunat. Piirretään kartan päälle omalla kameralla, joka vain kääntyy katseen mukana.
 import * as THREE from 'three';
 import { Wipers } from './wipers.js';
 
 // w, h: aukon koko (m), d: etäisyys silmästä, y: aukon keskikohta silmään nähden
 const VIEWS = {
   cab: { w: 1.24, h: .84, d: .9, y: -.02, r: .1, wall: '#2b3034', side: '#1b1f22', seal: '#0b0d0e' },
-  window: { w: 1.04, h: .74, d: .72, y: 0, r: .1, wall: '#d3d0c8', side: '#a9a79f', seal: '#1a1d1e' },
 };
 // Ohjaamon sivuseinät (m): x = etäisyys silmästä sivulle, back = seinän takareuna, z = ikkunan keskikohta silmästä taaksepäin.
 const SIDE = { x: 1.05, back: 1.25, z: -.3, w: .9, h: .74, r: .09 };
