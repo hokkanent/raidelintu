@@ -29,3 +29,15 @@ test('juna liikkuu heti ensimmäisestä havainnosta alkaen', () => {
   for (let i = 1; i < at.length; i++) assert.ok(Math.abs(at[i] - at[i - 1] - 75) < 1, at.join());
   const s = run(() => [0, 1000], 1, new Motion(g), 0); assert.equal(s.target(-9000), s.target(0));
 });
+test('väärälle raiteelle osunut juna siirtyy oikealle, kun havainnot kertovat raiteen', () => {
+  // Vaihteen kohdalla havainto on raiteiden välissä, sen jälkeen selvästi viereisellä raiteella.
+  const m = run(i => [i < 11 ? 0 : 4.5, 500 + i * 150], 20); const [x] = m.at(m.fixes.at(-1).s);
+  assert.ok(Math.abs(x - lo(4.5)) * 52000 < .6, 'jäi väärälle raiteelle');
+  for (let i = 1; i < m.fixes.length; i++) assert.ok(m.fixes[i].s >= m.fixes[i - 1].s);
+});
+test('seisova juna korjataan viereiselle raiteelle ja kääntyy, kun määränpää selviää', () => {
+  const m = new Motion(g), add = (x, i, to) => { const [lon, lat] = P(x, 3000); m.addFix({ lon, lat, t: i * 6000, speed: 0 }, to); };
+  add(0, 0); add(4.5, 1); assert.ok(Math.abs(m.at(m.fixes.at(-1).s)[0] - lo(4.5)) * 52000 < .6);
+  const n = new Motion(g); for (const [i, to] of [[0, null], [1, P(0, 0)]]) { const [lon, lat] = P(0, 3000); n.addFix({ lon, lat, t: i * 6000, speed: 0 }, to); }
+  assert.ok(Math.abs(n.at(n.fixes.at(-1).s - 1)[2] - 180) < 5);
+});

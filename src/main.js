@@ -17,7 +17,7 @@ import { fetchLocations, fetchStations, fetchTrains, fetchTrainsById, currentUni
 import { createUI, LOW } from './ui.js';
 import { trainHash, parseHash, notRunning, isPassenger, shareName } from './share.js';
 import { every, until, request, wake, wakeOnReturn } from './net.js'; import { baseProtocol, prefetchBase, retryTiles, setGate } from './tiles.js'; import { decodeOverview } from './overview.js';
-import { clamp, angleDiff, dist, lerp } from './geo.js'; import { dimForMeetings } from './meeting.js';
+import { clamp, angleDiff, dist, lerp } from './geo.js'; import { dimForMeetings } from './meeting.js'; import { hideGhosts, hidden } from './ghosts.js';
 import { FAR, clampPan, farView, flight, merc, ramp, reachBy, swing, unmerc, unwrap, wholeCountry, zoomOf } from './zoomout.js';
 
 setWorkerUrl(workerUrl); addProtocol('photo', photoProtocol); addProtocol('maasto', heightProtocol); addProtocol('pohja', baseProtocol); wakeOnReturn();
@@ -103,7 +103,8 @@ export const visible = t => !(opt.cat === 'kauko' && t.cat !== 'Long-distance') 
 export function delay(t) { let d = null; for (const r of t.rows) { if (r.act && r.diff !== null) d = r.diff; } const n = nextStop(t); return n?.est && n.diff !== null ? n.diff : d; }
 export function nextStop(t) { const i = lastPassed(t); return t.rows.find((r, j) => j > i && r.stop && !r.cancelled && !r.act); }
 const lastPassed = t => { let i = -1; t.rows.forEach((r, j) => { if (r.act) i = j; }); return i; };
-function toward(t) { for (const r of t.rows.slice(lastPassed(t) + 1)) { const s = state.stations.get(r.code); if (s && !(r.dep && !r.act && r === t.rows[lastPassed(t) + 1] && lastPassed(t) >= 0 && t.rows[lastPassed(t)].code === r.code)) return [s.lon, s.lat]; } return null; }
+/** Seuraava asema, jota kohti juna kulkee. Lähtöasema ei kelpaa: sinne päin kääntynyt juna olisi väärin päin. */
+function toward(t) { const i = lastPassed(t), here = t.rows[Math.max(i, 0)]?.code; for (const r of t.rows.slice(i + 1)) { const s = state.stations.get(r.code); if (s && !(r.dep && r.code === here)) return [s.lon, s.lat]; } return null; }
 function train(num, date) {
   const id = idOf(num, date); let t = state.trains.get(id);
   if (!t) state.trains.set(id, t = { id, num, date, line: '', type: '', cat: '', rows: [], sections: [], motion: new Motion(state.graph), speed: 0, seen: 0, cars: null, z: 0 });
@@ -241,7 +242,7 @@ function showMap() { stopRide(); setGate(true, false); fence(true); map.stop(); 
 // ---------- satunnaisten junien selaus ----------
 let trail = [], spot = -1;
 function pick() {
-  const now = Date.now(), ok = [...state.trains.values()].filter(t => t !== state.ride && isPassenger(t) && visible(t) && now - t.seen < 90e3 && !t.motion.offRail);
+  const now = Date.now(), ok = [...state.trains.values()].filter(t => t !== state.ride && isPassenger(t) && visible(t) && now - t.seen < 90e3 && !t.motion.offRail && !hidden(t));
   const moving = ok.filter(t => t.speed > 30 && now - t.seen < 25e3), fresh = moving.filter(t => !trail.slice(-12).includes(t.id)), from = [fresh, moving, ok].find(x => x.length); return from && from[Math.random() * from.length | 0];
 }
 function browse(step = 1) {
@@ -370,7 +371,7 @@ function adapt(dt) {
   slow = slow * .98 + Math.min(dt, .1) * .02; if (slow < .036 || ratio <= 1) return;
   ratio = Math.max(1, ratio * .8); slow = 0; map.setPixelRatio(ratio);
 }
-let last = performance.now(), wokeAt = 0, drawn = 0, sceneryAt = 0, busy = false, wasNear = false, up = false;
+let last = performance.now(), wokeAt = 0, drawn = 0, sceneryAt = 0, busy = false, wasNear = false, up = false, ghostsAt = 0;
 function frame(now) {
   requestAnimationFrame(frame); if (document.hidden || !state.graph) { last = now; return; }
   const zoom = detail(), near = zoom > 13.6 || state.view === 'cab';
@@ -379,9 +380,10 @@ function frame(now) {
   const dt = Math.min(3, (now - last) / 1000); last = drawn = now; if (busy && dt < .5) adapt(dt);
   lag += clamp(goal - lag, -100 * dt, 100 * dt); // viive muuttuu niin hitaasti, etteivät junat pysähdy
   const T = Date.now() - lag, list = [], solid = [], c = map.getCenter(), scale = clamp(2 ** (15.9 - zoom), 1, 4), reach = Math.max(2500, 9e6 / 2 ** (zoom - 3));
+  if (now - ghostsAt > 1000) { ghostsAt = now; hideGhosts([...state.trains.values()], Date.now(), state.ride || state.selected); }
   for (const t of state.trains.values()) {
     const s = t.motion.step(T, dt); if (s === null) continue; t.p = t.motion.at(s); t.scale = scale;
-    if (!visible(t) && t !== state.ride && t !== state.selected) continue; list.push(t);
+    if (t !== state.ride && t !== state.selected && (!visible(t) || hidden(t))) continue; list.push(t);
     if (near && dist(t.p[0], t.p[1], c.lng, c.lat) < reach) { setCars(t); solid.push({ id: t.id, path: t.motion, s, cars: t.cars, scale, low: 0, train: t, lit: t === state.ride, main: t === state.ride, d: dist(t.p[0], t.p[1], c.lng, c.lat) }); }
   }
   dimForMeetings(solid.map(x => x.train), dt); for (const x of solid) x.low = x.train.low;
