@@ -35,7 +35,7 @@ export function createUI(app, act) {
   const close = () => { if (sheet.hidden) return; shut(); if (!state.ride) { state.selected = null; if (location.hash) history.replaceState(null, '', location.pathname + location.search); } map.triggerRepaint(); };
   const head = (b, h, p) => `<div class="head">${b}<div><h2 id="sheetH" tabindex="-1">${h}</h2>${p ? `<p>${p}</p>` : ''}</div><button class="x">Sulje</button></div>`;
   const row = (k, i, t, s) => `<button class="row" data-r="${k}">${i}<span>${t}<small>${s}</small></span>${NEXT}</button>`;
-  const time = (s, e, diff) => (diff > 0 && e ? `<span class="old">${hm(s)}</span><span class="late">${hm(e)}</span>` : hm(s));
+  const time = (s, e, diff) => (diff > 0 && e && hm(e) !== hm(s) ? `<span class="old">${hm(s)}</span><span class="late">${hm(e)}</span>` : hm(s));
 
   function train(t) {
     clearInterval(timer); act.setCars(t); if (!state.ride) { state.selected = t; history.replaceState(null, '', trainHash(t)); }
@@ -53,16 +53,16 @@ export function createUI(app, act) {
   }
   const bindStations = () => sheet.querySelectorAll('[data-s]').forEach(e => (e.onclick = () => { const s = state.stations.get(e.dataset.s); station(e.dataset.s); if (s && !state.ride) act.flyToStation(s); }));
 
-  /** Aseman lähtevät junat. Junan valinta vie suoraan kyytiin, ja tiedoissa näkyy, milloin juna on tällä asemalla. */
+  /** Asemalla pysähtyvät junat suunnasta riippumatta. Junan valinta vie suoraan kyytiin, ja tiedoissa näkyy, milloin juna on tällä asemalla. */
   async function station(code) {
     clearInterval(timer); if (!state.ride) { state.selected = null; history.replaceState(null, '', '#asema=' + encodeURIComponent(code)); }
-    const h = head('', esc(sname(code)), 'Lähtevät junat'); show('station', code, h); load('Ladataan lähtöjä', sname(code), { wait: 300, who: 'taulu' }); let got = 0;
+    const h = head('', esc(sname(code)), 'Kaikki asemalla pysähtyvät junat'); show('station', code, h); load('Ladataan aseman junia', sname(code), { wait: 300, who: 'taulu' }); let got = 0;
     const ask = async () => {
       try {
         const list = await fetchBoard(code); if (mode !== 'station' || arg !== code) return; got = Date.now();
-        show('station', code, h + (list.length ? `<table>${list.map(t => `<tr data-t="${esc(t.date)}/${esc(t.num)}" class="${t.cancelled ? 'cx' : ''}"><td class="t">${time(t.row.sched, t.row.est, t.row.diff)}</td><td class="t">${badge(t)}</td><td class="nm"><button>${esc(sname(t.to))}</button></td><td class="tr">${t.cancelled ? '<span class="bad">peruttu</span>' : t.row.track ? 'raide ' + esc(t.row.track) : ''}</td></tr>`).join('')}</table>` : '<p class="msg">Asemalta ei lähde junia lähiaikoina.</p>'));
+        show('station', code, h + (list.length ? `<table>${list.map(t => `<tr data-t="${esc(t.date)}/${esc(t.num)}" class="${t.cancelled ? 'cx' : ''}"><td class="t">${time(t.row.sched, t.row.est, t.row.diff)}</td><td class="t">${badge(t)}</td><td class="nm"><button>${esc(sname(t.from))} – ${esc(sname(t.to))}</button>${t.ends ? '<small>Päättyy tänne</small>' : ''}</td><td class="tr">${t.cancelled ? '<span class="bad">peruttu</span>' : t.row.track ? 'raide ' + esc(t.row.track) : ''}</td></tr>`).join('')}</table>` : '<p class="msg">Asemalla ei pysähdy junia lähiaikoina.</p>'));
         sheet.querySelectorAll('[data-t]').forEach(e => (e.onclick = () => { const t = state.trains.get(e.dataset.t); if (t) { shut(); act.startRide(t, { station: code }); } else toast('Juna ei ole vielä liikkeellä.'); }));
-      } catch { if (mode === 'station' && arg === code && !got) show('station', code, h + '<p class="msg">Lähtöjä ei saatu haettua. Yritämme itse uudelleen.</p>'); }
+      } catch { if (mode === 'station' && arg === code && !got) show('station', code, h + '<p class="msg">Aseman junia ei saatu haettua. Yritämme itse uudelleen.</p>'); }
       finally { loaded('taulu'); }
     };
     ask(); timer = setInterval(() => !document.hidden && Date.now() - got > 29e3 && ask(), 10e3);
@@ -71,22 +71,21 @@ export function createUI(app, act) {
   /** Juna: haku, kartta, lähimmät asemat, selaus ja asetukset samassa paneelissa. */
   function find() {
     clearInterval(timer); const n = count();
-    show('find', 0, head('', 'Juna', '') + `<label class="lbl" for="q">Junan numero, asema tai määränpää</label><input id="q" class="field" type="search" placeholder="Esim. Tampere tai IC 148" autocomplete="off" enterkeyhint="search"><div class="res"></div><p class="sr" role="status" data-n></p>
+    show('find', 0, head('', 'Juna', '') + `<label class="lbl" for="q">Junan numero tai asema</label><input id="q" class="field" type="search" placeholder="Esim. Tampere tai IC 148" autocomplete="off" enterkeyhint="search"><div class="res"></div><p class="sr" role="status" data-n></p>
       <div class="rows">${row('map', MAP, 'Kaikki junat kartalla', n + ' liikkeellä')}${row('near', NEAR, 'Lähimmät asemat', 'Kysyy sijaintiasi vasta tästä')}${row('dice', DICE, 'Selaa satunnaisia junia', 'Nuolilla junan kyydistä toiseen')}${row('set', SET, 'Asetukset', 'Kuvakulma, valo, sää, junat ja maisema')}${row('about', INFO, 'Tietoja ja lähteet', 'Aineistot, lisenssit ja käyttöohje')}</div>`);
     const f = sheet.querySelector('.field'), res = sheet.querySelector('.res'), rows = sheet.querySelector('.rows');
     f.oninput = () => {
       const q = f.value.trim().toLowerCase().replace(/\s+/g, ' '); rows.hidden = !!q; if (!q) { res.innerHTML = ''; sheet.querySelector('[data-n]').textContent = ''; return; }
       const st = [...state.stations.values()].filter(s => s.passenger && s.name.toLowerCase().includes(q)).sort((a, b) => a.name.toLowerCase().indexOf(q) - b.name.toLowerCase().indexOf(q) || a.name.localeCompare(b.name, 'fi')).slice(0, 6);
-      const to = t => sname(destination(t.rows)).toLowerCase(), all = [...state.trains.values()].filter(t => t.type);
-      const byNum = all.filter(t => `${t.type} ${t.num}`.toLowerCase().startsWith(q) || `${t.type}${t.num}`.toLowerCase().startsWith(q) || String(t.num).startsWith(q) || t.line.toLowerCase() === q);
-      const tr = [...new Set([...byNum, ...(q.length > 2 ? all.filter(t => to(t).startsWith(q)) : [])])].slice(0, 10);
+      const all = [...state.trains.values()].filter(t => t.type);
+      const tr = all.filter(t => `${t.type} ${t.num}`.toLowerCase().startsWith(q) || `${t.type}${t.num}`.toLowerCase().startsWith(q) || String(t.num).startsWith(q) || t.line.toLowerCase() === q).slice(0, 10);
       res.innerHTML = st.slice(0, tr.length ? 3 : 6).map(stationRow).join('') + tr.map(t => `<button data-t="${esc(t.id)}">${badge(t)}<span>${esc(sname(t.rows[0]?.code))} – ${esc(sname(destination(t.rows)))}</span><small>${esc(t.num)}</small></button>`).join('') || '<p class="msg">Ei osumia. Haku löytää asemat ja nyt liikkeellä olevat junat.</p>';
       sheet.querySelector('[data-n]').textContent = `${st.length + tr.length} osumaa`;
       res.querySelectorAll('[data-t]').forEach(e => (e.onclick = () => { const t = state.trains.get(e.dataset.t); if (t) { shut(); act.startRide(t); } })); bindStations();
     };
     bindRows();
   }
-  const stationRow = s => `<button data-s="${esc(s.code)}"><span>${esc(s.name)}</span><small>${s.d === undefined ? 'asema' : s.d < 950 ? Math.round(s.d / 10) * 10 + ' m' : (s.d / 1000).toFixed(s.d < 9950 ? 1 : 0).replace('.', ',') + ' km'}</small></button>`;
+  const stationRow = s => `<button data-s="${esc(s.code)}"><span>${esc(s.name)}</span><small>${s.d === undefined ? 'kaikki pysähtyvät junat' : s.d < 950 ? Math.round(s.d / 10) * 10 + ' m' : (s.d / 1000).toFixed(s.d < 9950 ? 1 : 0).replace('.', ',') + ' km'}</small></button>`;
   const rowDo = { map: () => { shut(); act.showMap(); }, near, dice: () => { shut(); act.browse(); }, set: () => layers(), about: () => $('#about').showModal() };
   const bindRows = () => sheet.querySelectorAll('[data-r]').forEach(b => (b.onclick = () => rowDo[b.dataset.r]()));
   function near() {

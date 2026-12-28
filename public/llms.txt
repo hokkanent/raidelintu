@@ -11,7 +11,7 @@
 
 - Long-distance, commuter and freight trains and shunting work across Finland, whenever a position is available
 - For each train: route, stops, platforms, speed, delay and composition
-- For each station: departing trains
+- For each station: all passenger trains stopping there, in any direction
 - Aerial photos, terrain and 3D buildings. Sun, moon and stars are at their real positions, and clouds, rain, fog, snowfall and snow cover follow current observations. Northern lights appear in the night sky where magnetometer readings show disturbance
 - Trains only: no buses, trams or metro
 
