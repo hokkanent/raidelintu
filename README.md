@@ -27,7 +27,7 @@ Nimi tulee siitä, että raiteita katsotaan lintuperspektiivistä. Sovelluksen i
 ## Käyttö
 
 1. Avaa [Raidelintu](https://hokkanent.github.io/raidelintu/).
-2. Sivu avautuu satunnaisen junan kyytiin. Nuolilla pääsee seuraavaan ja edelliseen junaan.
+2. Sivu avautuu koko Suomen kartalta, ja kamera laskeutuu satunnaisen junan luo. Napautus ohittaa kamera-ajon. Nuolilla pääsee seuraavaan ja edelliseen junaan.
 3. Paina **Juna**, kun etsit tiettyä junaa tai asemaa, lähimpiä asemia tai koko maan karttaa.
 4. Painikkeella **Ohjaamo** siirryt ohjaamoon ja painikkeella **Ulkoa** takaisin.
 
@@ -45,7 +45,8 @@ Kyydissä on jaa-painike. Linkki vie juuri tämän päivän junaan, ja matkustaj
 
 ### Kyydissä
 
-- Ulkoa kameraa kierretään junan ympäri vetämällä. Etäisyyttä muutetaan nipistämällä tai hiiren rullalla. Kuvakulman ja etäisyyden voi valita myös asetusten painikkeilla.
+- Ulkoa kameraa kierretään junan ympäri vetämällä. Etäisyyttä muutetaan nipistämällä tai hiiren rullalla, junan vierestä koko Suomen karttaan asti. Kaukana vetäminen siirtää karttaa, ja painike **Kyytiin** palauttaa junan luo. Kuvakulman ja etäisyyden voi valita myös asetusten painikkeilla.
+- Kun juna vaihtuu, kamera laskeutuu uuden junan luo koko Suomen yltä, jotta näkee, missä juna kulkee. Alle 40 kilometrin päässä olevaan junaan siirrytään suoraan. Jos laitteessa on valittu liikkeen vähentäminen tai datan säästö, kamera-ajoja ei ole.
 - Ohjaamosta näkee radan kuljettajan paikalta. Siellä on painikkeet pyyhkijöille ja äänitorvelle. Torvi soi niin kauan kuin painiketta pitää pohjassa, mutta puhelimen äänetön tila voi mykistää sen. Vesi- ja lumisateella tuulilasiin tulee pisaroita.
 
 Ohjaamossa katsetta käännetään vetämällä. Puhelimella katseen voi kytkeä seuraamaan myös laitteen kallistusta.
@@ -93,7 +94,7 @@ Jos kokoonpanoa ei ole ilmoitettu, se arvioidaan junatyypin perusteella, ja arvi
 
 ## Datankulutus
 
-Avaus junan kyytiin vie noin 2–3 Mt ensimmäisen puolen minuutin aikana. Kyydissä ilmakuvat kuluttavat dataa noin 0,3 Mt kilometriä kohti, jos samaa rataa ei ole katsottu aiemmin. Junatiedot kuluttavat noin 0,1 Mt minuutissa. Maaston korkeudet ladataan vasta lähennettäessä.
+Avaus junan kyytiin vie noin 2–3 Mt ensimmäisen puolen minuutin aikana. Kyydissä ilmakuvat kuluttavat dataa noin 0,3 Mt kilometriä kohti, jos samaa rataa ei ole katsottu aiemmin. Junatiedot kuluttavat noin 0,1 Mt minuutissa. Nopea loitonnus junasta koko Suomen karttaan vie noin 2 Mt, ja pysähtyminen matkan varrella enemmän. Koko maan kuva piirretään omasta 33 kt:n tiedostosta, eikä kamera-ajon aikana haeta karttaa matkan varrelta. Maaston korkeudet ladataan vasta lähennettäessä.
 
 Hitaalla laitteella kartta piirretään epätarkempana, jotta liike pysyy sujuvana. Sivua on testattu Chromella automaattisesti, myös puhelimen kokoisena. Sujuvuutta oikeilla puhelimilla ei ole vielä mitattu.
 
@@ -169,6 +170,8 @@ Osoitteen loppuun lisätty `?debug` tuo kartan tilan selaimen konsoliin nimellä
 | `src/main.js` | Käynnistys, junien tila, kamera ja nimilaput |
 | `src/data.js` | Digitrafficin rajapinnat |
 | `src/net.js`, `src/tiles.js` | Hakujen aikarajat ja uudelleenyhdistäminen, kartan ruudut |
+| `src/zoomout.js` | Loitonnus koko Suomeen ja kamera-ajot |
+| `src/overview.js` | Koko maan kevyt kartta |
 | `src/motion.js` | Sijaintien sovitus raiteille ja liikkeen laskenta |
 | `src/railgraph.js`, `src/railcodec.js` | Rataverkko, reitinhaku ja tiivis tiedostomuoto |
 | `src/models.js` | Junamallit, kokoonpanot ja puiden muodot |
@@ -196,6 +199,7 @@ Osoitteen loppuun lisätty `?debug` tuo kartan tilan selaimen konsoliin nimellä
 | `public/llms.txt`, `public/sitemap.xml` | Tiivistelmä kielimalleille ja sivukartta |
 | `src/ui.js`, `src/style.css` | Paneelit, haku ja asetukset |
 | `public/data/stars.bin` | Tähdet, noin 1 200 kirkkainta (`scripts/build-stars.mjs`) |
+| `public/data/suomi.json` | Koko maan kartta: vedet, rajat ja kaupungit (`scripts/build-overview.mjs`) |
 | `public/data/rails.bin` | Rataverkko, noin 8 400 raidekilometriä |
 | `public/data/profile.bin` | Radan tasoitettu korkeus (`scripts/build-profile.mjs`) |
 
@@ -222,7 +226,7 @@ Sama yöajo piirtää junien jakokuvat (`scripts/share-images.mjs`): junan numer
 
 Koodi on [MIT-lisenssillä](LICENSE): sitä saa käyttää, muokata ja jakaa, kun tekijänoikeusilmoitus säilyy mukana.
 
-MIT-lisenssi ei koske tietoaineistoja, vaan niillä on omat, alla luetellut lisenssinsä, ja lähde on mainittava. Äänitorven äänitys `src/horn.mp3` on CC BY 4.0 -lisenssillä. Lähteen mainitseminen koskee myös tiedostoa `public/data/rails.bin`. Se on tehty Väyläviraston aineistosta ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi)) katkaisemalla raiteet vaihteista, yksinkertaistamalla niiden muotoa ja lisäämällä tieto sähköistyksestä ja tunneleista. Repositoriossa olevissa kuvakaappauksissa näkyy samoja aineistoja.
+MIT-lisenssi ei koske tietoaineistoja, vaan niillä on omat, alla luetellut lisenssinsä, ja lähde on mainittava. Äänitorven äänitys `src/horn.mp3` on CC BY 4.0 -lisenssillä. Lähteen mainitseminen koskee myös tiedostoa `public/data/rails.bin`. Se on tehty Väyläviraston aineistosta ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi)) katkaisemalla raiteet vaihteista, yksinkertaistamalla niiden muotoa ja lisäämällä tieto sähköistyksestä ja tunneleista. Tiedosto `public/data/suomi.json` on tehty OpenStreetMapin aineistosta yksinkertaistamalla, ja sitä koskee ODbL 1.0. Repositoriossa olevissa kuvakaappauksissa näkyy samoja aineistoja.
 
 Kirjastojen ja fonttien lisenssit kootaan tiedostoon [licenses.txt](https://hokkanent.github.io/raidelintu/licenses.txt), kun sivu rakennetaan.
 
@@ -241,7 +245,7 @@ Samat lähteet luetellaan sovelluksen Tietoja-ikkunassa kohdassa "Millä Raideli
 | [Ortokuvat](https://www.maanmittauslaitos.fi/) 9/2024 (ajankohta Kapsin rajapinnan mukaan) | Ilmakuvat | Maanmittauslaitos, jakelu [Kapsi Internet-käyttäjät ry:n karttapalvelu](https://kartat.kapsi.fi/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi) |
 | [Säähavainnot](https://www.ilmatieteenlaitos.fi/avoin-data) | Pilvet, sade, sumu, tuuli, lämpötila ja lumen syvyys, muokattu | Ilmatieteen laitos | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi) |
 | [Magneettikentän mittaukset](https://www.ilmatieteenlaitos.fi/avoin-data) | Revontulien paikka ja voimakkuus, muokattu | Ilmatieteen laitos | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi) |
-| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Pohjakartan tiedot: maasto, metsät, vedet, tiet, paikannimet ja talot | © OpenStreetMapin tekijät | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Pohjakartan tiedot: maasto, metsät, vedet, tiet, paikannimet ja talot, sekä koko maan kartta (`public/data/suomi.json`), muokattu | © OpenStreetMapin tekijät | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 | [OpenMapTiles](https://openmaptiles.org/) | Pohjakartan ruutujen rakenne | © OpenMapTiles | [Koodi BSD-3-Clause, ulkoasu CC BY 4.0](https://github.com/openmaptiles/openmaptiles/blob/master/LICENSE.md) |
 | [OpenFreeMap](https://openfreemap.org/) | Pohjakartan ruutujen ja kartan fonttien jakelu | OpenFreeMap | [Koodi MIT](https://github.com/hyperknot/openfreemap/blob/main/LICENSE.md) |
 | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | Maaston korkeudet, muokattu: muotoja on pehmennetty ja radan kohta tasoitettu (`public/data/profile.bin`) | Tilezen Joerd, jakelu Amazon Web Services | Useita avoimia lähteitä, [luettelo ja ehdot](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |

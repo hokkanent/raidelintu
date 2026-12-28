@@ -104,7 +104,8 @@ export class Motion {
   target(t) {
     const f = this.fixes, n = f.length;
     if (!n) return null;
-    if (t <= f[0].t) return f[0].s;
+    // Ennen ensimmäistä havaintoa juna tulee paikalle ilmoittamaansa vauhtia, jottei se seiso, kun kyytiin juuri noustiin.
+    if (t <= f[0].t) return Math.max(f[0].s - f[0].v * Math.min((f[0].t - t) / 1000, 30), Math.min(f[0].s, this.path[0][2] + 5));
     for (let i = n - 1; i > 0; i--) if (t >= f[i - 1].t && t < f[i].t) {
       const a = f[i - 1], b = f[i], T = (b.t - a.t) / 1000, u = (t - a.t) / 1000 / T, ds = b.s - a.s;
       // Monotoninen Hermite: nopeudet rajataan, ettei juna peruuta.

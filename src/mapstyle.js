@@ -16,7 +16,8 @@ export function mapStyle(e) {
     version: 8, glyphs: TILES + 'fonts/{fontstack}/{range}.pbf',
     sources: {
       omt: { type: 'vector', url: TILES + 'planet' },
-      dem: { type: 'raster-dem', tiles: ['maasto://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 512, maxzoom: 12 },
+      dem: { type: 'raster-dem', tiles: ['maasto://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 12 },
+      // Rinnevarjoille riittää karkeampi ruutu. Maastolle ei: sen ruutukoko määrää myös, kuinka isoille kuville kartta piirretään (512 yli kaksinkertaistaisi piirtotyön).
       dem2: { type: 'raster-dem', tiles: ['maasto://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 512, maxzoom: 12 },
       rails: { type: 'geojson', tolerance: .6, data: { type: 'FeatureCollection', features: [] } },
       photoBase: { type: 'raster', tiles: ['photo://{z}/{x}/{y}'], tileSize: 512, minzoom: 11, maxzoom: 15, bounds: [19, 59.4, 31.7, 70.2] },

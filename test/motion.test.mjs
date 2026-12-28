@@ -24,3 +24,8 @@ test('haara valitaan havaintojen mukaan', () => { const m = run(i => { const y =
 test('kääntyminen takaisin', () => { const m = run(i => [0, i < 8 ? 1000 + i * 150 : 2050 - (i - 7) * 150], 14); const a = m.at(m.fixes.at(-1).s); assert.ok(Math.abs(a[2] - 180) < 5, a[2]); });
 test('seisova juna ei vaella', () => { const m = run(i => [i % 3 * 5, 1000 + (i % 4) * 8], 10, new Motion(g), 0); assert.equal(m.fixes[0].s, m.fixes.at(-1).s); });
 test('radan ulkopuolella', () => { const m = run(i => [3000, 1000 + i * 150], 5); assert.ok(m.offRail && m.step(20000, .1) > 0); });
+test('juna liikkuu heti ensimmäisestä havainnosta alkaen', () => {
+  const m = run(i => [0, 1000 + i * 150], 1); const at = [-9000, -6000, -3000, 0, 3000].map(t => m.target(t));
+  for (let i = 1; i < at.length; i++) assert.ok(Math.abs(at[i] - at[i - 1] - 75) < 1, at.join());
+  const s = run(() => [0, 1000], 1, new Motion(g), 0); assert.equal(s.target(-9000), s.target(0));
+});

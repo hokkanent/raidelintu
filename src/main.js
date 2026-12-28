@@ -113,7 +113,7 @@ function setCars(t) {
   const u = currentUnits(t.sections, Date.now()), k = JSON.stringify([u, t.type, t.line]); if (t.carKey === k) return;
   t.carKey = k; t.comp = u; t.cars = consist(t); t.length = t.cars.reduce((a, c) => a + carLength(c[0]) + .6, 0);
 }
-let lag = 9000, okAt = 0, newest = 0;
+let lag = 9000, goal = 9000, okAt = 0, newest = 0;
 function ingest(list) {
   const now = Date.now(); let worst = [];
   for (const l of list) {
@@ -123,7 +123,7 @@ function ingest(list) {
     newest = Math.max(newest, ts); t.seen = ts; t.speed = l.speed; t.motion.addFix({ lon: l.location.coordinates[0], lat: l.location.coordinates[1], t: ts, speed: l.speed }, toward(t));
   }
   // Näytetään hetki, josta lähes kaikilla junilla on jo havainto.
-  if (worst.length > 5) { worst.sort((a, b) => a - b); state.offset = lag = clamp(lag + (worst[worst.length * .8 | 0] + 5000 - lag) * .15, 6000, 25000); }
+  if (worst.length > 5) { worst.sort((a, b) => a - b); const want = worst[worst.length * .8 | 0] + 5000; goal = clamp(okAt ? goal + (want - goal) * .15 : want, 6000, 25000); if (!okAt) lag = goal; state.offset = goal; }
   for (const [id, t] of state.trains) if (now - t.seen > 12 * 60e3) { state.trains.delete(id); if (state.ride === t) lost(t); }
   okAt = now; fails = 0; ui.count();
 }
@@ -219,7 +219,7 @@ export function startRide(t, { browse = false, linked = false, station = null } 
 /** Latausnäkymä pysyy, kunnes juna on paikallaan ja maisema sen ympärillä. */
 let settling = 0, shown = false; // shown = koko maan kartta on ladattu
 async function settle(t, flying) {
-  const my = ++settling, from = performance.now(), ready = () => t.motion.disp !== null && map.isSourceLoaded('omt') && (!opt.photo || map.isSourceLoaded('photoBase'));
+  const my = ++settling, from = performance.now(), ready = () => t.motion.disp !== null && map.isSourceLoaded('omt') && (!opt.photo || map.isSourceLoaded('photoBase')) && (!map.getTerrain() || map.isSourceLoaded('dem'));
   const first = ui.loading(), sleep = ms => new Promise(ok => setTimeout(ok, ms)); if (first) ui.load(`Ladataan junaa ${shareName(t)}`, 'Hetki vain');
   await new Promise(ok => setTimeout(ok, first ? 900 : 400));
   if (trip && !trip.go) { // avaus: lähdetään, kun koko maan kartta on näkyvissä, ja loput haetaan matkalla
@@ -227,6 +227,7 @@ async function settle(t, flying) {
     if (my !== settling) return; ui.loaded(); if (trip) trip.go = true; flying = true;
   }
   while (flying && my === settling && trip) await sleep(100);
+  if (flying) await sleep(500); // laskeutumisen viimeiset ruudut ehtivät yleensä perille ilman latausnäkymää
   while (my === settling && state.ride === t && !ready() && performance.now() - from < 12000) { ui.load(`Ladataan junaa ${shareName(t)}`, 'Hetki vain'); await new Promise(ok => setTimeout(ok, 200)); }
   if (my === settling) ui.loaded();
 }
@@ -241,7 +242,7 @@ function showMap() { stopRide(); setGate(true, false); fence(true); map.stop(); 
 let trail = [], spot = -1;
 function pick() {
   const now = Date.now(), ok = [...state.trains.values()].filter(t => t !== state.ride && isPassenger(t) && visible(t) && now - t.seen < 90e3 && !t.motion.offRail);
-  const moving = ok.filter(t => t.speed > 30), fresh = moving.filter(t => !trail.slice(-12).includes(t.id)), from = [fresh, moving, ok].find(x => x.length); return from && from[Math.random() * from.length | 0];
+  const moving = ok.filter(t => t.speed > 30 && now - t.seen < 25e3), fresh = moving.filter(t => !trail.slice(-12).includes(t.id)), from = [fresh, moving, ok].find(x => x.length); return from && from[Math.random() * from.length | 0];
 }
 function browse(step = 1) {
   let t = null;
@@ -376,6 +377,7 @@ function frame(now) {
   // Jatkuvasti piirretään vain, kun jokin liikkuu lähellä; enintään noin 60 kuvaa sekunnissa.
   if (now - drawn < (busy || moving() || (map.isMoving() && !state.ride) ? 12 : 90)) return;
   const dt = Math.min(3, (now - last) / 1000); last = drawn = now; if (busy && dt < .5) adapt(dt);
+  lag += clamp(goal - lag, -100 * dt, 100 * dt); // viive muuttuu niin hitaasti, etteivät junat pysähdy
   const T = Date.now() - lag, list = [], solid = [], c = map.getCenter(), scale = clamp(2 ** (15.9 - zoom), 1, 4), reach = Math.max(2500, 9e6 / 2 ** (zoom - 3));
   for (const t of state.trains.values()) {
     const s = t.motion.step(T, dt); if (s === null) continue; t.p = t.motion.at(s); t.scale = scale;
