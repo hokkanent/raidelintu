@@ -37,7 +37,7 @@ Yksittäiseen junaan tai asemaan voi myös viitata suoralla linkillä, esimerkik
 
 Kaukojunat ovat vihreitä, lähijunat violetteja ja muut junat harmaita. Keltainen reunus tarkoittaa, että juna on vähintään viisi minuuttia myöhässä. Juna näkyy kartalla, kun siitä saadaan sijainti.
 
-Kyydissä alapalkissa näkyvät koko ajan junan numero, nopeus, seuraava asema ja myöhästyminen. Tietoja napauttamalla näkee reitin, pysähdykset, raiteet ja kokoonpanon. Asemaa napauttamalla näkee lähtevät junat.
+Kyydissä alapalkissa näkyvät koko ajan junan numero, nopeus, seuraava asema ja myöhästyminen. Tietoja napauttamalla näkee reitin, pysähdykset, raiteet ja kokoonpanon. Asemaa napauttamalla näkee kaikki siellä pysähtyvät junat, kulkusuunnasta riippumatta.
 
 Kyydissä on jaa-painike. Linkki vie juuri tämän päivän junaan, ja matkustajajunan linkin esikatselussa näkyvät junan numero, reitti ja kuva.
 
@@ -138,7 +138,7 @@ Selain käyttää seuraavia julkisia rajapintoja. Mikään niistä ei vaadi API-
 | Digitraffic, REST | `rata.digitraffic.fi/api/v1/train-locations/latest/` | Junien sijainnit ja nopeudet | 5 sekunnin välein |
 | Digitraffic, GraphQL | `rata.digitraffic.fi/api/v2/graphql/graphql` | Aikataulut, myöhästymiset ja kokoonpanot | Valittu juna 30 ja muut 90 sekunnin välein |
 | Digitraffic, REST | `rata.digitraffic.fi/api/v1/metadata/stations` | Asemien nimet ja sijainnit | Sivun avautuessa |
-| Digitraffic, REST | `rata.digitraffic.fi/api/v1/live-trains/station/<asema>` | Aseman lähtevät junat | Kun asema avataan |
+| Digitraffic, REST | `rata.digitraffic.fi/api/v1/live-trains/station/<asema>` | Asemalla pysähtyvät junat | Kun asema avataan |
 | Ilmatieteen laitos, WFS | `opendata.fmi.fi/wfs` | Säähavainnot | 10 minuutin välein lähennettynä tai kyydissä |
 | Ilmatieteen laitos, WFS | `opendata.fmi.fi/wfs` | Magneettikentän mittaukset (revontulet) | 5 minuutin välein pimeällä ja kirkkaalla säällä |
 | Kapsi, WMS | `tiles.kartat.kapsi.fi/ortokuva` | Maanmittauslaitoksen ilmakuvat | Lähennettäessä ja kyydissä |
