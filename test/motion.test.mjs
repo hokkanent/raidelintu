@@ -41,3 +41,22 @@ test('seisova juna korjataan viereiselle raiteelle ja kääntyy, kun määränp�
   const n = new Motion(g); for (const [i, to] of [[0, null], [1, P(0, 0)]]) { const [lon, lat] = P(0, 3000); n.addFix({ lon, lat, t: i * 6000, speed: 0 }, to); }
   assert.ok(Math.abs(n.at(n.fixes.at(-1).s - 1)[2] - 180) < 5);
 });
+// ---------- sijainnin katko ----------
+const fast = (m = new Motion(g)) => run(i => [0, 500 + i * 270], 6, m, 45), LAST = 5 * 6000; // 162 km/h, viimeinen havainto 1850 m kohdalla
+const play = (m, from, to) => { const v = []; let p = m.step(from, .1); for (let t = from + 100; t <= to; t += 100) { const s = m.step(t, .1); v.push((s - p) * 10); p = s; } return v; };
+test('juna jatkaa matkaa katkon yli eikä odota ennen kuin se pysähtyy', () => {
+  const m = fast(); const v = play(m, LAST - 5000, LAST + 44000); assert.ok(Math.min(...v.slice(20)) > 40, 'seisoi: ' + Math.min(...v)); assert.equal(m.waiting(LAST + 44000), null);
+  play(m, LAST + 44000, LAST + 120000); const w = m.waiting(LAST + 120000); assert.equal(w.t, LAST); assert.equal(Math.round(w.v * 3.6), 162);
+});
+test('paikallaan toistuva sijainti ei pysäytä kulkevaa junaa', () => {
+  const m = fast(), [lon, lat] = P(0, 1850); m.addFix({ lon, lat, t: LAST + 20000, speed: 162 }); assert.equal(m.fixes.at(-1).t, LAST);
+  m.addFix({ lon, lat, t: LAST + 26000, speed: 0 }); assert.equal(m.fixes.at(-1).t, LAST + 26000); assert.equal(m.waiting(LAST + 300000), null, 'seisova juna ei odota');
+});
+test('katkossa ei ajeta seuraavan pysähdyksen ohi', () => {
+  const m = fast(); m.stop = P(0, 2600); play(m, LAST - 5000, LAST + 40000); assert.ok(Math.abs(m.at(m.disp)[1] - la(2720)) * 111195 < 5); assert.ok(m.waiting(LAST + 40000));
+});
+test('liian pitkälle ennakoitu juna hidastaa mutta ei seiso, kun sijainti palaa', () => {
+  const m = fast(); play(m, LAST - 5000, LAST + 30000); const [lon, lat] = P(0, 1850 + 900); m.addFix({ lon, lat, t: LAST + 30000, speed: 108 });
+  for (let i = 1; i < 6; i++) { const [a, b] = P(0, 2750 + i * 180); m.addFix({ lon: a, lat: b, t: LAST + 30000 + i * 6000, speed: 108 }); }
+  const v = play(m, LAST + 30100, LAST + 55000); assert.ok(Math.min(...v) > 5, 'seisoi: ' + Math.min(...v)); assert.equal(m.waiting(LAST + 55000), null);
+});

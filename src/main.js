@@ -105,6 +105,10 @@ export function nextStop(t) { const i = lastPassed(t); return t.rows.find((r, j)
 const lastPassed = t => { let i = -1; t.rows.forEach((r, j) => { if (r.act) i = j; }); return i; };
 /** Seuraava asema, jota kohti juna kulkee. Lähtöasema ei kelpaa: sinne päin kääntynyt juna olisi väärin päin. */
 function toward(t) { const i = lastPassed(t), here = t.rows[Math.max(i, 0)]?.code; for (const r of t.rows.slice(i + 1)) { const s = state.stations.get(r.code); if (s && !(r.dep && r.code === here)) return [s.lon, s.lat]; } return null; }
+/** Seuraava pysähdys, jonka ohi junaa ei ajeta arvaamalla. */
+function halt(t) { const i = lastPassed(t), r = t.rows.find((r, j) => j > i && !r.dep && r.stop && !r.cancelled), s = r && state.stations.get(r.code); return s ? [s.lon, s.lat] : null; }
+/** Viimeinen havainto { t, v }, kun kulkevan junan uutta sijaintia odotetaan; muuten null. */
+const waiting = t => t.motion.waiting(Date.now() - lag);
 function train(num, date) {
   const id = idOf(num, date); let t = state.trains.get(id);
   if (!t) state.trains.set(id, t = { id, num, date, line: '', type: '', cat: '', rows: [], sections: [], motion: new Motion(state.graph), speed: 0, seen: 0, cars: null, z: 0 });
@@ -121,7 +125,7 @@ function ingest(list) {
     const ts = Date.parse(l.timestamp); if (now - ts > 12 * 60e3) continue;
     const t = train(l.trainNumber, l.departureDate); if (ts <= t.seen) continue;
     if (now - ts < 60e3) worst.push(now - ts);
-    newest = Math.max(newest, ts); t.seen = ts; t.speed = l.speed; t.motion.addFix({ lon: l.location.coordinates[0], lat: l.location.coordinates[1], t: ts, speed: l.speed }, toward(t));
+    newest = Math.max(newest, ts); t.seen = ts; t.speed = l.speed; t.motion.stop = halt(t); t.motion.addFix({ lon: l.location.coordinates[0], lat: l.location.coordinates[1], t: ts, speed: l.speed }, toward(t));
   }
   // Näytetään hetki, josta lähes kaikilla junilla on jo havainto.
   if (worst.length > 5) { worst.sort((a, b) => a - b); const want = worst[worst.length * .8 | 0] + 5000; goal = clamp(okAt ? goal + (want - goal) * .15 : want, 6000, 25000); if (!okAt) lag = goal; state.offset = goal; }
@@ -242,7 +246,7 @@ function showMap() { stopRide(); setGate(true, false); fence(true); map.stop(); 
 // ---------- satunnaisten junien selaus ----------
 let trail = [], spot = -1;
 function pick() {
-  const now = Date.now(), ok = [...state.trains.values()].filter(t => t !== state.ride && isPassenger(t) && visible(t) && now - t.seen < 90e3 && !t.motion.offRail && !hidden(t));
+  const now = Date.now(), ok = [...state.trains.values()].filter(t => t !== state.ride && isPassenger(t) && visible(t) && now - t.seen < 90e3 && !t.motion.offRail && !hidden(t) && !waiting(t));
   const moving = ok.filter(t => t.speed > 30 && now - t.seen < 25e3), fresh = moving.filter(t => !trail.slice(-12).includes(t.id)), from = [fresh, moving, ok].find(x => x.length); return from && from[Math.random() * from.length | 0];
 }
 function browse(step = 1) {
@@ -380,8 +384,8 @@ function gate() {
 }
 function loadAhead(t, now) {
   if (now - aheadAt < 1000) return; aheadAt = now;
-  // Matka vastaa noin 15 sekunnin ajoa. Reitti tunnetaan enintään 700 m viimeisen havainnon ohi.
-  const m = t.motion, end = m.path.at(-1)?.[2]; if (end === undefined || m.disp === null) return;
+  // Matka vastaa noin 15 sekunnin ajoa. Reitti tunnetaan yleensä 700 m viimeisen havainnon ohi, sijainnin katkossa pidemmälle.
+  const m = t.motion, end = Math.min(m.path.at(-1)?.[2], (m.disp ?? 0) + 1500); if (Number.isNaN(end) || m.disp === null) return;
   if (trip) prefetchBase([0, 600].map(d => m.at(Math.min(m.disp + d, end))).filter(Boolean));
   if (opt.terrain) prefetchHeights([0, 700, 1500].map(d => m.at(Math.min(m.disp + d, end))).filter(Boolean));
   if (!opt.photo) return; const reach = clamp(t.speed / 3.6 * 15, 300, 900), known = [], soon = [];
@@ -428,7 +432,7 @@ function frame(now) {
 let sT; const refreshScenery = f => { clearTimeout(sT); sT = setTimeout(() => { const c = state.ride?.p || map.getCenter().toArray(); scene.updateScenery(c[0], c[1], detail(), f); map.triggerRepaint(); }, 350); };
 
 // ---------- käyttöliittymä ----------
-const ui = createUI(app, { startRide, showMap, browse, setAngle, wake, applyOptions, delay, nextStop, colorOf, label, flyToTrain, flyToStation, visible, setCars, toggleTilt, tiltSupported, weatherText, toggleWipers, aloft, closer, nearby });
+const ui = createUI(app, { startRide, showMap, browse, setAngle, wake, applyOptions, delay, nextStop, colorOf, label, flyToTrain, flyToStation, visible, setCars, toggleTilt, tiltSupported, weatherText, toggleWipers, aloft, closer, nearby, waiting });
 function pad() { const s = $('#sheet'); if (LOW.matches) return { left: s.offsetWidth, bottom: 0 }; return { left: 0, bottom: innerWidth < 760 && !s.hidden ? Math.min(s.offsetHeight, innerHeight * .62) : 0 }; }
 function flyToTrain(t) { const p = t.p || t.motion.at(t.motion.disp || 0); if (p) map.flyTo({ center: [p[0], p[1]], zoom: Math.max(14.8, map.getZoom()), pitch: 55, padding: pad(), duration: 1800 }); }
 function flyToStation(s) { map.flyTo({ center: [s.lon, s.lat], zoom: Math.max(14.6, Math.min(16.5, map.getZoom())), pitch: 55, padding: pad(), duration: 1800 }); }

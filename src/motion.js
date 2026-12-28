@@ -3,12 +3,15 @@ import { dist, bearing, clamp, mLon, M_LAT } from './geo.js';
 const SNAP = 90;        // m, GPS-pisteen suurin etäisyys raiteesta
 const TAIL = 1500;      // m, junan taakse säilytettävä reitti
 const AHEAD = 700;      // m, ennakointi viimeisen havainnon ohi
+const HOLD = 45;        // s, näin kauan juna jatkaa viimeisellä nopeudellaan, kun uutta sijaintia ei tule
+const FROZEN = 5;       // m, tätä lähempänä edellistä oleva sijainti on vanhan toisto, jos juna ilmoittaa kulkevansa
+const BERTH = 120;      // m, näin kauas aseman keskikohdan ohi pysähtyvän junan keula voi ennakoiden kulkea
 const SURE = 1.5;       // m, näin lähellä raidetta oleva havainto kertoo raiteen varmasti
 const ASIDE = 2.5;      // m, näin paljon kauempana oleva reitti on väärällä raiteella (raideväli on vähintään noin 4 m)
 
 /** Yhden junan liike: GPS-havainnot sovitetaan raiteille ja paikka lasketaan niiden väliin. */
 export class Motion {
-  constructor(graph) { this.g = graph; this.pos = null; this.fixes = []; this.path = []; this.disp = null; this.offRail = false; this.aimed = false; }
+  constructor(graph) { this.g = graph; this.pos = null; this.fixes = []; this.path = []; this.disp = null; this.offRail = false; this.aimed = false; this.stop = null; }
 
   reset() { this.pos = null; this.fixes = []; this.path = []; this.disp = null; }
 
@@ -16,6 +19,7 @@ export class Motion {
   addFix(f, toward) {
     const last = this.fixes[this.fixes.length - 1];
     if (last && f.t <= last.t) return;
+    if (last && f.speed > 30 && last.v > 8 && dist(last.lon, last.lat, f.lon, f.lat) < FROZEN) return; // aikaleima vaihtuu, mutta paikka on vanha
     const near = this.g.nearest(f.lon, f.lat, SNAP);
     if (!near.length) return this.free(f, last);
     f.d = near[0].d;
@@ -124,7 +128,7 @@ export class Motion {
     const at = this.at(s); while (p.length && p[p.length - 1][2] >= s - 0.01) p.pop();
     p.push([at[0], at[1], s]);
   }
-  extend() { const w = this.g.walk(this.pos.h, this.pos.s, AHEAD); for (let i = 1; i < w.length; i++) this.append(w[i]); }
+  extend(_, m = AHEAD) { this.known = m; const w = this.g.walk(this.pos.h, this.pos.s, m); for (let i = 1; i < w.length; i++) this.append(w[i]); }
   trim() {
     const min = (this.fixes[0]?.s ?? 0) - TAIL; let i = 0;
     while (i < this.path.length - 2 && this.path[i + 1][2] < min) i++;
@@ -141,6 +145,25 @@ export class Motion {
     return [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t, bearing(u[0], u[1], v[0], v[1])];
   }
 
+  /** Pitkässä katkossa rataa tarvitaan pidemmälle. Sitä jatketaan vasta silloin, jotta kuvia ei haeta turhaan. */
+  grow(t) {
+    const l = this.fixes[this.fixes.length - 1]; if (!l || this.offRail || t <= l.t) return;
+    const need = l.v * Math.min((t - l.t) / 1000 + 5, HOLD + 10) + 50; if (need <= this.known) return;
+    this.cut(l.s); this.extend(0, need + 500);
+  }
+  /** Kauimmainen paikka, johon ilman uutta sijaintia ajetaan: tunnetun radan pää tai seuraava pysähdys. */
+  limit(l) {
+    const end = this.path[this.path.length - 1][2], c = this.lim; if (c && c.l === l && c.end === end && c.stop === this.stop) return c.s;
+    let s = Math.max(l.s, end - 5);
+    if (this.stop) { const n = this.nearestS({ lon: this.stop[0], lat: this.stop[1] }, l.s, end); if (n.d < 400 && n.s > l.s + 30) s = Math.min(s, n.s + BERTH); }
+    this.lim = { l, end, stop: this.stop, s }; return s;
+  }
+  /** Odotetaanko kulkevan junan uutta sijaintia? Palauttaa viimeisen havainnon { t, v } tai null. Seisova juna ei odota. */
+  waiting(t) {
+    const l = this.fixes[this.fixes.length - 1], dt = l ? (t - l.t) / 1000 : 0;
+    return l && l.v > 1 && (dt > HOLD || (dt > 15 && this.target(t) >= this.limit(l) - 1)) ? l : null;
+  }
+
   /** Tavoitepaikka hetkellä t (ms). */
   target(t) {
     const f = this.fixes, n = f.length;
@@ -153,9 +176,9 @@ export class Motion {
       const m0 = clamp(a.v * T, 0, 3 * ds), m1 = clamp(b.v * T, 0, 3 * ds), u2 = u * u, u3 = u2 * u;
       return a.s + (u3 - 2 * u2 + u) * m0 + (3 * u2 - 2 * u3) * ds + (u3 - u2) * m1;
     }
-    const l = f[n - 1], dt = (t - l.t) / 1000, end = this.path[this.path.length - 1][2];
-    const run = Math.min(dt, 10) + (dt > 10 ? 10 * (1 - Math.exp(-(dt - 10) / 10)) : 0);
-    return Math.min(l.s + l.v * run, Math.max(l.s, end - 5));
+    const l = f[n - 1], dt = (t - l.t) / 1000;
+    const run = Math.min(dt, HOLD) + (dt > HOLD ? 10 * (1 - Math.exp(-(dt - HOLD) / 10)) : 0);
+    return Math.min(l.s + l.v * run, this.limit(l));
   }
 
   /** Junan ilmoittama nopeus (m/s) hetkellä t, havaintojen väliin laskettuna. */
@@ -167,11 +190,15 @@ export class Motion {
 
   /** Edistä näytettävää paikkaa pehmeästi. dt sekunteina. */
   step(t, dt) {
-    const s = this.target(t);
+    this.grow(t); const s = this.target(t);
     if (s === null) return null;
     const prev = this.disp;
     if (prev === null || Math.abs(s - prev) > 1500) this.disp = s;
-    else if (s > prev) this.disp = prev + (s - prev) * (1 - Math.exp(-dt * 1.5));
+    else {
+      // Jos ennakoitiin liian pitkälle, hidastetaan, kunnes oikea paikka saavuttaa. Kulkeva juna ei seiso.
+      const v = this.speedAt(t), creep = v > 8 && !this.waiting(t) ? Math.min(prev + v * .3 * dt, this.path[this.path.length - 1][2] - 5) : prev;
+      this.disp = Math.max(prev, creep, prev + (s - prev) * (1 - Math.exp(-dt * 1.5)));
+    }
     return this.disp;
   }
 }

@@ -26,6 +26,7 @@ export function createUI(app, act) {
   const badge = t => `<span class="badge ${t.cat === 'Commuter' ? 'c' : t.cat === 'Long-distance' ? '' : 'o'}">${esc(t.cat === 'Long-distance' ? shareName(t) : t.line || t.type || '–')}</span>`;
   const late = d => (d === null || d === undefined ? '<span>ei tietoa</span>' : d <= 0 ? '<span class="ok">ajallaan</span>' : `<span class="late">${esc(d)} min myöhässä</span>`);
   const title = t => (t.line ? `${t.line}-juna ${t.num}` : `${{ PYO: 'Yöjuna', S: 'Pendolino', IC: 'InterCity', HDM: 'Taajamajuna', HL: 'Lähijuna' }[t.type] || t.type || 'Juna'} ${t.num}`);
+  const lastKnown = w => `Viimeksi ${Math.round(w.v * 3.6)} km/h klo ${hm(w.t)}`, speed = t => { const w = act.waiting(t); return w ? lastKnown(w) : Math.round(t.speed) + ' km/h'; };
   const route = t => (t.rows.length ? `${sname(t.rows[0].code)} – ${sname(destination(t.rows))}` : 'Reitti ei ole tiedossa');
   const show = (m, a, html) => {
     const same = mode === m && arg === a, keep = same ? sheet.scrollTop : 0, at = same && sheet.contains(document.activeElement) ? [...sheet.querySelectorAll('button,input,a')].indexOf(document.activeElement) : -1;
@@ -45,7 +46,7 @@ export function createUI(app, act) {
     const passed = s => (s.d ? !!s.d.act : !!s.a?.act), first = stops.findIndex(s => !passed(s));
     show('train', t, head(badge(t), t.rows.length ? `${esc(sname(t.rows[0].code))} – ${esc(sname(destination(t.rows)))}` : 'Juna ' + esc(t.num), esc(title(t))) +
       `${riding ? '' : '<button class="go" data-go>Nouse kyytiin</button>'}
-      <dl class="facts"><div><dt>Nopeus</dt><dd data-v>${Math.round(t.speed)} km/h</dd></div><div><dt>Aikataulu</dt><dd>${late(act.delay(t))}</dd></div>${n ? `<div><dt>Seuraavaksi</dt><dd>${esc(sname(n.code))}</dd></div>` : ''}</dl>
+      <dl class="facts"><div><dt>Nopeus</dt><dd data-v>${speed(t)}</dd></div><div><dt>Aikataulu</dt><dd>${late(act.delay(t))}</dd></div>${n ? `<div><dt>Seuraavaksi</dt><dd>${esc(sname(n.code))}</dd></div>` : ''}</dl>
       <p class="unitname">${main ? esc(UNIT[main[0]]) : 'Kalusto'}, ${t.cars.length} vaunua, noin ${Math.round(t.length)} m${known ? '' : '. Kokoonpano arvioitu junatyypistä'}</p>
       <div class="units" style="--uc:${act.colorOf(t)}">${t.cars.slice().reverse().map(c => `<i style="--l:${/sr|dies/.test(c[0]) ? 18 : 26}"></i>`).join('')}</div>
       <table>${stops.map((s, i) => { const r = s.a || s.d, q = i < first ? s.d || s.a : r; return `<tr data-s="${esc(s.code)}" class="${i < first || first < 0 ? 'past' : ''} ${r.cancelled ? 'cx' : ''}"><td class="t">${time(q.sched, q.act || q.est, q.diff)}</td><td class="nm"><button>${esc(sname(s.code))}</button></td><td class="tr">${r.cancelled ? '<span class="bad">peruttu</span>' : r.track ? 'raide ' + esc(r.track) : ''}</td></tr>`; }).join('')}</table>`);
@@ -130,15 +131,14 @@ export function createUI(app, act) {
   let hinted = false, fullTip = false, hornTip = false, shape = '', hudAt = 0;
   const hint = () => { if (hinted || state.view !== 'chase') return; hinted = true; toast(matchMedia('(pointer: coarse)').matches ? 'Voit liikuttaa näkymää sormella. Nipistämällä pääset koko Suomen kartalle asti.' : 'Voit liikuttaa näkymää hiirellä. Rullalla pääset koko Suomen kartalle asti.'); };
   const set = (q, text, html) => { const e = info.querySelector(q); if (!e || e.told === text) return; e.told = text; html ? (e.innerHTML = html) : (e.textContent = text); };
-  const LIVE = '<span class="live" data-live></span>';
   function rideUI() {
     hornUp(); const t = state.ride, sel = state.browse && state.view === 'chase'; if (!t) leaveFull();
     const s = [t?.id, t?.type, sel, state.view].join('|'); if (s !== shape) {
       const had = info.contains(document.activeElement) && document.activeElement.dataset.b; shape = s;
       const main = b => `<button class="main" data-b="info" aria-describedby="infoTip">${b}</button>`;
-      info.innerHTML = !t ? `<div class="main map"><span class="txt"><b data-h></b><span data-p></span></span>${LIVE}</div>`
-        : sel ? `<button class="sq" data-b="prev" aria-label="Edellinen juna">${PREV}</button><div class="mid" role="group" aria-label="Selaa satunnaisia junia"><p class="lead">Selaa satunnaisia junia${LIVE}</p>${main(`${badge(t)}<span class="txt"><b data-h></b><span data-p></span></span>`)}</div><button class="sq" data-b="next" aria-label="Seuraava juna">${NEXT}</button>`
-        : main(`${badge(t)}<span class="txt"><b data-h></b><span data-p></span></span><span class="spd"><span data-kmh></span>${LIVE}</span>`);
+      info.innerHTML = !t ? `<div class="main map"><span class="txt"><b data-h></b><span data-p></span></span></div>`
+        : sel ? `<button class="sq" data-b="prev" aria-label="Edellinen juna">${PREV}</button><div class="mid" role="group" aria-label="Selaa satunnaisia junia"><p class="lead">Selaa satunnaisia junia</p>${main(`${badge(t)}<span class="txt"><b data-h></b><span data-p></span></span>`)}</div><button class="sq" data-b="next" aria-label="Seuraava juna">${NEXT}</button>`
+        : main(`${badge(t)}<span class="txt"><b data-h></b><span data-p></span></span><span class="spd" data-kmh></span>`);
       info.className = sel ? 'sel' : '';
       const on = (b, f) => { const e = info.querySelector(`[data-b=${b}]`); if (e) e.onclick = f; }; on('prev', () => act.browse(-1)); on('next', () => act.browse(1)); on('info', () => train(state.ride));
       if (had) info.querySelector(`[data-b=${had}]`)?.focus();
@@ -195,12 +195,18 @@ export function createUI(app, act) {
     const when = n.est || n.sched, m = Math.max(0, Math.round((when - Date.now()) / 6e4)), h = `${sname(n.code)} ${hm(when)}`, track = n.track ? `raide ${n.track}` : '';
     return { h, p: at ? [`${m} min päästä`, track].filter(Boolean).join(', ') : n === end && state.linked ? `perillä ${m < 90 ? m + ' min' : Math.floor(m / 60) + ' h ' + m % 60 + ' min'} päästä` : track, own: !!at || (n === end && state.linked) };
   }
+  /** Kyydissä olevan junan sijaintia odotetaan, vaikka palvelu vastaa. Ruudunlukijalle kerrotaan vain muutos samassa junassa. */
+  let held = null, heldBy = null;
+  function hold(t) {
+    const w = t && link.state === 'live' ? act.waiting(t) : null, was = heldBy === t && held; heldBy = t; if (!!w === !!held && !!w === !!was) { held = w; return; } held = w; paintStatus();
+    if (w) $('#tila').textContent = `Odotetaan junan sijaintia. ${lastKnown(w)}.`; else if (was && link.state === 'live') $('#tila').textContent = 'Junan sijainti päivittyy taas.';
+  }
   function hud() {
-    const now = performance.now(); if (now - hudAt < 500) return; hudAt = now; const t = state.ride;
+    const now = performance.now(); if (now - hudAt < 500) return; hudAt = now; const t = state.ride; hold(t);
     if (!t) { const n = count(); set('[data-h]', `${n} junaa liikkeellä`); set('[data-p]', 'Napauta junaa tai asemaa'); return; }
     const v = Math.round((t.motion.speedAt(Date.now() - (state.offset || 9000)) || 0) * 3.6), f = facts(t), d = act.delay(t), dl = d > 0 ? `<span class="late">${d} min myöhässä</span>` : d === null || !f.h ? '' : 'ajallaan'; set('[data-h]', f.h);
-    const off = link.state !== 'live' ? `Tiedot klo ${hm(link.at)}` : '', sel = info.className === 'sel', parts = off ? [off] : sel ? [`${v} km/h`, dl] : f.own ? [f.p, d > 0 && f.p.length < 18 ? dl : ''] : [f.p, dl]; const html = parts.filter(Boolean).join(', '); set('[data-p]', html, html || ' ');
-    set('[data-kmh]', String(v), `<b>${v}</b> km/h`);
+    const off = link.state !== 'live' ? `Tiedot klo ${hm(link.at)}` : '', sel = info.className === 'sel', parts = off ? [off] : held ? [lastKnown(held)] : sel ? [`${v} km/h`, dl] : f.own ? [f.p, d > 0 && f.p.length < 18 ? dl : ''] : [f.p, dl]; const html = parts.filter(Boolean).join(', '); set('[data-p]', html, html || ' ');
+    const still = act.waiting(t); set('[data-kmh]', still ? '' : String(v), still ? '' : `<b>${v}</b> km/h`); // vanhaa nopeutta ei näytetä nykyisenä
   }
 
   // ---------- kosketetun junan lappu ----------
@@ -225,8 +231,8 @@ export function createUI(app, act) {
   }
 
   // ---------- palvelun tila ----------
-  let link = { state: 'live', at: 0 }; const TELL = { live: 'Live', poikki: 'Yhdistetään', vanha: 'Tiedot myöhässä' };
-  const paintStatus = () => info.querySelectorAll('[data-live]').forEach(e => { e.className = 'live ' + link.state; e.textContent = TELL[link.state]; });
+  let link = { state: 'live', at: 0 }; const TELL = { live: 'Live', poikki: 'Yhdistetään', vanha: 'Tiedot myöhässä', odottaa: 'Odotetaan sijaintia' };
+  const paintStatus = () => { const e = $('#live'), s = held ? 'odottaa' : link.state; e.className = 'live ' + s; e.textContent = TELL[s]; };
   /** live, poikki (haku ei onnistu) tai vanha (palvelu vastaa vanhoilla tiedoilla). Ruudunlukijalle kerrotaan vain muutos. */
   function status(s, at = 0) {
     if (link.state === s) { link.at = at; return; } link = { state: s, at }; hudAt = 0; paintStatus(); hud();
@@ -244,7 +250,7 @@ export function createUI(app, act) {
   function loaded(who = 'juna') { if (who !== owner) return; clearTimeout(loadT); box.hidden = true; document.body.classList.remove('booting'); }
   box.querySelector('button').onclick = act.wake;
 
-  const count = () => { const n = [...state.trains.values()].filter(act.visible).length, v = mode === 'train' && sheet.querySelector('[data-v]'); if (v) v.textContent = Math.round(arg.speed) + ' km/h'; if (!state.ride && !document.body.classList.contains('booting')) set('[data-h]', `${n} junaa liikkeellä`); return n; };
+  const count = () => { const n = [...state.trains.values()].filter(act.visible).length, v = mode === 'train' && sheet.querySelector('[data-v]'); if (v) v.textContent = speed(arg); if (!state.ride && !document.body.classList.contains('booting')) set('[data-h]', `${n} junaa liikkeellä`); return n; };
   let tt; function toast(m, ms = 6000) { const e = $('#toast'); e.textContent = m; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => (e.hidden = true), ms); }
   $('#aboutX').onclick = () => $('#about').close(); $('#about').onclick = e => { if (e.target.id === 'about') $('#about').close(); };
   $('#src').onclick = e => { if (!e.target.closest('[href="#tietoja"]')) return; e.preventDefault(); $('#about').showModal(); $('#made').scrollIntoView(); };
