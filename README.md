@@ -188,7 +188,8 @@ Osoitteen loppuun lisätty `?debug` tuo kartan tilan selaimen konsoliin nimellä
 | `src/weather.js` | Ilmatieteen laitoksen säähavainnot |
 | `src/precip.js` | Sade, lumi ja sumu |
 | `src/photo.js` | Ilmakuvat ja niiden välimuisti |
-| `src/heights.js` | Maaston korkeudet ja niiden ennakkolataus |
+| `src/heights.js`, `src/png.js` | Maaston korkeudet, niiden purku ja ennakkolataus |
+| `src/profile.js` | Maaston pehmennys ja tasainen ratapohja |
 | `src/share.js` | Jaettavat linkit |
 | `src/geo.js` | Etäisyyksien ja suuntien laskenta |
 | `index.html` | Sivun runko, jakotiedot, rakenteinen data ja Tietoja-ikkuna |
@@ -196,14 +197,18 @@ Osoitteen loppuun lisätty `?debug` tuo kartan tilan selaimen konsoliin nimellä
 | `src/ui.js`, `src/style.css` | Paneelit, haku ja asetukset |
 | `public/data/stars.bin` | Tähdet, noin 1 200 kirkkainta (`scripts/build-stars.mjs`) |
 | `public/data/rails.bin` | Rataverkko, noin 8 400 raidekilometriä |
+| `public/data/profile.bin` | Radan tasoitettu korkeus (`scripts/build-profile.mjs`) |
 
 ### Rataverkon päivittäminen
 
 ```sh
 node scripts/build-rails.mjs
+node scripts/build-profile.mjs
 ```
 
-Skripti hakee raiteet, ajolangat ja tunnelit Väyläviraston rajapinnasta, liittää vaihteet toisiinsa ja kirjoittaa `public/data/rails.bin`-tiedoston. Latauksia säilytetään `.cache`-kansiossa. Tyhjennä se, kun haluat uudet tiedot.
+Ensimmäinen skripti hakee raiteet, ajolangat ja tunnelit Väyläviraston rajapinnasta, liittää vaihteet toisiinsa ja kirjoittaa `public/data/rails.bin`-tiedoston. Latauksia säilytetään `.cache`-kansiossa. Tyhjennä se, kun haluat uudet tiedot.
+
+Toinen skripti laskee radalle tasaisen korkeuden Terrain Tiles -aineistosta. Se on ajettava aina, kun `rails.bin` muuttuu.
 
 ### Julkaisu
 
@@ -239,7 +244,7 @@ Samat lähteet luetellaan sovelluksen Tietoja-ikkunassa kohdassa "Millä Raideli
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Pohjakartan tiedot: maasto, metsät, vedet, tiet, paikannimet ja talot | © OpenStreetMapin tekijät | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 | [OpenMapTiles](https://openmaptiles.org/) | Pohjakartan ruutujen rakenne | © OpenMapTiles | [Koodi BSD-3-Clause, ulkoasu CC BY 4.0](https://github.com/openmaptiles/openmaptiles/blob/master/LICENSE.md) |
 | [OpenFreeMap](https://openfreemap.org/) | Pohjakartan ruutujen ja kartan fonttien jakelu | OpenFreeMap | [Koodi MIT](https://github.com/hyperknot/openfreemap/blob/main/LICENSE.md) |
-| [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | Maaston korkeudet | Tilezen Joerd, jakelu Amazon Web Services | Useita avoimia lähteitä, [luettelo ja ehdot](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
+| [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | Maaston korkeudet, muokattu: muotoja on pehmennetty ja radan kohta tasoitettu (`public/data/profile.bin`) | Tilezen Joerd, jakelu Amazon Web Services | Useita avoimia lähteitä, [luettelo ja ehdot](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
 | [d3-celestial](https://github.com/ofrohn/d3-celestial) | Tähdet (`public/data/stars.bin`), muokattu | Olaf Frohn | BSD-3-Clause |
 | [Train horn signal and drive by passing by](https://freesound.org/people/Garuda1982/sounds/543432/) | Äänitorven ääni (`src/horn.mp3`): Leipzigissa äänitetystä 63 sekunnista leikattu yksi töräys, äänenvoimakkuus tasattu, matala humina poistettu ja pakattu | Garuda1982, Freesound | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi) |
 
