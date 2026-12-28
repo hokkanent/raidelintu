@@ -28,7 +28,7 @@ Nimi tulee siitä, että raiteita katsotaan lintuperspektiivistä. Sovelluksen i
 
 1. Avaa [Raidelintu](https://hokkanent.github.io/raidelintu/).
 2. Sivu avautuu satunnaisen junan kyytiin. Nuolilla pääsee seuraavaan ja edelliseen junaan.
-3. Paina **Oma junasi**, kun etsit tiettyä junaa tai asemaa, lähimpiä asemia tai koko maan karttaa.
+3. Paina **Juna**, kun etsit tiettyä junaa tai asemaa, lähimpiä asemia tai koko maan karttaa.
 4. Painikkeella **Ohjaamo** siirryt ohjaamoon ja painikkeella **Ulkoa** takaisin.
 
 Yksittäiseen junaan tai asemaan voi myös viitata suoralla linkillä, esimerkiksi [`#juna=27`](https://hokkanent.github.io/raidelintu/#juna=27) tai [`#asema=TPE`](https://hokkanent.github.io/raidelintu/#asema=TPE). Näppäin `/` avaa haun, ja `Esc` sulkee paneelin. Kyydissä kameraa voi kääntää nuolinäppäimillä ja etäisyyttä muuttaa näppäimillä `+` ja `-`.
@@ -50,7 +50,7 @@ Kyydissä on jaa-painike. Linkki vie juuri tämän päivän junaan, ja matkustaj
 
 Ohjaamossa katsetta käännetään vetämällä. Puhelimella katseen voi kytkeä seuraamaan myös laitteen kallistusta.
 
-![Raidelintu puhelimella: juna ulkoa, ohjaamo ja Oma junasi -paneeli](docs/puhelin.jpg)
+![Raidelintu puhelimella: juna ulkoa, ohjaamo ja Juna -paneeli](docs/puhelin.jpg)
 
 ### Kun yhteys katkeaa
 
