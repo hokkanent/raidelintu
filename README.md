@@ -28,8 +28,8 @@ Nimi tulee siitä, että raiteita katsotaan lintuperspektiivistä. Sovelluksen i
 
 1. Avaa [Raidelintu](https://hokkanent.github.io/raidelintu/).
 2. Sivu avautuu satunnaisen junan kyytiin. Nuolilla pääsee seuraavaan ja edelliseen junaan.
-3. Paina **Löydä junasi**, kun etsit tiettyä junaa tai asemaa, lähimpiä asemia tai koko maan karttaa.
-4. Painikkeella **Ohjaamo** siirryt ohjaamoon ja painikkeella **Ulos** takaisin.
+3. Paina **Oma junasi**, kun etsit tiettyä junaa tai asemaa, lähimpiä asemia tai koko maan karttaa.
+4. Painikkeella **Ohjaamo** siirryt ohjaamoon ja painikkeella **Ulkoa** takaisin.
 
 Yksittäiseen junaan tai asemaan voi myös viitata suoralla linkillä, esimerkiksi [`#juna=27`](https://hokkanent.github.io/raidelintu/#juna=27) tai [`#asema=TPE`](https://hokkanent.github.io/raidelintu/#asema=TPE). Näppäin `/` avaa haun, ja `Esc` sulkee paneelin. Kyydissä kameraa voi kääntää nuolinäppäimillä ja etäisyyttä muuttaa näppäimillä `+` ja `-`.
 
@@ -49,6 +49,8 @@ Kyydissä on jaa-painike. Linkki vie juuri tämän päivän junaan, ja matkustaj
 - Ohjaamosta näkee radan kuljettajan paikalta. Siellä on painikkeet pyyhkijöille ja äänitorvelle. Torvi soi niin kauan kuin painiketta pitää pohjassa, mutta puhelimen äänetön tila voi mykistää sen. Vesi- ja lumisateella tuulilasiin tulee pisaroita.
 
 Ohjaamossa katsetta käännetään vetämällä. Puhelimella katseen voi kytkeä seuraamaan myös laitteen kallistusta.
+
+![Raidelintu puhelimella: juna ulkoa, ohjaamo ja Oma junasi -paneeli](docs/puhelin.jpg)
 
 ### Kun yhteys katkeaa
 
@@ -71,6 +73,8 @@ Asetuksissa voi
 
 Vaakatilassa tiedot ja painikkeet ovat yhdellä rivillä ruudun alareunassa. Koko ruudun painike pitää näytön päällä. iPhonessa selaimen palkit saa piiloon lisäämällä sivun Safarin jakovalikosta Koti-valikkoon.
 
+![Ohjaamo puhelimen vaakatilassa](docs/vaaka.jpg)
+
 ## Mikä on totta ja mikä kuvitusta
 
 | Totta | Kuvitusta |
@@ -89,7 +93,7 @@ Jos kokoonpanoa ei ole ilmoitettu, se arvioidaan junatyypin perusteella, ja arvi
 
 ## Datankulutus
 
-Kyydissä ilmakuvat kuluttavat dataa noin 0,3 Mt kilometriä kohti, jos samaa rataa ei ole katsottu aiemmin. Junatiedot kuluttavat noin 0,1 Mt minuutissa. Maaston korkeudet ladataan vasta lähennettäessä.
+Avaus junan kyytiin vie noin 2–3 Mt ensimmäisen puolen minuutin aikana. Kyydissä ilmakuvat kuluttavat dataa noin 0,3 Mt kilometriä kohti, jos samaa rataa ei ole katsottu aiemmin. Junatiedot kuluttavat noin 0,1 Mt minuutissa. Maaston korkeudet ladataan vasta lähennettäessä.
 
 Hitaalla laitteella kartta piirretään epätarkempana, jotta liike pysyy sujuvana. Sivua on testattu Chromella automaattisesti, myös puhelimen kokoisena. Sujuvuutta oikeilla puhelimilla ei ole vielä mitattu.
 

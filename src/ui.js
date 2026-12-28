@@ -68,10 +68,10 @@ export function createUI(app, act) {
     ask(); timer = setInterval(() => !document.hidden && Date.now() - got > 29e3 && ask(), 10e3);
   }
 
-  /** Löydä junasi: haku, kartta, lähimmät asemat, selaus ja asetukset samassa paneelissa. */
+  /** Oma junasi: haku, kartta, lähimmät asemat, selaus ja asetukset samassa paneelissa. */
   function find() {
     clearInterval(timer); const n = count();
-    show('find', 0, head('', 'Löydä junasi', '') + `<label class="lbl" for="q">Junan numero, asema tai määränpää</label><input id="q" class="field" type="search" placeholder="Esim. Tampere tai IC 148" autocomplete="off" enterkeyhint="search"><div class="res"></div><p class="sr" role="status" data-n></p>
+    show('find', 0, head('', 'Oma junasi', '') + `<label class="lbl" for="q">Junan numero, asema tai määränpää</label><input id="q" class="field" type="search" placeholder="Esim. Tampere tai IC 148" autocomplete="off" enterkeyhint="search"><div class="res"></div><p class="sr" role="status" data-n></p>
       <div class="rows">${row('map', MAP, 'Kaikki junat kartalla', n + ' liikkeellä')}${row('near', NEAR, 'Lähimmät asemat', 'Kysyy sijaintiasi vasta tästä')}${row('dice', DICE, 'Selaa satunnaisia junia', 'Nuolilla junan kyydistä toiseen')}${row('set', SET, 'Asetukset', 'Kuvakulma, valo, sää, junat ja maisema')}${row('about', INFO, 'Tietoja ja lähteet', 'Aineistot, lisenssit ja käyttöohje')}</div>`);
     const f = sheet.querySelector('.field'), res = sheet.querySelector('.res'), rows = sheet.querySelector('.rows');
     f.oninput = () => {
@@ -137,7 +137,7 @@ export function createUI(app, act) {
       const on = (b, f) => { const e = info.querySelector(`[data-b=${b}]`); if (e) e.onclick = f; }; on('prev', () => act.browse(-1)); on('next', () => act.browse(1)); on('info', () => train(state.ride));
       if (had) info.querySelector(`[data-b=${had}]`)?.focus();
     }
-    viewBtn.innerHTML = !t ? OUT + 'Kyytiin' : state.view === 'chase' ? CAB + 'Ohjaamo' : OUT + 'Ulos';
+    viewBtn.innerHTML = !t ? OUT + 'Kyytiin' : state.view === 'chase' ? CAB + 'Ohjaamo' : OUT + 'Ulkoa';
     cab.hidden = state.view !== 'cab' || !t; document.body.classList.toggle('incab', !cab.hidden); if (!cab.hidden) cabUI(); hudAt = 0; hud(); paintStatus(); if (t) hint();
   }
   function cabUI() {
@@ -173,7 +173,7 @@ export function createUI(app, act) {
   }
   document.addEventListener('visibilitychange', () => document.hidden && hornUp());
   /** Puhelimen oma jakovalikko; jos sitä ei ole, linkki kopioidaan. Kartalta jaetaan sovelluksen linkki. */
-  shareBtn.innerHTML = SHARE + 'Jaa'; $('#findBtn').innerHTML = FIND + 'Löydä junasi';
+  shareBtn.innerHTML = SHARE + 'Jaa'; $('#findBtn').innerHTML = FIND + 'Oma junasi';
   shareBtn.onclick = async () => {
     const base = new URL('.', location.origin + location.pathname).href, url = state.ride ? shareUrl(state.ride, base) : base;
     if (navigator.share) try { await navigator.share({ url }); return; } catch (e) { if (e.name === 'AbortError') return; }
