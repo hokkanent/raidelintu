@@ -1,6 +1,7 @@
 // Maaston korkeusruudut. Muisti on yhteinen maastolle ja rinnevarjoille, ja kyydissä seuraavat ruudut haetaan ennakkoon,
 // jottei maa hypähdä karkeasta korkeudesta tarkkaan junan edessä.
 import { request } from './net.js';
+import { allowed } from './tiles.js';
 const URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/', MAX = 40; // ruutua muistissa
 export const DEM_ZOOM = 12;
 const tiles = new Map(); // z/x/y -> lupaus
@@ -12,7 +13,7 @@ function tile(k) {
   return p;
 }
 /** MapLibren protokolla maasto://z/x/y */
-export const heightProtocol = async ({ url }) => ({ data: (await tile(url.slice(9))).slice(0) }); // kopio, koska kartta ottaa puskurin omakseen
+export const heightProtocol = async ({ url }, abort) => { const k = url.slice(9); if (!tiles.has(k)) await allowed(abort?.signal); return { data: (await tile(k)).slice(0) }; }; // kopio, koska kartta ottaa puskurin omakseen
 /** Hae pisteiden korkeusruudut valmiiksi. */
 export function prefetchHeights(points) {
   const n = 2 ** DEM_ZOOM;

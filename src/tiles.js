@@ -1,20 +1,40 @@
 // Pohjakartta OpenFreeMapista omien hakujen kautta, jotta aikaraja ja uudelleenyritys koskevat myös sitä.
 // Muidenkin lähteiden epäonnistuneet ruudut haetaan uudelleen täältä.
 import { request, until, pause } from './net.js';
+import { OMT_ZOOM } from './overview.js';
 const HOST = 'https://tiles.openfreemap.org/';
 export const TILES = 'pohja://';
-let showCountry; const country = new Promise(ok => { showCountry = ok; });
-/** Avatessa näkyvät vain rataverkko ja junat: koko maan pohjakartta (noin 0,5 Mt) haetaan vasta, kun sitä katsotaan. */
-export { showCountry };
+const gate = { low: false, hold: false }, queue = new Set(); let template = '';
+/** Mitä ruutuja saa hakea. low = karkeat, laajat ruudut (raskaita; kyydissä niitä pyydettäisiin vain taivaanrantaan),
+ *  hold = kamera-ajo menossa: matkan varrelta ei haeta mitään, koska ruudut ehtisivät poistua näkymästä ennen kuin ne saadaan. */
+export function setGate(low, hold) { if (gate.low === low && gate.hold === hold) return; gate.low = low; gate.hold = hold; for (const f of [...queue]) f(); }
+/** Odota, kunnes ruudun saa hakea. Näkymästä poistunut ruutu jää kokonaan hakematta. */
+export function allowed(signal, low = false) {
+  return new Promise((ok, no) => {
+    const done = () => { queue.delete(test); signal?.removeEventListener('abort', test); };
+    const test = () => { if (signal?.aborted) { done(); no(signal.reason); } else if (!gate.hold && (gate.low || !low)) { done(); ok(); } };
+    queue.add(test); signal?.addEventListener('abort', test); test();
+  });
+}
+const warm = new Map(), read = async r => ({ data: await r.arrayBuffer(), cacheControl: r.headers.get('cache-control'), expires: r.headers.get('expires') });
+/** Määränpään ruudut haetaan jo lennon aikana. points = [lon, lat] */
+export function prefetchBase(points) {
+  if (!template) return; const n = 2 ** 14;
+  for (const [lon, lat] of points) {
+    const path = template.replace('{z}', 14).replace('{x}', Math.floor((lon + 180) / 360 * n)).replace('{y}', Math.floor((1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * n)); if (warm.has(path)) continue;
+    const p = request(HOST + path, { read }); p.catch(() => warm.delete(path)); warm.set(path, p); if (warm.size > 8) warm.delete(warm.keys().next().value);
+  }
+}
 /** MapLibren protokolla pohja://polku */
 export async function baseProtocol({ url, type }, abort) {
   const path = url.slice(TILES.length), signal = abort?.signal;
   if (type === 'json') { // kartan tiedot: ilman niitä pohjakarttaa ei ole, joten niitä yritetään, kunnes ne saadaan
     const data = await until(() => { signal?.throwIfAborted(); return request(HOST + path, { timeout: 10000 }); });
-    return { data: { ...data, tiles: data.tiles.map(t => t.replace(HOST, TILES)) } };
+    template = data.tiles[0].replace(HOST, ''); return { data: { ...data, minzoom: OMT_ZOOM, tiles: data.tiles.map(t => t.replace(HOST, TILES)) } };
   }
-  if (+path.match(/\/(\d+)\/\d+\/\d+\.pbf/)?.[1] < 9) { await Promise.race([country, new Promise(ok => signal?.addEventListener('abort', ok, { once: true }))]); signal?.throwIfAborted(); }
-  return request(HOST + path, { signal, read: async r => ({ data: await r.arrayBuffer(), cacheControl: r.headers.get('cache-control'), expires: r.headers.get('expires') }) });
+  const z = path.match(/\/(\d+)\/\d+\/\d+\.pbf/)?.[1]; if (z) await allowed(signal, z < 9);
+  const got = warm.get(path); if (got) { warm.delete(path); try { return await got; } catch { /* haetaan uudelleen */ } }
+  return request(HOST + path, { signal, read });
 }
 /** Epäonnistunut ruutu haetaan uudelleen, kunnes se onnistuu tai poistuu näkymästä. */
 export function retryTiles(map) {

@@ -113,7 +113,7 @@ export function createUI(app, act) {
     const g = (l, v) => `<fieldset><legend>${l}</legend><div class="seg acts2">${v.map(([a, b]) => `<button data-a="${a}">${b}</button>`).join('')}</div></fieldset>`;
     if (!state.ride) return g('Kartan kulma', [['ylhaalta2', 'Ylhäältä'], ['vinosti', 'Vinosti'], ['pohjoinen', 'Pohjoinen ylös']]);
     if (state.view === 'cab') return g('Katse', [['vasen', 'Vasemmalle'], ['eteen', 'Eteen'], ['oikea', 'Oikealle']]);
-    return g('Kuvakulma', [['edesta', 'Edestä'], ['sivulta', 'Sivulta'], ['takaa', 'Takaa'], ['ylhaalta', 'Ylhäältä']]) + g('Etäisyys', [['lahella', 'Lähellä'], ['keski', 'Tavallinen'], ['kaukana', 'Kaukana']]);
+    return g('Kuvakulma', [['edesta', 'Edestä'], ['sivulta', 'Sivulta'], ['takaa', 'Takaa'], ['ylhaalta', 'Ylhäältä']]) + g('Etäisyys', [['lahella', 'Lähellä'], ['keski', 'Tavallinen'], ['kaukana', 'Kaukana'], ['suomi', 'Koko Suomi']]);
   }
   const bindAngles = () => sheet.querySelectorAll('[data-a]').forEach(b => (b.onclick = () => act.setAngle(b.dataset.a)));
   /** Vallitseva sää asetuksen alle; tyhjä, kunnes havainnot on haettu. */
@@ -122,7 +122,7 @@ export function createUI(app, act) {
   // ---------- alapalkki ----------
   // Tiedot ja painikkeet ovat aina näkyvissä. Vain koko ruudun tila piilottaa tiedot.
   let hinted = false, fullTip = false, hornTip = false, shape = '', hudAt = 0;
-  const hint = () => { if (hinted || state.view !== 'chase') return; hinted = true; toast(`Voit liikuttaa näkymää ${matchMedia('(pointer: coarse)').matches ? 'sormella' : 'hiirellä'}.`); };
+  const hint = () => { if (hinted || state.view !== 'chase') return; hinted = true; toast(matchMedia('(pointer: coarse)').matches ? 'Voit liikuttaa näkymää sormella. Nipistämällä pääset koko Suomen kartalle asti.' : 'Voit liikuttaa näkymää hiirellä. Rullalla pääset koko Suomen kartalle asti.'); };
   const set = (q, text, html) => { const e = info.querySelector(q); if (!e || e.told === text) return; e.told = text; html ? (e.innerHTML = html) : (e.textContent = text); };
   const LIVE = '<span class="live" data-live></span>';
   function rideUI() {
@@ -137,7 +137,7 @@ export function createUI(app, act) {
       const on = (b, f) => { const e = info.querySelector(`[data-b=${b}]`); if (e) e.onclick = f; }; on('prev', () => act.browse(-1)); on('next', () => act.browse(1)); on('info', () => train(state.ride));
       if (had) info.querySelector(`[data-b=${had}]`)?.focus();
     }
-    viewBtn.innerHTML = !t ? OUT + 'Kyytiin' : state.view === 'chase' ? CAB + 'Ohjaamo' : OUT + 'Ulkoa';
+    viewBtn.innerHTML = !t || act.aloft() ? OUT + 'Kyytiin' : state.view === 'chase' ? CAB + 'Ohjaamo' : OUT + 'Ulkoa';
     cab.hidden = state.view !== 'cab' || !t; document.body.classList.toggle('incab', !cab.hidden); if (!cab.hidden) cabUI(); hudAt = 0; hud(); paintStatus(); if (t) hint();
   }
   function cabUI() {
@@ -151,6 +151,7 @@ export function createUI(app, act) {
   }
   viewBtn.onclick = () => {
     if (!state.ride) { const t = state.selected; close(); return t ? act.startRide(t) : act.browse(); }
+    if (act.aloft()) { shut(); return act.closer(); }
     state.view = state.view === 'chase' ? 'cab' : 'chase'; if (state.view === 'cab') primeHorn(); $('#toast').hidden = true; if (mode === 'layers') layers(); rideUI();
   };
   const fullName = () => fullBtn.setAttribute('aria-label', isFull() ? 'Poistu koko ruudun tilasta' : 'Koko ruutu'); fullBtn.innerHTML = FULL; fullName();

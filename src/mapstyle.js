@@ -1,4 +1,6 @@
 import { TILES } from './tiles.js';
+/** Koko maan kevyt kartta näkyy tähän zoomiin asti, minkä jälkeen tilalla on tarkka pohjakartta. */
+export const OVERVIEW = 7.6;
 const cls = (...c) => ['in', ['get', 'class'], ['literal', c]];
 const z = (...s) => ['interpolate', ['exponential', 1.6], ['zoom'], ...s];
 const name = ['coalesce', ['get', 'name:fi'], ['get', 'name']];
@@ -14,23 +16,26 @@ export function mapStyle(e) {
     version: 8, glyphs: TILES + 'fonts/{fontstack}/{range}.pbf',
     sources: {
       omt: { type: 'vector', url: TILES + 'planet' },
-      dem: { type: 'raster-dem', tiles: ['maasto://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 12 },
-      dem2: { type: 'raster-dem', tiles: ['maasto://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 12 },
+      dem: { type: 'raster-dem', tiles: ['maasto://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 512, maxzoom: 12 },
+      dem2: { type: 'raster-dem', tiles: ['maasto://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 512, maxzoom: 12 },
       rails: { type: 'geojson', tolerance: .6, data: { type: 'FeatureCollection', features: [] } },
       photoBase: { type: 'raster', tiles: ['photo://{z}/{x}/{y}'], tileSize: 512, minzoom: 11, maxzoom: 15, bounds: [19, 59.4, 31.7, 70.2] },
       photo: { type: 'raster', tiles: ['photo://{z}/{x}/{y}'], tileSize: 512, minzoom: 11, maxzoom: 16, bounds: [19, 59.4, 31.7, 70.2] },
+      suomi: { type: 'geojson', maxzoom: 9, tolerance: .2, data: { type: 'FeatureCollection', features: [] } },
       stations: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
     },
     layers: [
       { id: 'land', type: 'background', paint: { 'background-color': e.land } },
+      { id: 'sea', type: 'fill', source: 'suomi', maxzoom: OVERVIEW, filter: ['==', ['get', 'kind'], 'vesi'], paint: { 'fill-color': e.water } },
       { id: 'town', type: 'fill', ...s, 'source-layer': 'landuse', filter: cls('residential', 'commercial', 'industrial', 'retail', 'railway', 'suburb', 'neighbourhood'), paint: { 'fill-color': e.town } },
       { id: 'farm', type: 'fill', ...s, 'source-layer': 'landcover', filter: cls('farmland', 'sand', 'rock'), paint: { 'fill-color': e.farm } },
       { id: 'grass', type: 'fill', ...s, 'source-layer': 'landcover', filter: cls('grass', 'wetland'), paint: { 'fill-color': e.grass } },
       { id: 'wood', type: 'fill', ...s, 'source-layer': 'landcover', filter: cls('wood'), paint: { 'fill-color': e.wood } },
       { id: 'river', type: 'line', ...s, 'source-layer': 'waterway', filter: ['!=', ['get', 'brunnel'], 'tunnel'], layout: line, paint: { 'line-color': e.water, 'line-width': z(8, .4, 14, 2, 18, 12) } },
       { id: 'water', type: 'fill', ...s, 'source-layer': 'water', filter: ['!=', ['get', 'brunnel'], 'tunnel'], paint: { 'fill-color': e.water } },
-      { id: 'hill', type: 'hillshade', source: 'dem2', minzoom: 9, paint: { 'hillshade-exaggeration': .22, 'hillshade-shadow-color': e.casing, 'hillshade-highlight-color': e.land } },
+      { id: 'hill', type: 'hillshade', source: 'dem2', minzoom: 11, paint: { 'hillshade-exaggeration': .22, 'hillshade-shadow-color': e.casing, 'hillshade-highlight-color': e.land } },
       { id: 'border', type: 'line', ...s, 'source-layer': 'boundary', filter: ['==', ['get', 'admin_level'], 2], paint: { 'line-color': e.rail, 'line-width': 1, 'line-dasharray': [4, 3] } },
+      { id: 'frontier', type: 'line', source: 'suomi', maxzoom: 7, filter: ['==', ['get', 'kind'], 'raja'], paint: { 'line-color': e.rail, 'line-width': 1, 'line-dasharray': [4, 3] } },
       road('path', cls('path', 'track'), e.casing, z(14, .5, 18, 3), 14),
       road('minor', cls('minor', 'service'), e.road, z(12, .3, 14, 1.4, 18, 14), 12),
       road('casing', cls('motorway', 'trunk', 'primary', 'secondary', 'tertiary'), e.casing, z(8, .8, 13, 3.6, 18, 26), 9),
@@ -51,6 +56,7 @@ export function mapStyle(e) {
       // Kolmiulotteinen kerros lisätään tähän väliin (LABELS), jotta nimet jäävät radan ja junien päälle.
       place('village', ['town', 'village', 'suburb'], z(9, 11, 14, 15), 9, 15),
       place('city', ['city'], z(4, 11, 10, 20), 4, 13),
+      { ...place('town-low', [], z(4, 11, 7, 15), 0, 7), source: 'suomi', 'source-layer': undefined, filter: ['==', ['get', 'kind'], 'kaupunki'] },
       { id: 'station', type: 'symbol', source: 'stations', minzoom: 9.5, layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': z(9, 11, 15, 15), 'text-variable-anchor': ['bottom', 'top', 'left', 'right'], 'text-radial-offset': .8, 'text-max-width': 9 }, paint: { 'text-color': e.label, 'text-halo-color': e.halo, 'text-halo-width': 1.6 } },
       { id: 'trains', type: 'custom', renderingMode: '3d' },
     ].filter(l => l.type !== 'custom'),
@@ -60,7 +66,7 @@ export function mapStyle(e) {
 export const LABELS = 'village';
 const PAINT = {
   land: ['background-color', 'land'], town: ['fill-color', 'town'], farm: ['fill-color', 'farm'], grass: ['fill-color', 'grass'], wood: ['fill-color', 'wood'],
-  river: ['line-color', 'water'], water: ['fill-color', 'water'], border: ['line-color', 'rail'], path: ['line-color', 'casing'], minor: ['line-color', 'road'],
+  river: ['line-color', 'water'], water: ['fill-color', 'water'], sea: ['fill-color', 'water'], frontier: ['line-color', 'rail'], 'town-low': ['text-color', 'label', 'text-halo-color', 'halo'], border: ['line-color', 'rail'], path: ['line-color', 'casing'], minor: ['line-color', 'road'],
   casing: ['line-color', 'casing'], mid: ['line-color', 'road'], major: ['line-color', 'major'], railbed: ['line-color', 'casing'], rail: ['line-color', 'rail'], net: ['line-color', 'rail'],
   hill: ['hillshade-shadow-color', 'casing', 'hillshade-highlight-color', 'land'],
   village: ['text-color', 'label', 'text-halo-color', 'halo'], city: ['text-color', 'label', 'text-halo-color', 'halo'],

@@ -2,6 +2,7 @@
 // Haetut kuvat jäävät muistiin ja laitteelle, jottei vapaaehtoisten palvelua eikä kävijän liittymää kuormiteta turhaan.
 // Kapsin valmiit karttaruudut (/ortokuva/z/x/y.jpg) ohjaavat osoitteeseen, jonka varmenne ei kelpaa selaimille (tarkistettu 12/2026).
 import { request } from './net.js';
+import { allowed } from './tiles.js';
 
 const WMS = 'https://tiles.kartat.kapsi.fi/ortokuva?service=WMS&version=1.1.1&request=GetMap&layers=ortokuva&styles=&srs=EPSG:3857&format=image/jpeg';
 const HALF = 20037508.342789244, MAX = 200; // ruutua muistissa
@@ -50,6 +51,7 @@ function pump() {
 /** MapLibren protokolla photo://z/x/y. Ruutu, joka ehtii poistua näkymästä ennen haun alkua, jää hakematta. */
 export async function photoProtocol({ url }, abort) {
   const k = url.slice(8); if (near && k.startsWith(PHOTO_ZOOM + '/') && !near.has(k)) { blank.add(k); return { data: EMPTY.slice(0) }; }
+  if (!jobs.has(sized(k))) await allowed(abort?.signal);
   const key = sized(k), j = job(key); j.users++; blank.delete(k); key.endsWith('/512') ? small.delete(k) : small.add(k);
   abort?.signal.addEventListener('abort', () => { if (--j.users <= 0 && j.state === 'odottaa' && jobs.get(key) === j) { jobs.delete(key); j.no(new DOMException('Peruttu', 'AbortError')); } }, { once: true });
   pump(); return { data: (await j.p).slice(0) }; // kopio, koska kartta ottaa puskurin omakseen
