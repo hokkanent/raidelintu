@@ -161,7 +161,8 @@ export function createUI(app, act) {
     untag();
     state.view = state.view === 'chase' ? 'cab' : 'chase'; if (state.view === 'cab') primeHorn(); $('#toast').hidden = true; if (mode === 'layers') layers(); rideUI();
   };
-  const fullName = () => fullBtn.setAttribute('aria-label', isFull() ? 'Poistu koko ruudun tilasta' : 'Koko ruutu'); fullBtn.innerHTML = FULL; fullName();
+  // Koko ruudun tilassa logo näkyy, mutta ei ole painike: vahinkokosketus ei saa vaihtaa junaa.
+  const fullName = () => { fullBtn.setAttribute('aria-label', isFull() ? 'Poistu koko ruudun tilasta' : 'Koko ruutu'); $('#top').inert = isFull(); }; fullBtn.innerHTML = FULL; fullName();
   new MutationObserver(fullName).observe(document.body, { attributeFilter: ['class'] });
   fullBtn.onclick = () => { if (isFull()) return leaveFull(); untag(); close(); enterFull(); };
   $('#findBtn').onclick = () => (mode === 'find' ? close() : find());

@@ -35,8 +35,8 @@ body.booting .live { visibility:hidden; } body.booting :is(#viewBtn,#shareBtn) {
 .live { display:flex; align-items:center; gap:5px; font-size:13px; font-weight:600; line-height:1.2; color:var(--txt); white-space:nowrap; } .live::before { content:''; width:7px; height:7px; border-radius:50%; background:var(--vrt); } .live.poikki, .live.vanha, .live.odottaa { color:var(--glow); } .live.poikki::before, .live.vanha::before, .live.odottaa::before { background:none; border:2px solid var(--glow); }
 .mid { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; } .lead { display:flex; gap:10px; font-size:14px; font-weight:600; line-height:1.2; color:var(--glow); }
 #info.sel .main { width:auto; max-width:100%; gap:8px; } #info.sel .badge { height:30px; padding:0 7px; font-size:15px; }
-/* Koko ruudun tilassa jää vain sen oma painike, samaan kohtaan. visibility ohittaa piilotetut myös näppäimistöllä ja ruudunlukijalla. Tila näkyy vain, jos tiedoissa on katko. */
-body.full :is(#dock,#cab,#top), body.full #live:not(.poikki,.vanha,.odottaa) { visibility:hidden; } body.full #fullBtn { visibility:visible; background:rgb(14 26 51 / .8); }
+/* Koko ruudun tilassa painikkeista jää vain sen oma, samaan kohtaan. visibility ohittaa piilotetut myös näppäimistöllä ja ruudunlukijalla. Logo ja tila jäävät näkyviin. */
+body.full :is(#dock,#cab) { visibility:hidden; } body.full #fullBtn { visibility:visible; background:rgb(14 26 51 / .8); }
 @media (max-width:359px) { #info [data-p] { white-space:normal; } }
 
 /* Ohjaamon laitteet läpinäkyvinä, jotta maisema näkyy niiden alta. */
