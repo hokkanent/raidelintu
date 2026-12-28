@@ -8,7 +8,7 @@ import { decodeRails } from '../src/railcodec.js';
 import { get, day, timetable } from './timetable.mjs';
 import { mercY, mercLat } from './mercator.mjs';
 
-const VERSION = 2, KEEP_DAYS = 30; // VERSION kasvaa, kun kuvan ulkoasu muuttuu: silloin kaikki piirretään uudelleen
+const VERSION = 3, KEEP_DAYS = 30; // VERSION kasvaa, kun kuvan ulkoasu muuttuu: silloin kaikki piirretään uudelleen
 const out = process.argv[2]; if (!out) throw new Error('Anna kansio');
 const root = new URL('..', import.meta.url).pathname, A = root + 'scripts/jakokuva/';
 process.env.FONTCONFIG_FILE = A + 'fonts.conf'; // asetettava ennen sharpin latausta
