@@ -6,26 +6,27 @@ const PURPLE = '#7b3f98';
 
 /**
  * len: pituus, w/h: leveys/korkeus, nose: {l, h, w} keulan pituus ja kärjen korkeus/leveys osuutena,
+ * win: tuulilasin ala- ja yläreuna metreinä, split: tuulilasin keskellä on pystypuite,
  * rows: ikkunarivit [alku, loppu] osuutena kyljestä, doors: ovien paikat, paint: kyljen maalaus.
  */
 const S = {
-  sm3end: { len: 27.65, w: 3.2, h: 3.95, nose: { l: 5.2, h: .42, w: .55 }, rows: [[.5, .76]], doors: [.07, .7], paint: 'pendolino', head: true },
+  sm3end: { len: 27.65, w: 3.2, h: 3.95, nose: { l: 5.2, h: .42, w: .55 }, win: [2.3, 3.5], rows: [[.5, .76]], doors: [.07, .7], paint: 'pendolino', head: true },
   sm3mid: { len: 25.9, w: 3.2, h: 3.95, rows: [[.5, .76]], doors: [.07, .93], paint: 'pendolino', panto: true },
-  sm6end: { len: 27.2, w: 3.2, h: 4.25, nose: { l: 5.6, h: .4, w: .5 }, rows: [[.5, .74]], doors: [.07, .7], paint: 'stripes', head: true },
+  sm6end: { len: 27.2, w: 3.2, h: 4.25, nose: { l: 5.6, h: .4, w: .5 }, win: [2.4, 3.75], rows: [[.5, .74]], doors: [.07, .7], paint: 'stripes', head: true },
   sm6mid: { len: 25, w: 3.2, h: 4.25, rows: [[.5, .74]], doors: [.07, .93], paint: 'stripes', panto: true },
-  sm5end: { len: 20.2, w: 3.2, h: 4.35, nose: { l: 2.6, h: .6, w: .72 }, rows: [[.42, .78]], doors: [.36, .74], paint: 'hsl', head: true, wide: true },
+  sm5end: { len: 20.2, w: 3.2, h: 4.35, nose: { l: 2.6, h: .6, w: .72 }, win: [1.95, 3.6], rows: [[.42, .78]], doors: [.36, .74], paint: 'hsl', head: true, wide: true },
   sm5mid: { len: 17.4, w: 3.2, h: 4.35, rows: [[.42, .78]], doors: [.27, .73], paint: 'hsl', panto: true, wide: true },
-  sm7end: { len: 20.2, w: 3.2, h: 4.35, nose: { l: 2.6, h: .6, w: .72 }, rows: [[.42, .78]], doors: [.36, .74], paint: 'stripes', head: true, wide: true },
+  sm7end: { len: 20.2, w: 3.2, h: 4.35, nose: { l: 2.6, h: .6, w: .72 }, win: [1.95, 3.6], rows: [[.42, .78]], doors: [.36, .74], paint: 'stripes', head: true, wide: true },
   sm7mid: { len: 17.4, w: 3.2, h: 4.35, rows: [[.42, .78]], doors: [.27, .73], paint: 'stripes', panto: true, wide: true },
-  sm4: { len: 27.2, w: 3.2, h: 4.2, nose: { l: 1.8, h: .72, w: .84 }, rows: [[.48, .76]], doors: [.3, .7], paint: 'sm4', head: true, panto: true, wide: true },
-  sm2: { len: 26.6, w: 3.2, h: 4.1, nose: { l: .7, h: .9, w: .94 }, rows: [[.5, .74]], doors: [.3, .7], paint: 'sm4', head: true, panto: true },
-  dm12: { len: 25, w: 3.1, h: 3.9, nose: { l: 1.4, h: .75, w: .84 }, rows: [[.48, .76]], doors: [.5], paint: 'sm4', head: true, both: true },
-  sr1: { len: 18.96, w: 3.1, h: 4.5, nose: { l: .6, h: .92, w: .94 }, rows: [], doors: [.1, .9], paint: 'sr1', head: true, both: true, panto: true, loco: true },
-  sr2: { len: 18.5, w: 3, h: 4.3, nose: { l: 2.4, h: .55, w: .82 }, rows: [], doors: [.14, .86], paint: 'sr2', head: true, both: true, panto: true, loco: true },
-  sr3: { len: 18.98, w: 3.01, h: 4.25, nose: { l: 1.6, h: .62, w: .88 }, rows: [], doors: [.12, .88], paint: 'sr3', head: true, both: true, panto: true, loco: true },
-  diesel: { len: 16, w: 3.1, h: 4.4, nose: { l: .5, h: .92, w: .95 }, rows: [], doors: [.5], paint: 'sr1', head: true, both: true, loco: true },
+  sm4: { len: 27.2, w: 3.2, h: 4.2, nose: { l: 1.8, h: .72, w: .84 }, win: [2.05, 3.55], rows: [[.48, .76]], doors: [.3, .7], paint: 'sm4', head: true, panto: true, wide: true },
+  sm2: { len: 26.6, w: 3.2, h: 4.1, nose: { l: .7, h: .9, w: .94 }, win: [2.2, 3.4], split: true, rows: [[.5, .74]], doors: [.3, .7], paint: 'sm4', head: true, panto: true },
+  dm12: { len: 25, w: 3.1, h: 3.9, nose: { l: 1.4, h: .75, w: .84 }, win: [2.1, 3.25], rows: [[.48, .76]], doors: [.5], paint: 'sm4', head: true, both: true },
+  sr1: { len: 18.96, w: 3.1, h: 4.5, nose: { l: .6, h: .92, w: .94 }, win: [2.6, 3.75], split: true, rows: [], doors: [.1, .9], paint: 'sr1', head: true, both: true, panto: true, loco: true },
+  sr2: { len: 18.5, w: 3, h: 4.3, nose: { l: 2.4, h: .55, w: .82 }, win: [2.25, 3.6], rows: [], doors: [.14, .86], paint: 'sr2', head: true, both: true, panto: true, loco: true },
+  sr3: { len: 18.98, w: 3.01, h: 4.25, nose: { l: 1.6, h: .62, w: .88 }, win: [2.2, 3.55], rows: [], doors: [.12, .88], paint: 'sr3', head: true, both: true, panto: true, loco: true },
+  diesel: { len: 16, w: 3.1, h: 4.4, nose: { l: .5, h: .92, w: .95 }, win: [2.6, 3.7], split: true, rows: [], doors: [.5], paint: 'sr1', head: true, both: true, loco: true },
   ic2: { len: 26.4, w: 3.2, h: 5.2, rows: [[.2, .42], [.66, .88]], doors: [.09, .91], paint: 'ic' },
-  ic2cab: { len: 26.4, w: 3.2, h: 5.2, nose: { l: 1.9, h: .74, w: .84 }, rows: [[.2, .42], [.66, .88]], doors: [.13, .91], paint: 'ic', head: true },
+  ic2cab: { len: 26.4, w: 3.2, h: 5.2, nose: { l: 1.9, h: .74, w: .84 }, win: [2.7, 4.2], rows: [[.2, .42], [.66, .88]], doors: [.13, .91], paint: 'ic', head: true },
   ic1: { len: 26.4, w: 3.2, h: 4.3, rows: [[.48, .74]], doors: [.06, .94], paint: 'ic' },
   sleeper: { len: 26.4, w: 3.2, h: 5.2, rows: [[.22, .4], [.68, .86]], doors: [.09, .91], paint: 'night' },
   car: { len: 26, w: 2.9, h: 4.4, rows: [], doors: [], paint: 'car' },
@@ -33,11 +34,12 @@ const S = {
 };
 
 const TW = 1024, TH = 256, ROOF = .74; // v < ROOF = kylki, yli = katto
+const WIN = 256, GAP = 16; // ohjaamollisen vaunun tekstuurin oikeassa päässä on tuulilasi, välissä keulan kärjen värit
 
 function paintSide(g, em, s) {
   const y = v => TH * (1 - v), rect = (c, u0, u1, v0, v1, ctx = g) => { ctx.fillStyle = c; ctx.fillRect(u0 * TW, y(v1), (u1 - u0) * TW, (v1 - v0) * TH); };
   const side = (c, a, b, u0 = 0, u1 = 1) => rect(c, u0, u1, a * ROOF, b * ROOF);
-  em.fillStyle = '#000'; em.fillRect(0, 0, TW, TH);
+  em.fillStyle = '#000'; em.fillRect(0, 0, TW + GAP + WIN, TH);
   rect('#6d7577', 0, 1, ROOF, 1);
   switch (s.paint) {
     case 'pendolino': side(WHITE, 0, 1); side(VR, .12, .24); side(VR, .3, .34); break;
@@ -77,13 +79,30 @@ function paintSide(g, em, s) {
     if (s.paint === 'hsl') { const [p, q] = U(0, .9); rect('#e9e4ec', p, q, 0, ROOF); }
     if (s.nose.l > 4) { const [p, q] = U(0, .9), body = s.paint === 'pendolino' ? WHITE : VR; rect(body, p, q, ROOF, 1); }
     if (s.paint === 'pendolino') { const [p, q] = U(0, .5); rect(VR, p, q, .03, .16); }
-    const [p, q] = U(s.nose.l > 4 ? .3 : 0, s.nose.l > 4 ? .78 : .72);
-    rect(GLASS, p, q, .5 * ROOF, 1);
-    if (s.nose.l > 4) { const [r, t] = U(.8, 1); rect(GLASS, r, t, .52 * ROOF, .78 * ROOF); }
+    if (s.nose.l <= 4) { const [p, q] = U(0, .72); rect(GLASS, p, q, .5 * ROOF, .88); }
+    else { const [r, t] = U(.8, 1); rect(GLASS, r, t, .52 * ROOF, .78 * ROOF); }
   };
   if (s.head) front(1, 1 - nu);
   if (s.both) front(0, nu);
+  if (s.win) paintWindshield(g, em, s);
   rect('#1b1e1f', 0, 1, 0, .018); // tumma reuna: telit ja alusta käyttävät tätä
+}
+
+/** Tuulilasi: musta kehys, taivaan heijastus ja pyyhkijät. Yöllä mittariston valo hehkuu himmeästi alhaalta. */
+function paintWindshield(g, em, s) {
+  const X = TW + GAP; g.drawImage(g.canvas, TW - 1, 0, 1, TH, TW, 0, GAP, TH);
+  const pane = (c, x, y, w, h, r, fill) => { c.fillStyle = fill; c.beginPath(); c.roundRect(X + x, y, w, h, r); c.fill(); };
+  const shade = (c, ...stops) => { const f = c.createLinearGradient(0, 24, 0, TH - 24); stops.forEach((q, i) => f.addColorStop(i / (stops.length - 1), q)); return f; };
+  g.fillStyle = s.nose.l <= 4 ? GLASS : s.paint === 'pendolino' ? WHITE : VR; g.fillRect(X, 0, WIN, TH);
+  if (s.nose.l > 4) pane(g, 6, 4, WIN - 12, TH - 8, 34, GLASS);
+  const panes = s.split ? [[20, 102], [134, 102]] : [[20, 216]];
+  for (const [x, w] of panes) {
+    pane(g, x, 24, w, TH - 48, 20, shade(g, '#9dbccd', '#64818f', '#33464f'));
+    pane(em, x, 24, w, TH - 48, 20, shade(em, '#1c2730', '#2b2f30', '#7a5a30'));
+    g.save(); g.beginPath(); g.roundRect(X + x, 24, w, TH - 48, 20); g.clip();
+    g.fillStyle = 'rgba(255,255,255,.2)'; g.beginPath(); g.moveTo(X + x + w * .5, 24); g.lineTo(X + x + w * .8, 24); g.lineTo(X + x + w * .45, TH - 24); g.lineTo(X + x + w * .15, TH - 24); g.fill(); g.restore();
+    for (const c of [g, em]) { c.strokeStyle = c === g ? '#0b0f11' : '#000'; c.lineWidth = 5; c.beginPath(); c.moveTo(X + x + w * .5, TH - 22); c.lineTo(X + x + w * .2, TH * .45); c.stroke(); }
+  }
 }
 
 function profile(s) {
@@ -116,7 +135,29 @@ function buildGeometry(s) {
   for (const j of [0, ys.length - 1]) {
     const b = pos.length / 3, flat = j === 0 ? !s.both : !s.head;
     for (let i = 0; i < n; i++) { const o = (j * n + i) * 3; pos.push(pos[o], pos[o + 1], pos[o + 2]); uv.push(flat ? .5 : uv[(j * n + i) * 2], flat ? .005 : ring[i][2]); }
-    for (let i = 1; i < n - 1; i++) j === 0 ? idx.push(b, b + i, b + i + 1) : idx.push(b, b + i + 1, b + i);
+    for (let i = 0; i < (n - 1) / 2; i++) { // vaakasuorat kaistat, jotta maalauksen rajat pysyvät suorina
+      const a = b + i, c = b + n - 1 - i; j === 0 ? idx.push(a, a + 1, c - 1, a, c - 1, c) : idx.push(a, c - 1, a + 1, a, c, c - 1);
+    }
+  }
+  // Tuulilasi: ruudukko, joka myötäilee keulan pintaa muutaman sentin sen edessä.
+  if (s.win) {
+    const full = z => { let i = 1; while (i < p.length - 1 && p[i][1] < z) i++; const a = p[i - 1], b = p[i]; return a[0] + (b[0] - a[0]) * Math.min(1, (z - a[1]) / (b[1] - a[1])); };
+    const kAt = i => (i ? Math.sqrt(1 - (1 - (i / N) ** 1.5) ** 2) ** .85 : 0), { h, w } = s.nose, NX = 16, NZ = 10;
+    // Etäisyys keulan kärjestä kohdassa (x, z): ensimmäinen rengas, jonka sisään piste mahtuu.
+    const depth = (x, z) => {
+      const inside = k => { const q = z0 + (z - z0) / (h + (1 - h) * k); return q < s.h && x <= full(q) * (w + (1 - w) * k); };
+      if (inside(0)) return 0;
+      let lo = 0, hi = N; for (let n = 0; n < 24; n++) { const m = (lo + hi) / 2, i = Math.floor(m), k = kAt(i) + (kAt(i + 1) - kAt(i)) * (m - i); inside(k) ? hi = m : lo = m; }
+      const i = Math.min(N - 1, Math.floor(hi)), a = (i / N) ** 1.5, b = ((i + 1) / N) ** 1.5; return nl * (a + (b - a) * (hi - i));
+    };
+    for (const dir of s.both ? [1, -1] : [1]) {
+      const b = pos.length / 3;
+      for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) {
+        const z = s.win[0] + (s.win[1] - s.win[0]) * j / NZ, t = i / NX * 2 - 1, x = t * full(z) * (nl > 4 ? .76 : .84);
+        pos.push((x + (nl > 4 ? t * .05 : 0)) * dir, (L / 2 - depth(Math.abs(x), z) + .05) * dir, z + .03); uv.push(1 + (GAP + i / NX * WIN) / TW, j / NZ);
+      }
+      for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const a = b + j * (NX + 1) + i, c = a + NX + 1; idx.push(a, c, a + 1, a + 1, c, c + 1); }
+    }
   }
   const box = (cx, cy, cz, sx, sy, sz, v = .005) => {
     for (const [ax, sg] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]) {
@@ -136,6 +177,7 @@ function buildGeometry(s) {
     box(0, py, h + .12, 1.4, 1.8, .16); box(0, py - .4, h + .55, .07, 1.5, .07); box(0, py + .1, h + .95, .06, 1.3, .06); box(0, py + .6, h + 1.15, 1.7, .22, .06);
   }
   if (s.rows.length) { box(0, L * .12, s.h + .06, 1.7, 3.4, .22, .9); box(0, -L * .22, s.h + .06, 1.7, 2.6, .2, .9); }
+  if (s.win) for (let i = 0; i < uv.length; i += 2) uv[i] *= TW / (TW + GAP + WIN);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
@@ -146,7 +188,7 @@ function buildGeometry(s) {
 const cache = new Map(); let glow = 0;
 export function carModel(type) {
   if (cache.has(type)) return cache.get(type);
-  const s = S[type], cv = () => { const c = document.createElement('canvas'); c.width = TW; c.height = TH; return c; };
+  const s = S[type], cv = () => { const c = document.createElement('canvas'); c.width = TW + (s.win ? GAP + WIN : 0); c.height = TH; return c; };
   const c = cv(), e = cv(); paintSide(c.getContext('2d'), e.getContext('2d'), s);
   const tex = x => { const t = new THREE.CanvasTexture(x); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
   const material = new THREE.MeshLambertMaterial({ map: tex(c), emissiveMap: tex(e), emissive: '#ffffff', emissiveIntensity: glow, side: THREE.DoubleSide });
