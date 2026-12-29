@@ -123,7 +123,7 @@ Sivu on pelkkiä staattisia tiedostoja. Omaa palvelinta, tietokantaa tai API-ava
 1. Sijainnit haetaan viiden sekunnin välein. Yksi juna lähettää uuden sijainnin yleensä noin kuuden sekunnin välein.
 2. Jokainen sijainti kiinnitetään lähimpään raiteeseen, ja sijaintien väliin etsitään reitti rataverkkoa pitkin. Vaihteessa poikkeamisella on pieni hinta, jotta juna ei siirtyile raiteelta toiselle.
 3. Liike sijaintien välillä lasketaan junan ilmoittamista nopeuksista niin, ettei juna peruuta. Näyttöviive säätyy sen mukaan, kuinka myöhässä sijainnit saapuvat.
-4. Valitun junan aikataulu ja kokoonpano päivittyvät 30 sekunnin välein, muiden 90 sekunnin välein.
+4. Valitun junan aikataulu ja kokoonpano päivittyvät 30 sekunnin välein, lähellä kulkevien junien 90 sekunnin välein. Kyydissä kaikkien muiden junien tiedot haetaan viiden minuutin välein, kartalla 90 sekunnin välein.
 5. MapLibre GL JS piirtää kartan, maaston ja talot. three.js piirtää samaan kuvaan junat, kiskot, ajolangat ja puut. Junamallit luodaan koodilla, joten mallitiedostoja ei ladata.
 6. Ilmakuvat tulevat näkyviin lähennettäessä, ja tarkan kuvan alla on aina karkeampi kuva. Kyydissä tarkat kuvat haetaan vain radan vierestä, noin 15 sekunnin ajomatkalta eteenpäin. Kuvat säilyvät laitteella noin kuukauden ja vievät enintään noin 45 Mt. Jos kuvia ei saada, alta näkyy piirretty kartta.
 7. Auringon, kuun ja tähtien paikat lasketaan selaimessa. Säähavainnot haetaan 10 minuutin välein ja vain lähennettynä tai kyydissä. Haku koskee aina koko Suomea, joten se ei kerro, mitä aluetta katsot. Yhden haun koko on noin 28 kt.
@@ -138,7 +138,7 @@ Selain käyttää seuraavia julkisia rajapintoja. Mikään niistä ei vaadi API-
 | Palvelu | Osoite | Mitä haetaan | Milloin |
 | --- | --- | --- | --- |
 | Digitraffic, REST | `rata.digitraffic.fi/api/v1/train-locations/latest/` | Junien sijainnit ja nopeudet | 5 sekunnin välein |
-| Digitraffic, GraphQL | `rata.digitraffic.fi/api/v2/graphql/graphql` | Aikataulut, myöhästymiset ja kokoonpanot | Valittu juna 30 ja muut 90 sekunnin välein |
+| Digitraffic, GraphQL | `rata.digitraffic.fi/api/v2/graphql/graphql` | Aikataulut, myöhästymiset ja kokoonpanot | Valittu juna 30 sekunnin, lähellä kulkevat 90 sekunnin ja muut kyydissä 5 minuutin välein |
 | Digitraffic, REST | `rata.digitraffic.fi/api/v1/metadata/stations` | Asemien nimet ja sijainnit | Sivun avautuessa |
 | Digitraffic, REST | `rata.digitraffic.fi/api/v1/live-trains/station/<asema>` | Asemalla pysähtyvät junat | Kun asema avataan |
 | Ilmatieteen laitos, WFS | `opendata.fmi.fi/wfs` | Säähavainnot | 10 minuutin välein lähennettynä tai kyydissä |

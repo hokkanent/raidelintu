@@ -141,6 +141,15 @@ async function details() {
   ui.refresh();
 }
 /** Katsottavan junan tiedot tuoreena ja uusien junien tiedot heti, jotta koko lista voidaan hakea harvemmin. */
+/** Kyydissä muiden junien tiedot haetaan harvemmin, koska niistä näkyvät vain lähellä olevat. Kartalla näkyvät kaikki. */
+const ALL = 9e4, ALL_RIDING = 3e5, CLOSE_BY = 9e4; let allAt = 0, nearAt = 0; // ms
+async function refresh() {
+  const now = Date.now(), riding = state.ride && !aloft();
+  if (now - allAt >= (riding ? ALL_RIDING : ALL)) { await details(); allAt = nearAt = Date.now(); return; }
+  if (!riding || now - nearAt < CLOSE_BY) return;
+  const by = {}; for (const { train: t } of around.slice(0, 40)) if (t !== state.ride) (by[t.date] ||= []).push(t.num);
+  await Promise.all(Object.entries(by).map(async ([d, n]) => put(await fetchTrainsById(d, n)))); nearAt = Date.now();
+}
 async function watch() {
   const now = Date.now(), ask = new Set([state.ride, state.selected].filter(Boolean));
   for (const t of state.trains.values()) if (!t.type && now - (t.asked || 0) > 9e4 && ask.size < 40) { t.asked = now; ask.add(t); }
@@ -477,7 +486,7 @@ setInterval(() => document.hidden || status(), 1000); status();
   await Promise.all([railsReady, Promise.race([stationsReady, new Promise(ok => setTimeout(ok, 4000))])]); requestAnimationFrame(frame);
   await until(async () => ingest(await fetchLocations()), { onError: failed, most: 5000 });
   setTimeout(() => every(async () => ingest(await fetchLocations()), 5000, failed), 5000);
-  await until(details, { onError: failed, most: 5000 }); setTimeout(() => every(details, 9e4), 9e4); setTimeout(() => every(watch, 30e3), 15e3);
+  await until(details, { onError: failed, most: 5000 }); allAt = nearAt = Date.now(); every(refresh, 15e3); setTimeout(() => every(watch, 30e3), 15e3);
   ready = true; status(); await openHash(asked); addEventListener('hashchange', () => openHash(parseHash(location.hash)));
 })();
 async function openHash(h) {

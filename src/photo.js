@@ -63,7 +63,7 @@ const EMPTY = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJ
 let near = null; // sallitut tarkat ruudut (null = kaikki)
 const blank = new Set(), small = new Set(); // tyhjänä ja kevennettynä annetut
 /** Kyydissä pienempi kuva riittää, ellei täysi ole jo muistissa. */
-const sized = k => `${k}/${!near || jobs.has(k + '/512') ? 512 : k.startsWith(PHOTO_ZOOM + '/') ? 448 : 320}`;
+const sized = k => `${k}/${!near || jobs.has(k + '/512') ? 512 : k.startsWith(PHOTO_ZOOM + '/') ? 384 : 272}`;
 const around = points => {
   const n = 2 ** PHOTO_ZOOM, out = new Set();
   for (const [lon, lat] of points) {
