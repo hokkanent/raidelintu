@@ -40,7 +40,7 @@ Kaukojunat ovat vihreitä, lähijunat violetteja ja muut junat harmaita. Keltain
 
 Kyydissä alapalkissa näkyvät koko ajan junan numero, nopeus, seuraava asema ja myöhästyminen. Tietoja napauttamalla näkee reitin, pysähdykset, raiteet ja kokoonpanon. Asemaa napauttamalla näkee kaikki siellä pysähtyvät junat, kulkusuunnasta riippumatta.
 
-Kyydissä on jaa-painike. Linkki vie juuri tämän päivän junaan, ja matkustajajunan linkin esikatselussa näkyvät junan numero, reitti ja kuva.
+Kyydissä on jaa-painike. Linkki vie juuri tämän päivän junaan, ja matkustajajunan linkin esikatselussa näkyvät junan numero, reitti ja kuva. Jos juna on jo perillä, peruttu tai ei ole vielä lähtenyt, linkki kertoo sen eikä vie satunnaiseen junaan.
 
 ![Tampereen asema ilmakuvan ja 3D-talojen kanssa](docs/tampere.jpg)
 

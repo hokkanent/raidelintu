@@ -13,9 +13,9 @@ import { fetchAurora, auroraAt } from './aurora.js';
 import { Scene3D, WIDEST } from './scene.js';
 import { RailGraph } from './railgraph.js'; import { decodeRails } from './railcodec.js'; import { Motion } from './motion.js';
 import { consist, carLength } from './models.js';
-import { fetchLocations, fetchStations, fetchTrains, fetchTrainsById, currentUnits } from './data.js';
+import { fetchLocations, fetchStations, fetchTrains, fetchTrainsById, currentUnits, cleanName } from './data.js';
 import { createUI, LOW } from './ui.js';
-import { trainHash, parseHash, notRunning, isPassenger, shareName } from './share.js';
+import { trainHash, parseHash, arrived, linkNotice, isPassenger, shareName } from './share.js';
 import { every, until, request, wake, wakeOnReturn } from './net.js'; import { baseProtocol, openAlong, prefetchBase, retryTiles, setGate } from './tiles.js'; import { decodeOverview } from './overview.js';
 import { clamp, angleDiff, dist, lerp } from './geo.js'; import { dimForMeetings } from './meeting.js'; import { hideGhosts, hidden } from './ghosts.js'; import { pickTrain, placeTag } from './pick.js';
 import { FAR, clampPan, farView, flight, merc, ramp, reachBy, swing, unmerc, unwrap, wholeCountry, zoomOf } from './zoomout.js';
@@ -132,8 +132,9 @@ function ingest(list) {
   if (worst.length > 5) { worst.sort((a, b) => a - b); const want = worst[worst.length * .8 | 0] + 5000; goal = clamp(okAt ? goal + (want - AHEAD - goal) * .15 : want - AHEAD, 0, 15000); if (!okAt) lag = goal; state.offset = goal; }
   for (const [id, t] of state.trains) if (now - t.seen > 12 * 60e3) { state.trains.delete(id); if (state.ride === t) lost(t); }
   okAt = now; fails = 0; ui.count();
+  const back = awaited && state.trains.get(idOf(awaited.num, awaited.date)); if (back && !arrived(back.rows)) { dismiss(); startRide(back, { linked: true }); }
 }
-const put = list => { for (const d of list) { const t = state.trains.get(idOf(d.num, d.date)); if (t) { Object.assign(t, d); t.running = Date.now(); setCars(t); } } };
+const put = list => { for (const d of list) { const t = state.trains.get(idOf(d.num, d.date)); if (t) { Object.assign(t, d); t.running = Date.now(); setCars(t); if (t === state.ride && state.linked) finished(t); } } };
 async function details() {
   put(await fetchTrains());
   // Asemalla odottavat ja juuri perille tulleet haetaan erikseen, harvemmin.
@@ -223,7 +224,7 @@ export function startRide(t, { browse = false, linked = false, station = null } 
   // Juna vaihtuu tai sivu avautuu: kamera laskeutuu koko Suomen yltä, jotta näkee, missä juna kulkee. Lähellä olevaan junaan siirrytään suoraan.
   const old = state.ride, at = q => q?.p || q?.motion.at(q.motion.disp ?? 0), a = at(old), b = at(t), close = old && !far() && a && b && dist(a[0], a[1], b[0], b[1]) < 40e3;
   const from = old === t || !flies() ? 0 : close ? 1200 : aloft() ? orbit.d : Infinity, first = document.body.classList.contains('booting');
-  Object.assign(state, { ride: t, selected: t, view: 'chase', browse, linked, station }); Object.assign(orbit, { yaw: ANGLES.edesta[0], pitch: ANGLES.edesta[1], d: reachOf(), pan: [0, 0] }); camBrg = yawAt = drawnAt = trip = null; setCars(t);
+  dismiss(); Object.assign(state, { ride: t, selected: t, view: 'chase', browse, linked, station }); Object.assign(orbit, { yaw: ANGLES.edesta[0], pitch: ANGLES.edesta[1], d: reachOf(), pan: [0, 0] }); camBrg = yawAt = drawnAt = trip = null; setCars(t);
   // Junakortin jättämä reunus nostaisi horisontin ruudun yläreunaan.
   map.stop(); map.setPadding({ top: 0, right: 0, bottom: 0, left: 0 }); map.setMaxPitch(110); fence(false);
   map.setCenterClampedToGround(false); document.body.classList.add('riding'); for (const h of HANDS) map[h].disable();
@@ -265,7 +266,7 @@ function browse(step = 1) {
   if (!t) { t = pick(); if (t) { if (step < 0) { trail.unshift(t.id); spot = 0; } else { trail.push(t.id); spot = trail.length - 1; } } }
   if (t) return startRide(t, { browse: true }); ui.loaded(); if (!state.ride) { showMap(); ui.ride(); } ui.toast('Yhtään matkustajajunaa ei ole juuri nyt liikkeellä.');
 }
-function lost(t) { ui.toast(`Juna ${shareName(t)} ei enää lähetä sijaintiaan.`); state.ride = t; browse(); }
+function lost(t) { if (state.linked) return void gone(t.num, t.date).catch(console.warn); ui.toast(`Juna ${shareName(t)} ei enää lähetä sijaintiaan.`); state.ride = t; browse(); }
 const offset = (lon, lat, brg, d) => { const a = brg * Math.PI / 180, q = scene.local(lon, lat); return scene.unlocal(q[0] + Math.sin(a) * d, q[1] + Math.cos(a) * d); };
 function rideCamera(t, dt) {
   const m = t.motion, s = m.disp; if (s === null || s === undefined) return;
@@ -491,9 +492,28 @@ setInterval(() => document.hidden || status(), 1000); status();
   ready = true; status(); await openHash(asked); addEventListener('hashchange', () => openHash(parseHash(location.hash)));
 })();
 async function openHash(h) {
+  dismiss();
   if (!h) return state.ride || browse();
   if (h.station) { stopRide(); setGate(true, false); fence(true); await stationsReady; ui.loaded(); const s = state.stations.get(h.station); if (s) { ui.station(s.code); flyToStation(s); } return; }
   const t = [...state.trains.values()].find(x => x.num === h.num && (!h.date || x.date === h.date));
-  if (t) return startRide(t, { linked: true });
-  const d = h.date && (await until(() => fetchTrainsById(h.date, [h.num]), { most: 5000 }))[0]; browse(); ui.toast(notRunning(h.num, d, Date.now()) + ' Näytämme satunnaisen junan.', 9000);
+  if (t && !arrived(t.rows)) return startRide(t, { linked: true });
+  return gone(h.num, h.date || t?.date || today());
 }
+
+// ---------- linkin juna ei ole seurattavissa ----------
+// Satunnaisen junan sijaan kerrotaan tilanne. asking mitätöi haun, jos käyttäjä ehti jo muualle.
+let awaited = null, asking = 0; // awaited = juna, jonka sijaintia ilmoitus odottaa
+const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Helsinki' });
+function dismiss() { asking++; awaited = null; ui.gone(null); }
+/** over = juna näkyy yhä taustalla, koska se saapui perille kesken katselun. */
+async function gone(num, date, { over = false, data = null } = {}) {
+  dismiss(); const my = asking;
+  const d = data || (await until(() => fetchTrainsById(date, [num]), { most: 5000 }))[0]; await stationsReady; if (my !== asking) return;
+  if (!over) { ui.close(); showMap(); ui.ride(); ui.loaded(); history.replaceState(null, '', trainHash({ ...d, num, date })); }
+  const note = linkNotice(num, date, d, Date.now(), c => state.stations.get(c)?.name || cleanName(c));
+  const other = [...state.trains.values()].find(x => x.num === num && x.date !== date && !arrived(x.rows));
+  if (note.wait) awaited = { num, date };
+  ui.gone(note, { other: other && (() => startRide(other, { linked: true })), closed: () => { awaited = null; if (!state.ride) history.replaceState(null, '', location.pathname + location.search); } });
+}
+/** Linkistä seurattu juna tuli perille: ilmoitetaan kerran, ja näkymä jää perille tulleeseen junaan. */
+function finished(t) { if (!t.told && arrived(t.rows)) { t.told = true; gone(t.num, t.date, { over: true, data: t }).catch(console.warn); } }

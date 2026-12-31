@@ -252,9 +252,18 @@ export function createUI(app, act) {
 
   const count = () => { const n = [...state.trains.values()].filter(act.visible).length, v = mode === 'train' && sheet.querySelector('[data-v]'); if (v) v.textContent = speed(arg); if (!state.ride && !document.body.classList.contains('booting')) set('[data-h]', `${n} junaa liikkeellä`); return n; };
   let tt; function toast(m, ms = 6000) { const e = $('#toast'); e.textContent = m; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => (e.hidden = true), ms); }
+  // Ilmoitus, kun linkin juna ei ole seurattavissa. Modaali dialogi vie ruudunlukijan ja näppäimistön suoraan siihen.
+  const goneBox = $('#gone'); let goneDo = null;
+  function gone(note, to) {
+    goneDo = note ? to : null; if (!note) return goneBox.open && goneBox.close();
+    $('#goneH').textContent = note.h; $('#goneP').textContent = note.p; $('#goneNow').hidden = !to.other; $('#goneNow').textContent = `Seuraa nyt kulkevaa junaa ${note.train}`; $('#about').close(); untag(); if (!goneBox.open) goneBox.showModal();
+  }
+  // Sulkeminen painikkeella, taustaa koskettamalla tai Esc-näppäimellä päättää myös odottamisen.
+  const leave = then => { const to = goneDo; goneDo = null; goneBox.close(); to?.closed(); then?.(to); };
+  $('#goneNow').onclick = () => leave(to => to?.other?.()); $('#gonePick').onclick = () => leave(() => find()); $('#goneX').onclick = () => leave(); goneBox.onclick = e => { if (e.target === goneBox) leave(); }; goneBox.oncancel = e => { e.preventDefault(); leave(); };
   $('#aboutX').onclick = () => $('#about').close(); $('#about').onclick = e => { if (e.target.id === 'about') $('#about').close(); };
   $('#src').onclick = e => { if (!e.target.closest('[href="#tietoja"]')) return; e.preventDefault(); $('#about').showModal(); $('#made').scrollIntoView(); };
-  addEventListener('keydown', e => { if ($('#about').open) return; if (e.key === 'Escape') { if (tagged) untag(); else close(); } if (e.key === '/' && e.target.tagName !== 'INPUT') { e.preventDefault(); find(); } });
+  addEventListener('keydown', e => { if ($('#about').open || $('#gone').open) return; if (e.key === 'Escape') { if (tagged) untag(); else close(); } if (e.key === '/' && e.target.tagName !== 'INPUT') { e.preventDefault(); find(); } });
   rideUI(); set('[data-h]', 'Suomen junat livenä');
-  return { tag, untag, moveTag, tagged: () => tagged, train, station, close, count, toast, ride: rideUI, hud, weather, load, loaded, loading, status, refresh: () => { if (mode === 'train') train(arg); if (state.ride) rideUI(); } };
+  return { gone, tag, untag, moveTag, tagged: () => tagged, train, station, close, count, toast, ride: rideUI, hud, weather, load, loaded, loading, status, refresh: () => { if (mode === 'train') train(arg); if (state.ride) rideUI(); } };
 }
