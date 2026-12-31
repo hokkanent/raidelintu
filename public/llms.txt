@@ -2,7 +2,7 @@
 
 > Raidelintu is a free, browser-based live 3D map of trains in Finland. Users can follow any moving train and ride along from outside or in the cab. No account, no fees, open source (MIT). The interface is in Finnish. Raidelintu on ilmainen reaaliaikainen 3D-kartta Suomen junista.
 
-- URL: https://hokkanent.github.io/raidelintu/
+- URL: https://www.raidelintu.com/
 - Author: Teemu Hokkanen (https://teemuhokkanen.com)
 - First published: 2026-12-25
 - Status: experimental hobby project, not affiliated with Fintraffic, the Finnish Transport Infrastructure Agency or any train operator. Check timetables with the operator before travelling.
@@ -24,8 +24,8 @@
 
 ## Links to views
 
-- A train: https://hokkanent.github.io/raidelintu/#juna=27 (train number)
-- A station: https://hokkanent.github.io/raidelintu/#asema=TPE (station code, here Tampere)
+- A train: https://www.raidelintu.com/#juna=27 (train number)
+- A station: https://www.raidelintu.com/#asema=TPE (station code, here Tampere)
 
 ## Data sources
 
