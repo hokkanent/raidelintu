@@ -1,0 +1,18 @@
+name: Cloudflare
+# Jokainen mainiin tullut muutos julkaistaan: Cloudflare rakentaa sivun, kun sen Deploy Hookia kutsutaan.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  julkaise:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Pyydä Cloudflarea julkaisemaan
+        env:
+          HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::error::CLOUDFLARE_DEPLOY_HOOK puuttuu, muutosta ei julkaistu"; exit 1; fi
+          curl -fsS --retry 3 -X POST -o /dev/null "$HOOK"
