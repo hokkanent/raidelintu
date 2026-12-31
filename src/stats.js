@@ -2,9 +2,11 @@
 // Oman tilaston nimet ja arvot ovat sanastossa keruu/sanasto.js.
 import { VERSIO, tarkista } from '../keruu/sanasto.js';
 const w = globalThis.window, seen = new Set();
+// TAUKO 1.1.2027: mitään ei mitata ennen kuin kävijältä kysytään suostumus. Silloin index.html:n skripti ja CSP palautetaan.
+const MITTAUS = false;
 // Ennen Simple Analyticsin skriptin latautumista tapahtumat jäävät jonoon, jonka skripti lähettää.
 if (w) w.sa_event ||= (...args) => (w.sa_event.q ||= []).push(args);
-export const track = (name, data) => w?.sa_event(name, data);
+export const track = (name, data) => { if (MITTAUS) w?.sa_event(name, data); };
 /** Usein toistuvat toiminnot lasketaan kerran käyntiä kohti. */
 export const trackOnce = (name, data) => { if (!seen.has(name)) { seen.add(name); track(name, data); } };
 
@@ -17,7 +19,7 @@ export function flush() {
   while (queue.length) navigator.sendBeacon?.(COLLECT, JSON.stringify({ v: VERSIO, laite, ev: queue.splice(0, 20).map(({ t, ...x }) => ({ ...x, ika: Math.round((now - t) / 1000) })) }));
 }
 export function note(e, fields) {
-  if (!live) return;
+  if (!live || !MITTAUS) return;
   const { data, hylatyt } = tarkista(e, fields); if (hylatyt.length) console.warn('Sanastosta poikkeava tapahtuma', e, hylatyt);
   queue.push({ e, t: Date.now(), ...(data && !hylatyt.length ? data : fields) }); if (queue.length >= 20) flush(); // palvelin kirjaa poikkeaman
 }
@@ -63,7 +65,7 @@ export function control(el) {
   return el.closest('#load') ? { kohde: 'yrita_uudelleen' } : null;
 }
 
-if (live) {
+if (live && MITTAUS) {
   note('kaynti', { ...source(w.location.search, w.sa_settings?.referrer || document.referrer, navigator.userAgent), kieli: navigator.language.split('-')[0].toLowerCase() });
   document.addEventListener('click', e => { const el = e.target.closest?.('button, a, input[type=checkbox]'), c = el && control(el); if (c) note('painallus', c); }, true);
   w.addEventListener('pagehide', flush); setInterval(flush, 30e3);

@@ -3,11 +3,9 @@
 <head>
 <meta charset="utf-8">
 <!-- Sallitut lähteet. Lisää uusi palvelin connect-src-listaan, muuten selain estää haut. Jos muutat alla olevaa skriptiä, päivitä sen sha256. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-H4VRuB58k+47RijqCpgMfJzDptMpfJplXeEftWmA2Rs=' https://scripts.simpleanalyticscdn.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://queue.simpleanalyticscdn.com; connect-src 'self' https://rata.digitraffic.fi https://tiles.openfreemap.org https://tiles.kartat.kapsi.fi https://s3.amazonaws.com https://opendata.fmi.fi https://queue.simpleanalyticscdn.com https://data.raidelintu.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://rata.digitraffic.fi https://tiles.openfreemap.org https://tiles.kartat.kapsi.fi https://s3.amazonaws.com https://opendata.fmi.fi; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Kävijämittaus. Jaetun junalinkin kautta tulleen alkuperäinen lähde luetaan ensin talteen. -->
-<script>try{var r=sessionStorage.getItem('tulo');if(r!==null){sessionStorage.removeItem('tulo');if(r)window.sa_settings={referrer:r}}}catch(e){}</script>
-<script data-collect-dnt="true" data-detect-404="true" async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>
 <title>Raidelintu – Suomen junat reaaliajassa 3D-kartalla</title>
 <meta name="description" content="Katso Suomen junat liikkeessä 3D-kartalla ja nauti matkasta lintuperspektiivistä tai ohjaamosta.">
 <link rel="canonical" href="https://raidelintu.com/">
@@ -82,7 +80,7 @@
     <div><dt>Auringon ja kuun paikat</dt><dd><a href="https://github.com/mourner/suncalc" target="_blank" rel="noopener">SunCalc</a></dd></div>
     <div><dt>Fontit</dt><dd><a href="https://github.com/jpt/barlow" target="_blank" rel="noopener">Barlow</a> (<a href="https://fontsource.org/" target="_blank" rel="noopener">Fontsource</a>) ja kartan nimissä <a href="https://notofonts.github.io/" target="_blank" rel="noopener">Noto Sans</a></dd></div>
     <div><dt>Rakennus ja jakokuvat</dt><dd><a href="https://vite.dev/" target="_blank" rel="noopener">Vite</a>, <a href="https://playwright.dev/" target="_blank" rel="noopener">Playwright</a> ja <a href="https://sharp.pixelplumbing.com/" target="_blank" rel="noopener">sharp</a></dd></div>
-    <div><dt>Kävijätilasto</dt><dd><a href="https://www.simpleanalytics.com/" target="_blank" rel="noopener">Simple Analytics</a> sekä oma tilasto (<a href="https://developers.cloudflare.com/d1/" target="_blank" rel="noopener">Cloudflare D1</a>)</dd></div>
+    <div><dt>Kävijätilasto (tauolla)</dt><dd><a href="https://www.simpleanalytics.com/" target="_blank" rel="noopener">Simple Analytics</a> sekä oma tilasto (<a href="https://developers.cloudflare.com/d1/" target="_blank" rel="noopener">Cloudflare D1</a>)</dd></div>
     <div><dt>Julkaisu</dt><dd><a href="https://developers.cloudflare.com/workers/static-assets/" target="_blank" rel="noopener">Cloudflare Workers</a> ja GitHub Actions</dd></div>
   </dl>
   <p>Kirjastojen ja fonttien <a href="licenses.txt" target="_blank">lisenssit</a> ovat omassa tiedostossaan.</p>
@@ -91,9 +89,9 @@
   <h2>Maksaako käyttö tai pitääkö kirjautua?</h2>
   <p>Ei. Raidelintu on ilmainen harrasteprojekti, ja sen lähdekoodi on avoin (MIT-lisenssi). Tarkista matkasi aikataulu silti aina junayhtiöltä.</p>
   <h2>Mitä tietoja kävijästä välittyy?</h2>
-  <p>Raidelintu ei käytä evästeitä. Käyntejä ja sovelluksen käyttöä mitataan Simple Analytics -palvelulla ja Raidelinnun omalla tilastolla. Tilastoihin kirjautuu esimerkiksi, mistä sivulle tultiin, käynnin kesto, selaimen ja laitteen perustiedot, kieli, aikavyöhykkeen perusteella maa sekä käytetyt painikkeet ja toiminnot. Seuratusta junasta tallennetaan junan numero ja reitti, sen kulkema väli, seurannan kesto ja sää junan kohdalla. Jokaisesta toiminnosta tallennetaan myös sen ajankohta. Kävijää ei tunnisteta, IP-osoitetta ei tallenneta eikä omaa sijaintiasi kirjata. Myös Do Not Track -asetusta käyttävien käynnit lasketaan. Omaa tilastoa säilytetään toistaiseksi palvelun kehittämistä varten Cloudflaren tietokannassa, joka on rajattu Euroopan unioniin: tiedot tallennetaan vain EU:ssa, eikä niitä lähetetä muille palveluille. Lähetyksen ottaa kuitenkin vastaan yleensä lähin Cloudflaren palvelinkeskus, joka voi olla EU:n ulkopuolella, jos käytät palvelua EU:n ulkopuolelta.</p>
+  <p>Raidelintu ei käytä evästeitä. Käyttötilastointi on toistaiseksi keskeytetty: sivu ei nyt lähetä mittaustietoja Simple Analyticsille eikä Raidelinnun omaan tilastoon. Aiemmin kertyneitä tietoja säilytetään palvelun kehittämistä varten Simple Analyticsissa ja Cloudflaren tietokannassa, joka on rajattu Euroopan unioniin. Niihin kirjattiin esimerkiksi, mistä sivulle tultiin, selaimen ja laitteen perustiedot, käytetyt toiminnot, seurattu juna ja ajankohta. Kävijää ei tunnistettu, eikä IP-osoitetta tai omaa sijaintiasi tallennettu.</p>
   <p>Näkymän asetukset ja katsotut ilmakuvat tallentuvat vain omaan selaimeesi, kuvat noin kuukaudeksi.</p>
-  <p>Selain hakee sisällön suoraan palveluista, jotka näkevät IP-osoitteesi: Cloudflare (sivu ja oma tilasto), Simple Analytics (kävijätilasto), Fintraffic / Digitraffic (junat), OpenFreeMap (pohjakartta), Kapsi (ilmakuvat), Ilmatieteen laitos (sää ja revontulet) ja Amazon Web Services (maaston korkeudet). Karttapalvelut näkevät myös, mitä aluetta katsot. Sää- ja revontulitiedot haetaan aina koko Suomesta.</p>
+  <p>Selain hakee sisällön suoraan palveluista, jotka näkevät IP-osoitteesi: Cloudflare (sivu), Fintraffic / Digitraffic (junat), OpenFreeMap (pohjakartta), Kapsi (ilmakuvat), Ilmatieteen laitos (sää ja revontulet) ja Amazon Web Services (maaston korkeudet). Karttapalvelut näkevät myös, mitä aluetta katsot. Sää- ja revontulitiedot haetaan aina koko Suomesta.</p>
   <p>Puhelimen liiketunnistinta luetaan vain ohjaamossa, kun olet kytkenyt kallistelun päälle. Tietoa ei tallenneta eikä lähetetä.</p>
   <p>Oma sijaintisi haetaan vain, kun valitset Lähimmät asemat ja annat luvan. Raidelintu ei tallenna sitä eikä lähetä sitä mihinkään. Kun valitset aseman luettelosta, karttapalvelut näkevät, mitä aluetta katsot.</p>
   <h2>Näkyvätkö bussit, raitiovaunut tai metro?</h2>

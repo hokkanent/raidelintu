@@ -9,12 +9,9 @@ import { trainSlug } from '../src/share.js';
 
 const out = process.argv[2] || 'dist', SITE = 'https://raidelintu.com/', IMAGES = 'https://raw.githubusercontent.com/hokkanent/raidelintu/jakokuvat/';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const SCRIPT = `var m=location.pathname.match(/^(.*\\/)juna\\/([a-z]{0,8}\\d{1,6})(?:\\/(?:index\\.html)?)?$/i);if(m){try{sessionStorage.setItem('tulo',document.referrer)}catch(e){}location.replace(m[1]+location.search+'#juna='+m[2]+(/^#\\d{4}-\\d\\d-\\d\\d$/.test(location.hash)?'/'+location.hash.slice(1):''))}`;
+const SCRIPT = `var m=location.pathname.match(/^(.*\\/)juna\\/([a-z]{0,8}\\d{1,6})(?:\\/(?:index\\.html)?)?$/i);if(m){location.replace(m[1]+location.search+'#juna='+m[2]+(/^#\\d{4}-\\d\\d-\\d\\d$/.test(location.hash)?'/'+location.hash.slice(1):''))}`;
 const hash = `'sha256-${createHash('sha256').update(SCRIPT).digest('base64')}'`;
 const CSP = `default-src 'none'; script-src ${hash}; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'`;
-// 404-sivulle jäänyt käynti mitataan. Junasivu ohjaa heti, joten sen käynti lasketaan vasta kartalla.
-const STATS = `<script data-collect-dnt="true" data-detect-404="true" async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>\n`;
-const CSP_404 = `default-src 'none'; script-src ${hash} https://scripts.simpleanalyticscdn.com; connect-src 'self' https://queue.simpleanalyticscdn.com; style-src 'unsafe-inline'; img-src 'self' https://queue.simpleanalyticscdn.com; base-uri 'none'; form-action 'none'`;
 const page = (title, meta, body, csp = CSP) => `<!doctype html>
 <html lang="fi">
 <head>
@@ -59,5 +56,5 @@ for (const [num, t] of trains) {
   for (const dir of new Set([slug, String(num)])) { fs.mkdirSync(`${out}/juna/${dir}`, { recursive: true }); fs.writeFileSync(`${out}/juna/${dir}/index.html`, html); }
 }
 // Tuntematon junanumero ohjautuu kartalle myös ilman omaa sivua.
-fs.writeFileSync(`${out}/404.html`, page('Raidelintu', '', `<p>Sivua ei löytynyt (virhe 404).</p>\n<p><a href="${SITE}">Avaa kartta</a></p>\n${STATS.trim()}`, CSP_404));
+fs.writeFileSync(`${out}/404.html`, page('Raidelintu', '', `<p>Sivua ei löytynyt (virhe 404).</p>\n<p><a href="${SITE}">Avaa kartta</a></p>`));
 console.log(trains.size, 'junan sivut');
