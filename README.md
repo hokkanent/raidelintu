@@ -101,7 +101,7 @@ Jos kokoonpanoa ei ole ilmoitettu, se arvioidaan junatyypin perusteella, ja arvi
 
 ## Yksityisyys
 
-Sivulla ei ole evästeitä. Käyntejä ja sovelluksen käyttöä (esimerkiksi seurattu juna, ohjaamo ja jakaminen) mitataan [Simple Analytics](https://www.simpleanalytics.com/) -palvelulla, joka ei tunnista kävijää eikä tallenna IP-osoitetta, sekä omalla tilastolla ([`keruu/`](keruu/), Cloudflare Workers ja D1), joka tallentaa painikkeiden käytön, käynnin lähteen sekä seuratun junan, reitin, keston ja sään. Omaan tilastoonkaan ei tallenneta IP-osoitetta, kävijätunnusta eikä käyttäjän sijaintia. Sen tietokanta on rajattu Euroopan unioniin (D1 jurisdiction `eu`), mutta Worker käsittelee lähetyksen yleensä käyttäjää lähimmässä Cloudflaren palvelinkeskuksessa. Myös Do Not Track -asetusta käyttävien käynnit lasketaan. Asetukset ja katsotut ilmakuvat tallentuvat vain omaan selaimeen.
+Sivulla ei ole evästeitä. Käyttötilastointi on toistaiseksi keskeytetty, kunnes kävijältä kysytään suostumus: sivu ei lähetä mittaustietoja Simple Analyticsille eikä omaan tilastoon ([`keruu/`](keruu/)). Asetukset ja katsotut ilmakuvat tallentuvat vain omaan selaimeen.
 
 Selain hakee tiedot suoraan palveluista, joten ne näkevät IP-osoitteesi. Karttapalvelut näkevät myös, mitä aluetta katsot. Oma sijainti haetaan vain, kun valitset Lähimmät asemat ja annat luvan, eikä sitä tallenneta. Palvelut on lueteltu sovelluksen Tietoja-ikkunassa kohdassa "Mitä tietoja kävijästä välittyy?".
 
