@@ -60,3 +60,7 @@ test('liian pitkälle ennakoitu juna hidastaa mutta ei seiso, kun sijainti palaa
   for (let i = 1; i < 6; i++) { const [a, b] = P(0, 2750 + i * 180); m.addFix({ lon: a, lat: b, t: LAST + 30000 + i * 6000, speed: 108 }); }
   const v = play(m, LAST + 30100, LAST + 55000); assert.ok(Math.min(...v) > 5, 'seisoi: ' + Math.min(...v)); assert.equal(m.waiting(LAST + 55000), null);
 });
+test('jarruttavaa junaa ei ennakoida tasaisella nopeudella', () => {
+  const m = run(i => [0, 500 + i * 150], 2), [lon, lat] = P(0, 740); m.addFix({ lon, lat, t: 12000, speed: 18 * 3.6 }, P(0, 9000));
+  const s = m.fixes.at(-1).s; assert.ok(m.target(22000) - s < 18 * 10 - 30); assert.ok(m.target(60000) >= m.target(30000));
+});

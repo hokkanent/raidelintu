@@ -110,7 +110,7 @@ export function createUI(app, act) {
     show('layers', 0, head('', 'Asetukset', '') + angles() + seg('light', 'Valo', [['nyt', 'Nyt'], ['aamu', 'Aamu'], ['paiva', 'Päivä'], ['ilta', 'Ilta'], ['yo', 'Yö']]) + seg('cat', 'Junat', [['kaikki', 'Kaikki'], ['kauko', 'Kauko'], ['lahi', 'Lähi']]) +
       `<fieldset>${chk('late', 'Vain yli 5 min myöhässä')}${chk('sky', 'Aurinko, kuu, tähdet ja revontulet')}<div class="sub">${chk('weather', 'Oikea sää')}<p data-w></p></div>${chk('photo', 'Oikeat ilmakuvat')}${chk('terrain', 'Maaston muodot')}${chk('trees', 'Puut')}${chk('buildings', 'Rakennukset')}</fieldset>
       ${row('about', INFO, 'Tietoja ja lähteet', 'Aineistot, lisenssit ja käyttöohje')}
-      <p class="src">Junat näkyvät noin ${Math.round((state.offset || 9000) / 1000)} sekunnin viiveellä, jotta liike pysyy tasaisena.</p>`);
+      <p class="src">Junat näkyvät lähes reaaliajassa. Viimeisen sijainnin jälkeinen liike arvioidaan junan nopeudesta.</p>`);
     weather(); bindRows(); bindAngles();
     sheet.querySelectorAll('.seg[data-k] button').forEach(b => (b.onclick = () => { o[b.parentNode.dataset.k] = b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); act.applyOptions(); count(); }));
     sheet.querySelectorAll('[data-c]').forEach(c => (c.onchange = () => { o[c.dataset.c] = c.checked; act.applyOptions(); count(); weather(); }));
@@ -202,7 +202,7 @@ export function createUI(app, act) {
   function hud() {
     const now = performance.now(); if (now - hudAt < 500) return; hudAt = now; const t = state.ride; hold(t);
     if (!t) { const n = count(); set('[data-h]', `${n} junaa liikkeellä`); set('[data-p]', 'Napauta junaa tai asemaa'); return; }
-    const v = Math.round((t.motion.speedAt(Date.now() - (state.offset || 9000)) || 0) * 3.6), f = facts(t), d = act.delay(t), dl = d > 0 ? `<span class="late">${d} min myöhässä</span>` : d === null || !f.h ? '' : 'ajallaan'; set('[data-h]', f.h);
+    const v = Math.round((t.motion.speedAt(Date.now() - state.offset) || 0) * 3.6), f = facts(t), d = act.delay(t), dl = d > 0 ? `<span class="late">${d} min myöhässä</span>` : d === null || !f.h ? '' : 'ajallaan'; set('[data-h]', f.h);
     const off = link.state !== 'live' ? `Tiedot klo ${hm(link.at)}` : '', sel = info.className === 'sel', parts = off ? [off] : held ? [lastKnown(held)] : sel ? [`${v} km/h`, dl] : f.own ? [f.p, d > 0 && f.p.length < 18 ? dl : ''] : [f.p, dl]; const html = parts.filter(Boolean).join(', '); set('[data-p]', html, html || ' ');
     const still = act.waiting(t); set('[data-kmh]', still ? '' : String(v), still ? '' : `<b>${v}</b> km/h`); // vanhaa nopeutta ei näytetä nykyisenä
   }

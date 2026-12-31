@@ -178,7 +178,10 @@ export class Motion {
     }
     const l = f[n - 1], dt = (t - l.t) / 1000;
     const run = Math.min(dt, HOLD) + (dt > HOLD ? 10 * (1 - Math.exp(-(dt - HOLD) / 10)) : 0);
-    return Math.min(l.s + l.v * run, this.limit(l));
+    // Jarruttavan junan hidastuminen ennakoidaan, jottei se valu pysähdyspaikan ohi.
+    const k = f[n - 2], a = k && l.t > k.t && l.t - k.t < 20000 ? clamp((l.v - k.v) / ((l.t - k.t) / 1000), -1, 0) : 0;
+    const T = a < 0 ? Math.min(run, l.v / -a) : run;
+    return Math.min(l.s + l.v * T + a * T * T / 2, this.limit(l));
   }
 
   /** Junan ilmoittama nopeus (m/s) hetkellä t, havaintojen väliin laskettuna. */

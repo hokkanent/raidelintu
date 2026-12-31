@@ -118,6 +118,7 @@ function setCars(t) {
   const u = currentUnits(t.sections, Date.now()), k = JSON.stringify([u, t.type, t.line]); if (t.carKey === k) return;
   t.carKey = k; t.comp = u; t.cars = consist(t); t.length = t.cars.reduce((a, c) => a + carLength(c[0]) + .6, 0);
 }
+const AHEAD = 10000; // ms, näin paljon junia edistetään tasaisen liikkeen vaatimasta viiveestä; puuttuva matka ennakoidaan nopeudesta
 let lag = 9000, goal = 9000, okAt = 0, newest = 0;
 function ingest(list) {
   const now = Date.now(); let worst = [];
@@ -127,8 +128,8 @@ function ingest(list) {
     if (now - ts < 60e3) worst.push(now - ts);
     newest = Math.max(newest, ts); t.seen = ts; t.speed = l.speed; t.motion.stop = halt(t); t.motion.addFix({ lon: l.location.coordinates[0], lat: l.location.coordinates[1], t: ts, speed: l.speed }, toward(t));
   }
-  // Näytetään hetki, josta lähes kaikilla junilla on jo havainto.
-  if (worst.length > 5) { worst.sort((a, b) => a - b); const want = worst[worst.length * .8 | 0] + 5000; goal = clamp(okAt ? goal + (want - goal) * .15 : want, 6000, 25000); if (!okAt) lag = goal; state.offset = goal; }
+  // Näytetään hetki AHEAD verran sen jälkeen, josta lähes kaikilla junilla on jo havainto.
+  if (worst.length > 5) { worst.sort((a, b) => a - b); const want = worst[worst.length * .8 | 0] + 5000; goal = clamp(okAt ? goal + (want - AHEAD - goal) * .15 : want - AHEAD, 0, 15000); if (!okAt) lag = goal; state.offset = goal; }
   for (const [id, t] of state.trains) if (now - t.seen > 12 * 60e3) { state.trains.delete(id); if (state.ride === t) lost(t); }
   okAt = now; fails = 0; ui.count();
 }

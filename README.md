@@ -91,7 +91,7 @@ Vaakatilassa tiedot ja painikkeet ovat yhdellä rivillä ruudun alareunassa. Kok
 | Magneettikentän häiriöt, joiden mukaan revontulet näytetään | Revontulien muoto ja väri. Mittaus ei takaa, että niitä näkyy paikan päällä |
 | Äänitorven äänitys oikeasta junasta | Torvi on saksalainen ja sama kaikissa junissa |
 
-Jos kokoonpanoa ei ole ilmoitettu, se arvioidaan junatyypin perusteella, ja arviosta kerrotaan junan tiedoissa. Junat näkyvät tarkoituksella noin 6–25 sekuntia myöhässä, jotta liike pysyy tasaisena.
+Jos kokoonpanoa ei ole ilmoitettu, se arvioidaan junatyypin perusteella, ja arviosta kerrotaan junan tiedoissa. Junat näkyvät lähes reaaliajassa: viimeisen sijainnin jälkeinen liike arvioidaan junan nopeudesta.
 
 ## Datankulutus
 
@@ -122,7 +122,7 @@ Sivu on pelkkiä staattisia tiedostoja. Omaa palvelinta, tietokantaa tai API-ava
 
 1. Sijainnit haetaan viiden sekunnin välein. Yksi juna lähettää uuden sijainnin yleensä noin kuuden sekunnin välein.
 2. Jokainen sijainti kiinnitetään lähimpään raiteeseen, ja sijaintien väliin etsitään reitti rataverkkoa pitkin. Vaihteessa poikkeamisella on pieni hinta, jotta juna ei siirtyile raiteelta toiselle.
-3. Liike sijaintien välillä lasketaan junan ilmoittamista nopeuksista niin, ettei juna peruuta. Näyttöviive säätyy sen mukaan, kuinka myöhässä sijainnit saapuvat.
+3. Liike sijaintien välillä lasketaan junan ilmoittamista nopeuksista niin, ettei juna peruuta. Junat näytetään enintään muutaman sekunnin viiveellä, ja viimeisimmän sijainnin jälkeinen matka ennakoidaan nopeudesta ja jarrutuksesta.
 4. Valitun junan aikataulu ja kokoonpano päivittyvät 30 sekunnin välein, lähellä kulkevien junien 90 sekunnin välein. Kyydissä kaikkien muiden junien tiedot haetaan viiden minuutin välein, kartalla 90 sekunnin välein.
 5. MapLibre GL JS piirtää kartan, maaston ja talot. three.js piirtää samaan kuvaan junat, kiskot, ajolangat ja puut. Junamallit luodaan koodilla, joten mallitiedostoja ei ladata.
 6. Ilmakuvat tulevat näkyviin lähennettäessä, ja tarkan kuvan alla on aina karkeampi kuva. Kyydissä tarkat kuvat haetaan vain radan vierestä, noin 15 sekunnin ajomatkalta eteenpäin. Kuvat säilyvät laitteella noin kuukauden ja vievät enintään noin 45 Mt. Jos kuvia ei saada, alta näkyy piirretty kartta.
