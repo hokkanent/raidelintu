@@ -264,6 +264,7 @@ export function createUI(app, act) {
   // Sulkeminen painikkeella, taustaa koskettamalla tai Esc-näppäimellä päättää myös odottamisen.
   const leave = then => { const to = goneDo; goneDo = null; goneBox.close(); to?.closed(); then?.(to); };
   $('#goneNow').onclick = () => leave(to => to?.other?.()); $('#gonePick').onclick = () => leave(() => find()); $('#goneX').onclick = () => leave(); goneBox.onclick = e => { if (e.target === goneBox) leave(); }; goneBox.oncancel = e => { e.preventDefault(); leave(); };
+  const year = new Date().getFullYear(); if (year > 2026) $('#year').textContent = `2026–${year}`;
   $('#aboutX').onclick = () => $('#about').close(); $('#about').onclick = e => { if (e.target.id === 'about') $('#about').close(); };
   $('#src').onclick = e => { if (!e.target.closest('[href="#tietoja"]')) return; e.preventDefault(); $('#about').showModal(); $('#made').scrollIntoView(); };
   addEventListener('keydown', e => { if ($('#about').open || $('#gone').open) return; if (e.key === 'Escape') { if (tagged) untag(); else close(); } if (e.key === '/' && e.target.tagName !== 'INPUT') { e.preventDefault(); find(); } });
