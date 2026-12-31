@@ -32,7 +32,7 @@ Nimi tulee siitä, että raiteita katsotaan lintuperspektiivistä. Sovelluksen i
 4. Painikkeella **Ohjaamo** siirryt ohjaamoon ja painikkeella **Ulkoa** takaisin.
 5. Kosketa toista junaa, niin näet hetken sen tunnuksen ja reitin. Painikkeella **Hyppää kyytiin** vaihdat siihen. Samat junat ovat luettelona kohdassa **Juna** > **Junat lähellä**.
 
-Yksittäiseen junaan tai asemaan voi myös viitata suoralla linkillä, esimerkiksi [`#juna=27`](https://raidelintu.com/#juna=27) tai [`#asema=TPE`](https://raidelintu.com/#asema=TPE). Näppäin `/` avaa haun, ja `Esc` sulkee paneelin. Kyydissä kameraa voi kääntää nuolinäppäimillä ja etäisyyttä muuttaa näppäimillä `+` ja `-`.
+Yksittäiseen junaan tai asemaan voi myös viitata suoralla linkillä, esimerkiksi [`#juna=ic27`](https://raidelintu.com/#juna=ic27) tai [`#asema=TPE`](https://raidelintu.com/#asema=TPE). Näppäin `/` avaa haun, ja `Esc` sulkee paneelin. Kyydissä kameraa voi kääntää nuolinäppäimillä ja etäisyyttä muuttaa näppäimillä `+` ja `-`.
 
 ### Junat ja asemat
 
@@ -219,7 +219,7 @@ Toinen skripti laskee radalle tasaisen korkeuden Terrain Tiles -aineistosta. Se 
 
 GitHub Pages julkaisee haaran `gh-pages`. Lähdekoodi on haarassa `main`. Päivitys tehdään suorittamalla `npm run build` ja viemällä `dist/`-kansion sisältö haaran `gh-pages` juureen. Julkaisu ei tapahdu itsestään, kun `main` muuttuu.
 
-Käännös tekee myös sivut `juna/<numero>/`, joista jaetun junan linkki saa esikatselunsa otsikon. GitHub Actions päivittää ne joka yö (`.github/workflows/junasivut.yml`), koska sama numero voi eri päivinä kulkea eri reittiä.
+Käännös tekee myös sivut `juna/<tunnus>/` (esimerkiksi `juna/ic27/`), joista jaetun junan linkki saa esikatselunsa otsikon. GitHub Actions päivittää ne joka yö (`.github/workflows/junasivut.yml`), koska sama numero voi eri päivinä kulkea eri reittiä.
 
 Sama yöajo piirtää junien jakokuvat (`scripts/share-images.mjs`): junan numero, reitti raiteita pitkin ja junan malli. Kuvat ovat omassa haarassaan `jakokuvat`, jossa on aina vain yksi commit, jotta vanhat kuvat eivät kasvata repositoriota. Vain muuttuneet kuvat piirretään uudelleen. Pohjakartat ja junamallit ovat kansiossa `scripts/jakokuva`, ja ne tehdään uudelleen skriptillä `scripts/share-assets.mjs`.
 

@@ -1,5 +1,7 @@
+/** Junan tunnus osoitteessa, kuten ic27 tai r9612. Pelkkä numero, jos tyyppiä ei vielä tiedetä. */
+export const trainSlug = t => (t.line || t.type || '').toLowerCase().replace(/[^a-z]/g, '') + t.num;
 /** Junan linkki. Päivämäärä mukana, jotta vanha linkki ei avaa seuraavan päivän samaa junaa. */
-export const trainHash = t => `#juna=${t.num}/${t.date}`;
+export const trainHash = t => `#juna=${trainSlug(t)}/${t.date}`;
 export function parseHash(hash) {
   const s = hash.match(/^#asema=(.+)$/); if (s) try { return { station: decodeURIComponent(s[1]) }; } catch { return null; }
   // Numero yksilöi junan päivän sisällä, joten kirjaimia ei tarvitse tarkistaa. Vanhat numerolinkit ja päivämäärättömät linkit toimivat.
@@ -8,7 +10,7 @@ export function parseHash(hash) {
 }
 export const isPassenger = t => t.cat === 'Long-distance' || t.cat === 'Commuter';
 /** Jaettava osoite. Matkustajajunilla on oma sivu, jonka otsikko näkyy viestin esikatselussa (scripts/train-pages.mjs). */
-export const shareUrl = (t, base) => base + (isPassenger(t) ? `juna/${t.num}/#${t.date}` : trainHash(t));
+export const shareUrl = (t, base) => base + (isPassenger(t) ? `juna/${trainSlug(t)}/#${t.date}` : trainHash(t));
 export const shareName = t => [t.line || t.type, t.num].filter(Boolean).join(' ');
 export function shareText(t, route) {
   const gap = route?.some(n => n.includes(' ')) ? ' – ' : '–';

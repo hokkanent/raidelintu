@@ -134,7 +134,9 @@ function ingest(list) {
   okAt = now; fails = 0; ui.count();
   const back = awaited && state.trains.get(idOf(awaited.num, awaited.date)); if (back && !arrived(back.rows)) { dismiss(); startRide(back, { linked: true }); }
 }
-const put = list => { for (const d of list) { const t = state.trains.get(idOf(d.num, d.date)); if (t) { Object.assign(t, d); t.running = Date.now(); setCars(t); if (t === state.ride && state.linked) finished(t); } } };
+const put = list => { for (const d of list) { const t = state.trains.get(idOf(d.num, d.date)); if (t) { Object.assign(t, d); t.running = Date.now(); setCars(t); retitle(t); if (t === state.ride && state.linked) finished(t); } } };
+/** Junan tyyppi saadaan vasta aikataulun mukana, joten osoitteen tunnus täydennetään silloin. */
+const retitle = t => { if (t === (state.ride || state.selected) && location.hash.startsWith('#juna=') && location.hash !== trainHash(t)) history.replaceState(null, '', trainHash(t)); };
 async function details() {
   put(await fetchTrains());
   // Asemalla odottavat ja juuri perille tulleet haetaan erikseen, harvemmin.
