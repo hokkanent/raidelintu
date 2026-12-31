@@ -110,7 +110,7 @@ export function createUI(app, act) {
     clearInterval(timer); const o = state.opt, seg = (k, l, v) => `<fieldset><legend>${l}</legend><div class="seg" data-k="${k}">${v.map(([a, b]) => `<button data-v="${a}" aria-pressed="${o[k] === a}">${b}</button>`).join('')}</div></fieldset>`;
     const chk = (k, l) => `<label class="chk">${l}<input type="checkbox" data-c="${k}" ${o[k] ? 'checked' : ''}></label>`;
     show('layers', 0, head('', 'Asetukset', '') + angles() + seg('light', 'Valo', [['nyt', 'Nyt'], ['aamu', 'Aamu'], ['paiva', 'Päivä'], ['ilta', 'Ilta'], ['yo', 'Yö']]) + seg('cat', 'Junat', [['kaikki', 'Kaikki'], ['kauko', 'Kauko'], ['lahi', 'Lähi']]) +
-      `<fieldset>${chk('late', 'Vain yli 5 min myöhässä')}${chk('sky', 'Aurinko, kuu, tähdet ja revontulet')}<div class="sub">${chk('weather', 'Oikea sää')}<p data-w></p></div>${chk('photo', 'Oikeat ilmakuvat')}${chk('terrain', 'Maaston muodot')}${chk('trees', 'Puut')}${chk('buildings', 'Rakennukset')}</fieldset>
+      `<fieldset>${chk('late', 'Vain yli 5 min myöhässä')}${chk('sky', 'Aurinko, kuu, tähdet ja revontulet')}<div class="sub">${chk('weather', 'Oikea sää')}<p data-w></p></div>${chk('photo', 'Oikeat ilmakuvat')}${chk('terrain', 'Maaston muodot')}${chk('trees', 'Puut')}${chk('buildings', 'Rakennukset')}${act.fireworks() ? chk('fireworks', 'Uudenvuoden ilotulitus') : ''}</fieldset>
       ${row('about', INFO, 'Tietoja ja lähteet', 'Aineistot, lisenssit ja käyttöohje')}
       <p class="src">Junat näkyvät lähes reaaliajassa. Viimeisen sijainnin jälkeinen liike arvioidaan junan nopeudesta.</p>`);
     weather(); bindRows(); bindAngles();
