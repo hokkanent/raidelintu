@@ -4,78 +4,83 @@
 
 **Kokeile: https://raidelintu.com/**
 
-Raidelintu on kevyt junakartta, joka näyttää Suomen junat reaaliajassa 3D-kartalla. Kartalta näkee, missä juna on ja kuinka paljon se on myöhässä. Junaa voi seurata ulkoa tai ohjaamosta.
+Junan kyydistä näet kaiken muun paitsi oman junasi. Raidelinnussa näet senkin, linnun silmin.
 
-Kartta toimii puhelimen ja tietokoneen selaimessa. Se on ilmainen, eikä se vaadi asennusta tai kirjautumista.
+Raidelintu on selaimessa toimiva 3D-junakartta, joka näyttää Suomen rautateillä liikkuvat junat reaaliajassa. Kartalta näet, missä juna kulkee ja kuinka paljon se on myöhässä, ja voit seurata sitä ulkoa tai ohjaamosta. Käyttö on ilmaista, eikä se vaadi asennusta tai kirjautumista.
 
-*In English: Raidelintu is a free, live 3D map of trains in Finland that runs in the browser. Pick a train and ride along from outside or in the cab, under the real sky and weather. It is open source and built with MapLibre GL JS, three.js and open data. The interface is in Finnish.*
+Teknisesti Raidelintu on staattinen verkkosivu ilman omaa palvelinta. Se sovittaa junien GPS-sijainnit raiteille ja piirtää junat MapLibre GL JS- ja three.js-kirjastoilla avoimesta datasta.
+
+*In English: Raidelintu is a free, live 3D map of trains in Finland. It is a static web app with no backend: GPS positions are matched to the rail network and rendered with MapLibre GL JS and three.js, using open data. The interface is in Finnish.*
 
 > **Tämä on kokeellinen projekti.** Kartta voi muuttua, toimia väärin tai olla poissa käytöstä ilman ennakkoilmoitusta. Tarkista matkasi aikataulut aina junayhtiöltä.
 
 Nimi tulee siitä, että raiteita katsotaan lintuperspektiivistä. Sovelluksen innoittajana on ollut Matt Timmermansin tekemä [OVNL](https://ovnl.matttimmermans.com).
 
-**Sisältö:** [Mihin sitä voi käyttää](#mihin-sitä-voi-käyttää) · [Käyttö](#käyttö) · [Mikä on totta ja mikä kuvitusta](#mikä-on-totta-ja-mikä-kuvitusta) · [Datankulutus](#datankulutus) · [Yksityisyys](#yksityisyys) · [Tunnetut rajoitukset](#tunnetut-rajoitukset) · [Viat ja ideat](#viat-ja-ideat) · [Miten se toimii](#miten-se-toimii) · [Kehittäminen](#kehittäminen) · [Lisenssi](#lisenssi) · [Lähteet](#lähteet)
-
-## Mihin sitä voi käyttää
-
-- Voit katsoa, missä oma tai ystävän juna on ja kuinka paljon se on myöhässä.
-- Voit jakaa linkin junasta, jolla matkustat. Muut voivat silloin seurata sitä kartalta.
-- Näet myös tavarajunat ja vaihtotyöt sekä junien nopeudet ja kokoonpanot.
-- Voit katsoa ohjaamosta, miltä radan varrella näyttää. Sää on lähimmiltä sääasemilta ja valo auringon oikean paikan mukaan.
-- Voit käyttää koodia pohjana omalle kartalle. Se on julkaistu MIT-lisenssillä, ja [käytetyt rajapinnat](#käytetyt-rajapinnat) on lueteltu alempana.
+**Sisältö:** [Käyttö](#käyttö) · [Arkkitehtuuri](#arkkitehtuuri) · [Liikkeen laskenta](#liikkeen-laskenta) · [Piirto ja suorituskyky](#piirto-ja-suorituskyky) · [Käytetyt rajapinnat](#käytetyt-rajapinnat) · [Mikä on totta ja mikä kuvitusta](#mikä-on-totta-ja-mikä-kuvitusta) · [Yksityisyys](#yksityisyys) · [Rajoitukset](#tunnetut-rajoitukset) · [Kehittäminen](#kehittäminen) · [Lisenssi](#lisenssi) · [Lähteet](#lähteet) · [Tekijä](#tekijä)
 
 ## Käyttö
 
-1. Avaa [Raidelintu](https://raidelintu.com/).
-2. Sivu avautuu koko Suomen kartalta, ja kamera laskeutuu satunnaisen junan luo. Napautus ohittaa kamera-ajon. Nuolilla pääsee seuraavaan ja edelliseen junaan.
-3. Paina **Juna**, kun etsit tiettyä junaa tai asemaa, lähimpiä asemia tai koko maan karttaa.
-4. Painikkeella **Ohjaamo** siirryt ohjaamoon ja painikkeella **Ulkoa** takaisin.
-5. Kosketa toista junaa, niin näet hetken sen tunnuksen ja reitin. Painikkeella **Hyppää kyytiin** vaihdat siihen. Samat junat ovat luettelona kohdassa **Juna** > **Junat lähellä**.
+Avaa [raidelintu.com](https://raidelintu.com/) puhelimella tai tietokoneella. Selaimen on tuettava WebGL 2 -rajapintaa.
 
-Yksittäiseen junaan tai asemaan voi myös viitata suoralla linkillä, esimerkiksi [`#juna=ic27`](https://raidelintu.com/#juna=ic27) tai [`#asema=TPE`](https://raidelintu.com/#asema=TPE). Näppäin `/` avaa haun, ja `Esc` sulkee paneelin. Kyydissä kameraa voi kääntää nuolinäppäimillä ja etäisyyttä muuttaa näppäimillä `+` ja `-`.
+Kamera laskeutuu aluksi satunnaisen junan luo, ja napautus ohittaa kamera-ajon. Nuolilla siirryt seuraavaan ja edelliseen junaan.
 
-### Junat ja asemat
+| Toiminto | Näin se tehdään |
+| --- | --- |
+| Junan tai aseman haku | **Juna**-painike tai näppäin `/` |
+| Lähimmät asemat ja koko maan kartta | **Juna**-painike |
+| Näkymän vaihto | **Ohjaamo** ja **Ulkoa** |
+| Junan tiedot: reitti, pysähdykset, raiteet ja kokoonpano | Junan tietojen napautus |
+| Aseman junat | Aseman napautus tai haku |
+| Toiseen junaan vaihtaminen | Kosketa junaa ja valitse **Hyppää kyytiin**, tai **Juna** > **Junat lähellä** |
+| Kameran ohjaus näppäimistöllä | Nuolinäppäimet, `+` ja `-`. `Esc` sulkee paneelin. |
+| Junan jakaminen | **Jaa**-painike |
 
-Kaukojunat ovat vihreitä, lähijunat violetteja ja muut junat harmaita. Keltainen reunus tarkoittaa, että juna on vähintään viisi minuuttia myöhässä. Juna näkyy kartalla, kun siitä saadaan sijainti.
+Kaukojunat ovat vihreitä, lähijunat violetteja ja muut junat harmaita. Keltainen reunus kertoo vähintään viiden minuutin myöhästymisestä. Ohjaamossa toimivat tuulilasin pyyhkijät ja äänitorvi, ja puhelimella katseen voi kytkeä seuraamaan laitteen kallistusta.
 
-Kyydissä alapalkissa näkyvät koko ajan junan numero, nopeus, seuraava asema ja myöhästyminen. Tietoja napauttamalla näkee reitin, pysähdykset, raiteet ja kokoonpanon. Asemaa napauttamalla näkee kaikki siellä pysähtyvät junat, kulkusuunnasta riippumatta.
+Suora linkki avaa halutun junan tai aseman, esimerkiksi [`#juna=ic27`](https://raidelintu.com/#juna=ic27) tai [`#asema=TPE`](https://raidelintu.com/#asema=TPE). Jaettuun linkkiin lisätään päivämäärä, joten vanha linkki ei avaa seuraavan päivän junaa. Jos juna on perillä, peruttu tai lähtemättä, sovellus kertoo sen.
 
-Kyydissä on jaa-painike. Linkki vie juuri tämän päivän junaan, ja matkustajajunan linkin esikatselussa näkyvät junan numero, reitti ja kuva. Jos juna on jo perillä, peruttu tai ei ole vielä lähtenyt, linkki kertoo sen eikä vie satunnaiseen junaan.
+Asetuksista voi valita kuvakulman, etäisyyden ja valon, piilottaa ilmakuvat, maaston muodot, puut, rakennukset, taivaan tai sään sekä rajata näkyviä junia. Vaakatilan koko ruudun painike pitää myös näytön päällä. iPhonessa selaimen palkit saa piiloon lisäämällä sivun Koti-valikkoon.
 
-![Tampereen asema ilmakuvan ja 3D-talojen kanssa](docs/tampere.jpg)
+![Raidelintu puhelimella: juna ulkoa, ohjaamo ja Juna-paneeli](docs/puhelin.jpg)
 
-### Kyydissä
+## Arkkitehtuuri
 
-- Ulkoa kameraa kierretään junan ympäri vetämällä. Etäisyyttä muutetaan nipistämällä tai hiiren rullalla, junan vierestä koko Suomen karttaan asti. Kaukana vetäminen siirtää karttaa, ja painike **Kyytiin** palauttaa junan luo. Kuvakulman ja etäisyyden voi valita myös asetusten painikkeilla.
-- Kun juna vaihtuu, kamera laskeutuu uuden junan luo koko Suomen yltä, jotta näkee, missä juna kulkee. Alle 40 kilometrin päässä olevaan junaan siirrytään suoraan. Jos laitteessa on valittu liikkeen vähentäminen tai datan säästö, kamera-ajoja ei ole.
-- Ohjaamosta näkee radan kuljettajan paikalta. Siellä on painikkeet pyyhkijöille ja äänitorvelle. Torvi soi niin kauan kuin painiketta pitää pohjassa, mutta puhelimen äänetön tila voi mykistää sen. Vesi- ja lumisateella tuulilasiin tulee pisaroita.
+Sovellus on tavallista JavaScriptiä ilman käyttöliittymäkehystä, ja se käännetään Vitellä. Selain hakee tiedot suoraan avoimista rajapinnoista. Tietokantaa, API-avaimia tai palvelinpuolen koodia ei ole.
 
-Ohjaamossa katsetta käännetään vetämällä. Puhelimella katseen voi kytkeä seuraamaan myös laitteen kallistusta.
+```mermaid
+flowchart LR
+  DT["Digitraffic<br>sijainnit ja aikataulut"] --> M["Liikkeen laskenta<br>motion.js"]
+  R["rails.bin<br>Väyläviraston rataverkko"] --> M
+  M --> T["three.js<br>junat, rata ja puut"]
+  FMI["Ilmatieteen laitos<br>sää ja magneettikenttä"] --> T
+  K["OpenFreeMap, Kapsi<br>ja Terrain Tiles"] --> ML["MapLibre GL JS<br>kartta, maasto ja talot"]
+  ML --> V["Yhteinen WebGL 2 -näkymä"]
+  T --> V
+```
 
-![Raidelintu puhelimella: juna ulkoa, ohjaamo ja Juna -paneeli](docs/puhelin.jpg)
+three.js piirtää MapLibren omaan 3D-tasoon, joten junat, maasto ja rakennukset ovat samassa näkymässä.
 
-### Kun yhteys katkeaa
+## Liikkeen laskenta
 
-Alapalkissa lukee koko ajan, ovatko tiedot ajan tasalla. Jos yhteys katkeaa tai jokin palvelu ei vastaa, Raidelintu yhdistää itse uudelleen. Sivua ei tarvitse ladata uudelleen.
+Juna lähettää sijaintinsa yleensä noin kuuden sekunnin välein, ja sovellus hakee sijainnit viiden sekunnin välein. Tasainen liike syntyy näin:
 
-### Sää, valo ja asetukset
+1. **Sovitus raiteille.** Havainto kiinnitetään lähimpään raiteeseen enintään 90 metrin etäisyydeltä, ja havaintojen väliin etsitään reitti rataverkkoa pitkin. Jos lähellä ei ole raidetta, juna liikkuu suoraan havainnosta toiseen.
+2. **Virheiden korjaus.** Paikallaan seisovan junan GPS-kohina ja vanhana toistuvat sijainnit ohitetaan. Jos juna osoittautuu olevan toisella raiteella, reitin vaihteet valitaan uudelleen aiemmasta havainnosta alkaen.
+3. **Interpolointi.** Havaintojen väli lasketaan monotonisella Hermiten käyrällä junan ilmoittamista nopeuksista, joten juna ei liiku taaksepäin.
+4. **Ennakointi.** Näyttöviive säätyy havaintojen saapumisviiveen mukaan välillä 0–15 sekuntia. Puuttuva matka arvioidaan nopeudesta ja jarrutuksesta. Jos uutta sijaintia ei tule, juna jatkaa viimeisellä nopeudellaan enintään 45 sekuntia ja hidastuu sen jälkeen.
 
-Aurinko, kuu ja tähdet ovat kartalla oikeilla paikoillaan. Pilvet, sade, lumisade, sumu ja lumipeite tulevat lähimmiltä sääasemilta. Revontulet näkyvät pimeällä taivaalla siellä, missä Ilmatieteen laitos mittaa maan magneettikentässä häiriöitä. Pimeällä junilla on etuvalot, jotka vaihtuvat lyhyiksi toisen junan tullessa vastaan, ja matkustamon ikkunoista tulee valoa radan varteen.
+Aikataulut ja kokoonpanot päivittyvät valitulle junalle 30 sekunnin ja lähellä kulkeville 90 sekunnin välein. Kartalla kaikkien junien tiedot haetaan 90 sekunnin ja kyydissä viiden minuutin välein.
 
-Asetuksissa voi
+## Piirto ja suorituskyky
 
-- valita kuvakulman ja etäisyyden
-- valita valoksi aamun, päivän, illan tai yön
-- poistaa näkyvistä taivaan, sään, ilmakuvat, maaston muodot, puut ja rakennukset
-- näyttää vain kaukojunat, lähijunat tai yli viisi minuuttia myöhässä olevat junat.
+- Junamallit, kiskot, ajolangat ja puut luodaan koodilla, joten 3D-mallitiedostoja ei ladata. Puut ja ajolankapylväät piirretään instansseina.
+- Kyydissä tarkat ilmakuvat haetaan vain radan vierestä, noin 15 sekunnin ajomatkalta eteenpäin. Kuvat säilyvät selaimen välimuistissa enintään noin kuukauden ja vievät enintään noin 45 Mt. Jos kuvia ei saada, alta näkyy piirretty kartta.
+- Koko maan kartta piirretään omasta, noin 33 kt:n tiedostosta, eikä kamera-ajon aikana haeta karttaa matkan varrelta.
+- Äänitorven ääni (26 kt) ladataan vasta ohjaamossa, ja maaston korkeudet vasta lähennettäessä.
+- Jokaisella haulla on aikaraja. Epäonnistunut haku yritetään uudelleen, ja puhelimen herätessä tai verkon palatessa tiedot haetaan heti.
+- Hitaalla laitteella kartta piirretään epätarkempana, jotta liike pysyy sujuvana. Jos laitteessa on valittu liikkeen vähentäminen tai datan säästö, kamera-ajoja ei ole.
 
-![Helsingin asema yöllä](docs/helsinki-yo.jpg)
-
-### Puhelin vaaka-asennossa
-
-Vaakatilassa tiedot ja painikkeet ovat yhdellä rivillä ruudun alareunassa. Koko ruudun painike piilottaa muut painikkeet ja junan tiedot ja pitää näytön päällä. Sama painike tuo ne takaisin. iPhonessa selaimen palkit saa piiloon lisäämällä sivun Safarin jakovalikosta Koti-valikkoon.
-
-![Ohjaamo puhelimen vaakatilassa](docs/vaaka.jpg)
+Avaus junan kyytiin kuluttaa dataa noin 2–3 Mt ensimmäisen puolen minuutin aikana. Kyydissä ilmakuvat kuluttavat noin 0,3 Mt kilometriä kohti, jos samaa rataa ei ole katsottu aiemmin, ja junatiedot noin 0,1 Mt minuutissa. Nopea loitonnus koko Suomen karttaan vie noin 2 Mt, ja matkan varrelle pysähtyminen enemmän. Sivua on testattu automaattisesti Chromella, myös puhelimen ruutukoossa. Sujuvuutta oikeilla puhelimilla ei ole vielä mitattu.
 
 ## Mikä on totta ja mikä kuvitusta
 
@@ -91,13 +96,7 @@ Vaakatilassa tiedot ja painikkeet ovat yhdellä rivillä ruudun alareunassa. Kok
 | Magneettikentän häiriöt, joiden mukaan revontulet näytetään | Revontulien muoto ja väri. Mittaus ei takaa, että niitä näkyy paikan päällä |
 | Äänitorven äänitys oikeasta junasta | Torvi on saksalainen ja sama kaikissa junissa |
 
-Jos kokoonpanoa ei ole ilmoitettu, se arvioidaan junatyypin perusteella, ja arviosta kerrotaan junan tiedoissa. Junat näkyvät lähes reaaliajassa: viimeisen sijainnin jälkeinen liike arvioidaan junan nopeudesta.
-
-## Datankulutus
-
-Avaus junan kyytiin vie noin 2–3 Mt ensimmäisen puolen minuutin aikana. Kyydissä ilmakuvat kuluttavat dataa noin 0,3 Mt kilometriä kohti, jos samaa rataa ei ole katsottu aiemmin. Junatiedot kuluttavat noin 0,1 Mt minuutissa. Nopea loitonnus junasta koko Suomen karttaan vie noin 2 Mt, ja pysähtyminen matkan varrella enemmän. Koko maan kuva piirretään omasta 33 kt:n tiedostosta, eikä kamera-ajon aikana haeta karttaa matkan varrelta. Maaston korkeudet ladataan vasta lähennettäessä.
-
-Hitaalla laitteella kartta piirretään epätarkempana, jotta liike pysyy sujuvana. Sivua on testattu Chromella automaattisesti, myös puhelimen kokoisena. Sujuvuutta oikeilla puhelimilla ei ole vielä mitattu.
+Jos kokoonpanoa ei ole ilmoitettu, se arvioidaan junatyypin perusteella, ja arviosta kerrotaan junan tiedoissa. Junat näkyvät lähes reaaliajassa, ks. [Liikkeen laskenta](#liikkeen-laskenta).
 
 ## Yksityisyys
 
@@ -116,22 +115,7 @@ Selain hakee tiedot suoraan palveluista, joten ne näkevät IP-osoitteesi. Kartt
 
 Viat, ideat ja kysymykset voi kirjoittaa [GitHubin issue-sivulle](https://github.com/hokkanent/raidelintu/issues). Kerro viasta junan numero tai asema, kellonaika, laite ja selain. Kerro myös, jos kartta ei toimi kunnolla näppäimistöllä, ruudunlukijalla tai suurennetulla tekstillä. Myös aloittelijan kysymykset ovat tervetulleita. Keskustelussa ollaan ystävällisiä kaikille.
 
-## Miten se toimii
-
-Sivu on pelkkiä staattisia tiedostoja. Omaa palvelinta, tietokantaa tai API-avaimia ei ole, vaan selain hakee tiedot suoraan avoimista rajapinnoista.
-
-1. Sijainnit haetaan viiden sekunnin välein. Yksi juna lähettää uuden sijainnin yleensä noin kuuden sekunnin välein.
-2. Jokainen sijainti kiinnitetään lähimpään raiteeseen, ja sijaintien väliin etsitään reitti rataverkkoa pitkin. Vaihteessa poikkeamisella on pieni hinta, jotta juna ei siirtyile raiteelta toiselle.
-3. Liike sijaintien välillä lasketaan junan ilmoittamista nopeuksista niin, ettei juna peruuta. Junat näytetään enintään muutaman sekunnin viiveellä, ja viimeisimmän sijainnin jälkeinen matka ennakoidaan nopeudesta ja jarrutuksesta.
-4. Valitun junan aikataulu ja kokoonpano päivittyvät 30 sekunnin välein, lähellä kulkevien junien 90 sekunnin välein. Kyydissä kaikkien muiden junien tiedot haetaan viiden minuutin välein, kartalla 90 sekunnin välein.
-5. MapLibre GL JS piirtää kartan, maaston ja talot. three.js piirtää samaan kuvaan junat, kiskot, ajolangat ja puut. Junamallit luodaan koodilla, joten mallitiedostoja ei ladata.
-6. Ilmakuvat tulevat näkyviin lähennettäessä, ja tarkan kuvan alla on aina karkeampi kuva. Kyydissä tarkat kuvat haetaan vain radan vierestä, noin 15 sekunnin ajomatkalta eteenpäin. Kuvat säilyvät laitteella noin kuukauden ja vievät enintään noin 45 Mt. Jos kuvia ei saada, alta näkyy piirretty kartta.
-7. Auringon, kuun ja tähtien paikat lasketaan selaimessa. Säähavainnot haetaan 10 minuutin välein ja vain lähennettynä tai kyydissä. Haku koskee aina koko Suomea, joten se ei kerro, mitä aluetta katsot. Yhden haun koko on noin 28 kt.
-8. Revontulia varten haetaan Ilmatieteen laitoksen magneettikenttämittaukset viiden minuutin välein, noin 24 kt kerralla, ja vain pimeällä, kun taivas ei ole pilvessä. Mitä enemmän kenttä vaihtelee kymmenen minuutin aikana, sitä kirkkaampina revontulet piirretään. Raja-arvot ovat oma arvio 180 mittaushetken perusteella.
-9. Jokaisella haulla on aikaraja, ja epäonnistunut haku yritetään itse uudelleen. Kun puhelin herää tai verkko palaa, tiedot haetaan heti.
-10. Äänitorven ääni (26 kt) ladataan vasta, kun ohjaamo avataan.
-
-### Käytetyt rajapinnat
+## Käytetyt rajapinnat
 
 Selain käyttää seuraavia julkisia rajapintoja. Mikään niistä ei vaadi API-avainta. Kun sivu on taustalla, junatietojen haku on tauolla.
 
@@ -151,7 +135,7 @@ Digitraffic-kutsuissa on otsake `Digitraffic-User: Raidelintu/1.0`, jolla sovell
 
 ## Kehittäminen
 
-Kehittämiseen tarvitaan Node.js. Sovellus on kehitetty versiolla 22.
+Tarvitset Node.js:n. Sovellus on kehitetty versiolla 22.
 
 ```sh
 git clone https://github.com/hokkanent/raidelintu
@@ -161,6 +145,8 @@ npm run dev      # kehityspalvelin
 npm test         # liikkeen, taivaan, sään, revontulien, uudelleenyhdistämisen, jakamisen, kallistuksen ja pyyhkijöiden testit
 npm run build    # valmis sivu kansioon dist/
 ```
+
+Käännös tekee myös jaettavien junien sivut, joten se tarvitsee verkkoyhteyden.
 
 Osoitteen loppuun lisätty `?debug` tuo kartan tilan selaimen konsoliin nimellä `raidelintu`, ja `?revontulet` näyttää revontulet yötaivaalla mittauksista riippumatta.
 
@@ -217,7 +203,7 @@ Toinen skripti laskee radalle tasaisen korkeuden Terrain Tiles -aineistosta. Se 
 
 ### Julkaisu
 
-Sivu julkaistaan Cloudflare Workersissa staattisina tiedostoina (`wrangler.jsonc`). Kun `main` muuttuu, Cloudflare ajaa `npm run build` ja `npx wrangler deploy`.
+Sivu julkaistaan Cloudflare Workersissa staattisina tiedostoina (`wrangler.jsonc`, otsakkeet `public/_headers`). Kun `main` muuttuu, Cloudflare suorittaa komennot `npm run build` ja `npx wrangler deploy`.
 
 Käännös tekee myös sivut `juna/<tunnus>/` (esimerkiksi `juna/ic27/`), joista jaetun junan linkki saa esikatselunsa otsikon. GitHub Actions päivittää ne joka yö (`.github/workflows/junasivut.yml`), koska sama numero voi eri päivinä kulkea eri reittiä. Yöajo pyytää lopuksi Cloudflarea rakentamaan sivun uudelleen (salaisuus `CLOUDFLARE_DEPLOY_HOOK`). Se päivittää myös haaran `gh-pages`, joka on GitHub Pagesissa oleva varakopio.
 
@@ -271,3 +257,10 @@ Terrain Tiles -aineiston pyytämä maininta Euroopan ja koko maailman korkeuksis
 | [Simple Analytics](https://www.simpleanalytics.com/) | Kävijätilasto, skripti ladataan palvelusta | [Skripti ISC](https://github.com/simpleanalytics/scripts) |
 
 Lisäksi käytetään selaimen omia rajapintoja, kuten WebGL 2 ja Web Audio. Kirjastojen omat riippuvuudet ja täydet lisenssitekstit ovat tiedostossa [licenses.txt](https://raidelintu.com/licenses.txt).
+
+## Tekijä
+
+<p align="center">
+  Raidelinnun on tehnyt <a href="https://www.linkedin.com/in/teemuhokkanen">Teemu Hokkanen</a>.<br>
+  <a href="https://www.linkedin.com/in/teemuhokkanen">Ota yhteyttä LinkedInissä</a>
+</p>
