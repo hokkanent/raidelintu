@@ -263,7 +263,6 @@ Lisäksi käytetään selaimen omia rajapintoja, kuten WebGL 2 ja Web Audio. Kir
 
 ## Tekijä
 
-<p align="center">
-  Raidelinnun on tehnyt <a href="https://www.linkedin.com/in/teemuhokkanen">Teemu Hokkanen</a>.<br>
-  <a href="https://www.linkedin.com/in/teemuhokkanen">Ota yhteyttä LinkedInissä</a>
-</p>
+**Teemu Hokkanen**, Raidelinnun suunnittelija ja tekijä.
+
+[GitHub](https://github.com/hokkanent) · [LinkedIn](https://www.linkedin.com/in/teemuhokkanen) · [teemuhokkanen.com](https://teemuhokkanen.com)
