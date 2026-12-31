@@ -21,7 +21,7 @@ const FULL = svg('<path class="in" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><
 export const LOW = matchMedia('(orientation:landscape) and (max-height:500px) and (min-width:560px)');
 
 export function createUI(app, act) {
-  const { state, map } = app, sheet = $('#sheet'), info = $('#info'), viewBtn = $('#viewBtn'), shareBtn = $('#shareBtn'), fullBtn = $('#fullBtn'), cab = $('#cab'); let mode = null, arg = null, timer = 0, opener = null;
+  const { state, map } = app, sheet = $('#sheet'), info = $('#info'), viewBtn = $('#viewBtn'), linkBtn = $('#linkBtn'), fullBtn = $('#fullBtn'), cab = $('#cab'); let mode = null, arg = null, timer = 0, opener = null;
   const sname = c => state.stations.get(c)?.name || cleanName(c || '');
   const badge = t => `<span class="badge ${t.cat === 'Commuter' ? 'c' : t.cat === 'Long-distance' ? '' : 'o'}">${esc(t.cat === 'Long-distance' ? shareName(t) : t.line || t.type || '–')}</span>`;
   const late = d => (d === null || d === undefined ? '<span>ei tietoa</span>' : d <= 0 ? '<span class="ok">ajallaan</span>' : `<span class="late">${esc(d)} min myöhässä</span>`);
@@ -179,12 +179,13 @@ export function createUI(app, act) {
   }
   document.addEventListener('visibilitychange', () => document.hidden && hornUp());
   /** Puhelimen oma jakovalikko; jos sitä ei ole, linkki kopioidaan. Kartalta jaetaan sovelluksen linkki. */
-  shareBtn.innerHTML = SHARE + 'Jaa'; $('#findBtn').innerHTML = FIND + 'Juna';
-  shareBtn.onclick = async () => {
+  // Tunnus ei saa olla shareBtn: esimerkiksi Braven somepainikkeiden esto (Fanboy's Social List) piilottaa sen.
+  linkBtn.innerHTML = SHARE + 'Jaa'; $('#findBtn').innerHTML = FIND + 'Juna';
+  linkBtn.onclick = async () => {
     const base = new URL('.', location.origin + location.pathname).href, url = state.ride ? shareUrl(state.ride, base) : base;
     if (navigator.share) try { await navigator.share({ url }); return; } catch (e) { if (e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(url); } catch { toast('Kopiointi ei onnistunut. Voit kopioida linkin osoiteriviltä.'); return; }
-    toast(state.ride ? 'Junan linkki kopioitu' : 'Raidelinnun linkki kopioitu'); shareBtn.innerHTML = CHECK + 'Jaa'; setTimeout(() => (shareBtn.innerHTML = SHARE + 'Jaa'), 2000);
+    toast(state.ride ? 'Junan linkki kopioitu' : 'Raidelinnun linkki kopioitu'); linkBtn.innerHTML = CHECK + 'Jaa'; setTimeout(() => (linkBtn.innerHTML = SHARE + 'Jaa'), 2000);
   };
   /** Mitä käyttäjälle kerrotaan: odottajalle oma asema, linkistä tulleelle perilläolo, muille seuraava asema. */
   function facts(t) {
