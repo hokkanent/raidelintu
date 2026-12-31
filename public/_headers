@@ -1,0 +1,15 @@
+# Cloudflaren otsakkeet. GitHub Pages ei lue tätä tiedostoa.
+# Tiedostojen nimessä on tiiviste, joten selain saa säilyttää ne pysyvästi.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/data/*
+  Cache-Control: public, max-age=600
+
+# Cloudflare ei pakkaa application/octet-stream-tyyppiä. Rataverkko pienenee pakattuna noin 15 %.
+/data/rails.bin
+  Content-Type: application/x-protobuf
+
+# Testiosoite pois hakukoneista.
+https://:worker.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex

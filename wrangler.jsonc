@@ -1,0 +1,11 @@
+// Cloudflare julkaisee käännetyn dist-kansion sellaisenaan, palvelinkoodia ei ole. Otsakkeet ovat tiedostossa public/_headers.
+{
+  "name": "raidelintu",
+  "compatibility_date": "2026-12-31",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": true,
+  "preview_urls": false
+}

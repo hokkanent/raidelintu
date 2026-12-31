@@ -217,9 +217,9 @@ Toinen skripti laskee radalle tasaisen korkeuden Terrain Tiles -aineistosta. Se 
 
 ### Julkaisu
 
-GitHub Pages julkaisee haaran `gh-pages`. Lähdekoodi on haarassa `main`. Päivitys tehdään suorittamalla `npm run build` ja viemällä `dist/`-kansion sisältö haaran `gh-pages` juureen. Julkaisu ei tapahdu itsestään, kun `main` muuttuu.
+Sivu julkaistaan Cloudflare Workersissa staattisina tiedostoina (`wrangler.jsonc`). Kun `main` muuttuu, Cloudflare ajaa `npm run build` ja `npx wrangler deploy`.
 
-Käännös tekee myös sivut `juna/<tunnus>/` (esimerkiksi `juna/ic27/`), joista jaetun junan linkki saa esikatselunsa otsikon. GitHub Actions päivittää ne joka yö (`.github/workflows/junasivut.yml`), koska sama numero voi eri päivinä kulkea eri reittiä.
+Käännös tekee myös sivut `juna/<tunnus>/` (esimerkiksi `juna/ic27/`), joista jaetun junan linkki saa esikatselunsa otsikon. GitHub Actions päivittää ne joka yö (`.github/workflows/junasivut.yml`), koska sama numero voi eri päivinä kulkea eri reittiä. Yöajo pyytää lopuksi Cloudflarea rakentamaan sivun uudelleen (salaisuus `CLOUDFLARE_DEPLOY_HOOK`). Se päivittää myös haaran `gh-pages`, joka on GitHub Pagesissa oleva varakopio.
 
 Sama yöajo piirtää junien jakokuvat (`scripts/share-images.mjs`): junan numero, reitti raiteita pitkin ja junan malli. Kuvat ovat omassa haarassaan `jakokuvat`, jossa on aina vain yksi commit, jotta vanhat kuvat eivät kasvata repositoriota. Vain muuttuneet kuvat piirretään uudelleen. Pohjakartat ja junamallit ovat kansiossa `scripts/jakokuva`, ja ne tehdään uudelleen skriptillä `scripts/share-assets.mjs`.
 
@@ -267,7 +267,7 @@ Terrain Tiles -aineiston pyytämä maininta Euroopan ja koko maailman korkeuksis
 | [Vite](https://vite.dev/) | Sivun rakentaminen | MIT |
 | [Playwright](https://playwright.dev/) | Jakokuvien piirto ja selaintestit | Apache-2.0 |
 | [sharp](https://sharp.pixelplumbing.com/) | Jakokuvien pakkaus | Apache-2.0 |
-| [GitHub Pages](https://pages.github.com/) ja GitHub Actions | Julkaisu ja junasivujen yöajo | Palvelu |
+| [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) ja GitHub Actions | Julkaisu ja junasivujen yöajo | Palvelu |
 | [Simple Analytics](https://www.simpleanalytics.com/) | Kävijätilasto, skripti ladataan palvelusta | [Skripti ISC](https://github.com/simpleanalytics/scripts) |
 
 Lisäksi käytetään selaimen omia rajapintoja, kuten WebGL 2 ja Web Audio. Kirjastojen omat riippuvuudet ja täydet lisenssitekstit ovat tiedostossa [licenses.txt](https://raidelintu.com/licenses.txt).
