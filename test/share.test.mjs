@@ -10,7 +10,7 @@ test('linkki säilyttää junan ja päivän', () => {
   for (const h of ['', '#juna=x', '#juna=967/"}', '#asema=%']) assert.equal(parseHash(h), null);
 });
 test('jaettava osoite', () => {
-  const t = { num: 149, date: '2026-12-25', cat: 'Long-distance' }, base = 'https://www.raidelintu.com/';
+  const t = { num: 149, date: '2026-12-25', cat: 'Long-distance' }, base = 'https://raidelintu.com/';
   assert.equal(shareUrl(t, base), base + 'juna/149/#2026-12-25');
   assert.equal(shareUrl({ ...t, cat: 'Cargo' }, base), base + '#juna=149/2026-12-25');
 });

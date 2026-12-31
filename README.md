@@ -1,8 +1,8 @@
 # Raidelintu – Suomen junat reaaliajassa 3D-kartalla
 
-[![Raidelintu: Suomen junat reaaliajassa 3D-kartalla](public/og.jpg)](https://www.raidelintu.com/)
+[![Raidelintu: Suomen junat reaaliajassa 3D-kartalla](public/og.jpg)](https://raidelintu.com/)
 
-**Kokeile: https://www.raidelintu.com/**
+**Kokeile: https://raidelintu.com/**
 
 Raidelintu on kevyt junakartta, joka näyttää Suomen junat reaaliajassa 3D-kartalla. Kartalta näkee, missä juna on ja kuinka paljon se on myöhässä. Junaa voi seurata ulkoa tai ohjaamosta.
 
@@ -26,13 +26,13 @@ Nimi tulee siitä, että raiteita katsotaan lintuperspektiivistä. Sovelluksen i
 
 ## Käyttö
 
-1. Avaa [Raidelintu](https://www.raidelintu.com/).
+1. Avaa [Raidelintu](https://raidelintu.com/).
 2. Sivu avautuu koko Suomen kartalta, ja kamera laskeutuu satunnaisen junan luo. Napautus ohittaa kamera-ajon. Nuolilla pääsee seuraavaan ja edelliseen junaan.
 3. Paina **Juna**, kun etsit tiettyä junaa tai asemaa, lähimpiä asemia tai koko maan karttaa.
 4. Painikkeella **Ohjaamo** siirryt ohjaamoon ja painikkeella **Ulkoa** takaisin.
 5. Kosketa toista junaa, niin näet hetken sen tunnuksen ja reitin. Painikkeella **Hyppää kyytiin** vaihdat siihen. Samat junat ovat luettelona kohdassa **Juna** > **Junat lähellä**.
 
-Yksittäiseen junaan tai asemaan voi myös viitata suoralla linkillä, esimerkiksi [`#juna=27`](https://www.raidelintu.com/#juna=27) tai [`#asema=TPE`](https://www.raidelintu.com/#asema=TPE). Näppäin `/` avaa haun, ja `Esc` sulkee paneelin. Kyydissä kameraa voi kääntää nuolinäppäimillä ja etäisyyttä muuttaa näppäimillä `+` ja `-`.
+Yksittäiseen junaan tai asemaan voi myös viitata suoralla linkillä, esimerkiksi [`#juna=27`](https://raidelintu.com/#juna=27) tai [`#asema=TPE`](https://raidelintu.com/#asema=TPE). Näppäin `/` avaa haun, ja `Esc` sulkee paneelin. Kyydissä kameraa voi kääntää nuolinäppäimillä ja etäisyyttä muuttaa näppäimillä `+` ja `-`.
 
 ### Junat ja asemat
 
@@ -229,7 +229,7 @@ Koodi on [MIT-lisenssillä](LICENSE): sitä saa käyttää, muokata ja jakaa, ku
 
 MIT-lisenssi ei koske tietoaineistoja, vaan niillä on omat, alla luetellut lisenssinsä, ja lähde on mainittava. Äänitorven äänitys `src/horn.mp3` on CC BY 4.0 -lisenssillä. Lähteen mainitseminen koskee myös tiedostoa `public/data/rails.bin`. Se on tehty Väyläviraston aineistosta ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi)) katkaisemalla raiteet vaihteista, yksinkertaistamalla niiden muotoa ja lisäämällä tieto sähköistyksestä ja tunneleista. Tiedosto `public/data/suomi.json` on tehty OpenStreetMapin aineistosta yksinkertaistamalla, ja sitä koskee ODbL 1.0. Repositoriossa olevissa kuvakaappauksissa näkyy samoja aineistoja.
 
-Kirjastojen ja fonttien lisenssit kootaan tiedostoon [licenses.txt](https://www.raidelintu.com/licenses.txt), kun sivu rakennetaan.
+Kirjastojen ja fonttien lisenssit kootaan tiedostoon [licenses.txt](https://raidelintu.com/licenses.txt), kun sivu rakennetaan.
 
 Raidelintu on kokeellinen harrasteprojekti, joka ei liity Fintrafficiin, Väylävirastoon eikä junayhtiöihin.
 
@@ -269,4 +269,4 @@ Terrain Tiles -aineiston pyytämä maininta Euroopan ja koko maailman korkeuksis
 | [sharp](https://sharp.pixelplumbing.com/) | Jakokuvien pakkaus | Apache-2.0 |
 | [GitHub Pages](https://pages.github.com/) ja GitHub Actions | Julkaisu ja junasivujen yöajo | Palvelu |
 
-Lisäksi käytetään selaimen omia rajapintoja, kuten WebGL 2 ja Web Audio. Kirjastojen omat riippuvuudet ja täydet lisenssitekstit ovat tiedostossa [licenses.txt](https://www.raidelintu.com/licenses.txt).
+Lisäksi käytetään selaimen omia rajapintoja, kuten WebGL 2 ja Web Audio. Kirjastojen omat riippuvuudet ja täydet lisenssitekstit ovat tiedostossa [licenses.txt](https://raidelintu.com/licenses.txt).

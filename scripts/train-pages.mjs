@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { timetable } from './timetable.mjs';
 
-const out = process.argv[2] || 'dist', SITE = 'https://www.raidelintu.com/', IMAGES = 'https://raw.githubusercontent.com/hokkanent/raidelintu/jakokuvat/';
+const out = process.argv[2] || 'dist', SITE = 'https://raidelintu.com/', IMAGES = 'https://raw.githubusercontent.com/hokkanent/raidelintu/jakokuvat/';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const SCRIPT = `var m=location.pathname.match(/^(.*\\/)juna\\/(\\d{1,6})(?:\\/(?:index\\.html)?)?$/);if(m)location.replace(m[1]+'#juna='+m[2]+(/^#\\d{4}-\\d\\d-\\d\\d$/.test(location.hash)?'/'+location.hash.slice(1):''))`;
 const CSP = `default-src 'none'; script-src 'sha256-${createHash('sha256').update(SCRIPT).digest('base64')}'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'`;
