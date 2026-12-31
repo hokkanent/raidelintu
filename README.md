@@ -229,6 +229,8 @@ Koodi on [MIT-lisenssillä](LICENSE): sitä saa käyttää, muokata ja jakaa, ku
 
 MIT-lisenssi ei koske tietoaineistoja, vaan niillä on omat, alla luetellut lisenssinsä, ja lähde on mainittava. Äänitorven äänitys `src/horn.mp3` on CC BY 4.0 -lisenssillä. Lähteen mainitseminen koskee myös tiedostoa `public/data/rails.bin`. Se on tehty Väyläviraston aineistosta ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi)) katkaisemalla raiteet vaihteista, yksinkertaistamalla niiden muotoa ja lisäämällä tieto sähköistyksestä ja tunneleista. Tiedosto `public/data/suomi.json` on tehty OpenStreetMapin aineistosta yksinkertaistamalla, ja sitä koskee ODbL 1.0. Repositoriossa olevissa kuvakaappauksissa näkyy samoja aineistoja.
 
+Teemu Hokkasen tekstejä ja kuvia tässä projektissa saa käyttää [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi) -lisenssillä, kun hänet mainitaan. Tämä lisenssi ei koske nimeä Raidelintu, logoa eikä kuvissa näkyviä muiden aineistoja.
+
 Kirjastojen ja fonttien lisenssit kootaan tiedostoon [licenses.txt](https://raidelintu.com/licenses.txt), kun sivu rakennetaan.
 
 Raidelintu on kokeellinen harrasteprojekti, joka ei liity Fintrafficiin, Väylävirastoon eikä junayhtiöihin.
