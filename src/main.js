@@ -19,6 +19,7 @@ import { trainSlug, trainHash, parseHash, arrived, linkNotice, isPassenger, shar
 import { track, trackOnce } from './stats.js';
 import { every, until, request, wake, wakeOnReturn } from './net.js'; import { baseProtocol, openAlong, prefetchBase, retryTiles, setGate } from './tiles.js'; import { decodeOverview } from './overview.js';
 import { clamp, angleDiff, dist, lerp } from './geo.js'; import { dimForMeetings } from './meeting.js'; import { hideGhosts, hidden } from './ghosts.js'; import { pickTrain, placeTag } from './pick.js';
+import { createFireworks } from './fireworks.js';
 import { FAR, clampPan, farView, flight, merc, ramp, reachBy, swing, unmerc, unwrap, wholeCountry, zoomOf } from './zoomout.js';
 
 setWorkerUrl(workerUrl); addProtocol('photo', photoProtocol); addProtocol('maasto', heightProtocol); addProtocol('pohja', baseProtocol); wakeOnReturn();
@@ -26,7 +27,7 @@ const $ = q => document.querySelector(q);
 let saved = {}; try { saved = JSON.parse(localStorage.getItem('raidelintu') || '{}'); } catch { /* tallennus estetty tai rikki */ }
 export const state = {
   trains: new Map(), stations: new Map(), selected: null, ride: null, browse: false, linked: false, station: null, view: 'chase', graph: null, offset: 0, tilt: false, wipers: false,
-  opt: { light: 'nyt', trees: true, terrain: true, buildings: true, photo: true, sky: true, weather: true, cat: 'kaikki', late: false, ...saved },
+  opt: { light: 'nyt', trees: true, terrain: true, buildings: true, photo: true, sky: true, weather: true, fireworks: true, cat: 'kaikki', late: false, ...saved },
 };
 const opt = state.opt, save = () => { try { localStorage.setItem('raidelintu', JSON.stringify(opt)); } catch { /* tallennus estetty */ } };
 
@@ -52,7 +53,7 @@ if (import.meta.env.DEV || query.has('debug')) window.raidelintu = app;
 // ---------- valo ----------
 const simDate = () => { if (opt.light === 'nyt') return new Date(); const c = map.getCenter(); return sunMoment(opt.light, c.lat, c.lng); };
 const demo = query.has('revontulet'); // kokeilu: revontulet yötaivaalle mittauksista välittämättä
-if (demo) opt.light = 'yo';
+if (demo || query.has('ilotulitus')) opt.light = 'yo'; // ?ilotulitus näyttää raketit muulloinkin kuin uutenavuotena
 let envKey = '', skyAt = 0, stations = null, weatherOk = 0, weather = CLEAR;
 /** Taivas ja sää kuuluvat maisemaan: koko maan kuvassa niitä ei näy eikä haeta. */
 const close = () => (state.ride ? veil() < 1 : map.getZoom() > 11);
@@ -86,7 +87,7 @@ async function updateAurora() {
 function ink() { document.body.dataset.ink = !state.ride || far() ? (dark ? 'light' : 'dark') : env.snow > .3 && !dark ? 'snow' : 'light'; }
 const weatherText = () => (opt.weather ? describe(weather) : '');
 export function applyOptions() {
-  save(); if (!map.getSource('dem')) return;
+  save(); fireworks.check(); if (!map.getSource('dem')) return;
   updateTerrain(); map.setLayoutProperty('hill', 'visibility', opt.terrain ? 'visible' : 'none');
   map.setLayoutProperty('building', 'visibility', opt.buildings ? 'visible' : 'none');
   for (const id of ['photo-base', 'photo']) map.setLayoutProperty(id, 'visibility', opt.photo ? 'visible' : 'none');
@@ -446,8 +447,17 @@ function frame(now) {
 }
 let sT; const refreshScenery = f => { clearTimeout(sT); sT = setTimeout(() => { const c = state.ride?.p || map.getCenter().toArray(); scene.updateScenery(c[0], c[1], detail(), f); map.triggerRepaint(); }, 350); };
 
+// ---------- ilotulitus ----------
+// Raketit eivät saa peittää junia: oma juna ja lähimmät näkyvät junat rajataan pois.
+const fireworks = createFireworks(app, () => {
+  if (!state.ride) return [];
+  if (state.view === 'cab' || far()) return [];
+  const own = around.find(o => o.train === state.ride), near = around.filter(o => o !== own).slice(0, 8);
+  return [own, ...near].filter(Boolean).map(outline);
+}, query.has('ilotulitus'));
+
 // ---------- käyttöliittymä ----------
-const ui = createUI(app, { startRide, showMap, browse, setAngle, wake, applyOptions, delay, nextStop, colorOf, label, flyToTrain, flyToStation, visible, setCars, toggleTilt, tiltSupported, weatherText, toggleWipers, aloft, closer, nearby, waiting });
+const ui = createUI(app, { startRide, showMap, browse, setAngle, wake, applyOptions, delay, nextStop, colorOf, label, flyToTrain, flyToStation, visible, setCars, toggleTilt, tiltSupported, weatherText, toggleWipers, aloft, closer, nearby, waiting, fireworks: fireworks.season });
 function pad() { const s = $('#sheet'); if (LOW.matches) return { left: s.offsetWidth, bottom: 0 }; return { left: 0, bottom: innerWidth < 760 && !s.hidden ? Math.min(s.offsetHeight, innerHeight * .62) : 0 }; }
 function flyToTrain(t) { const p = t.p || t.motion.at(t.motion.disp || 0); if (p) map.flyTo({ center: [p[0], p[1]], zoom: Math.max(14.8, map.getZoom()), pitch: 55, padding: pad(), duration: 1800 }); }
 function flyToStation(s) { map.flyTo({ center: [s.lon, s.lat], zoom: Math.max(14.6, Math.min(16.5, map.getZoom())), pitch: 55, padding: pad(), duration: 1800 }); }
