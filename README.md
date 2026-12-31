@@ -101,7 +101,7 @@ Hitaalla laitteella kartta piirretään epätarkempana, jotta liike pysyy sujuva
 
 ## Yksityisyys
 
-Sivulla ei ole evästeitä eikä kävijäseurantaa. Asetukset ja katsotut ilmakuvat tallentuvat vain omaan selaimeen.
+Sivulla ei ole evästeitä. Käyntejä ja sovelluksen käyttöä (esimerkiksi seurattu juna, ohjaamo ja jakaminen) mitataan [Simple Analytics](https://www.simpleanalytics.com/) -palvelulla, joka ei tunnista kävijää eikä tallenna IP-osoitetta. Myös Do Not Track -asetusta käyttävien käynnit lasketaan. Asetukset ja katsotut ilmakuvat tallentuvat vain omaan selaimeen.
 
 Selain hakee tiedot suoraan palveluista, joten ne näkevät IP-osoitteesi. Karttapalvelut näkevät myös, mitä aluetta katsot. Oma sijainti haetaan vain, kun valitset Lähimmät asemat ja annat luvan, eikä sitä tallenneta. Palvelut on lueteltu sovelluksen Tietoja-ikkunassa kohdassa "Mitä tietoja kävijästä välittyy?".
 
@@ -268,5 +268,6 @@ Terrain Tiles -aineiston pyytämä maininta Euroopan ja koko maailman korkeuksis
 | [Playwright](https://playwright.dev/) | Jakokuvien piirto ja selaintestit | Apache-2.0 |
 | [sharp](https://sharp.pixelplumbing.com/) | Jakokuvien pakkaus | Apache-2.0 |
 | [GitHub Pages](https://pages.github.com/) ja GitHub Actions | Julkaisu ja junasivujen yöajo | Palvelu |
+| [Simple Analytics](https://www.simpleanalytics.com/) | Kävijätilasto, skripti ladataan palvelusta | [Skripti ISC](https://github.com/simpleanalytics/scripts) |
 
 Lisäksi käytetään selaimen omia rajapintoja, kuten WebGL 2 ja Web Audio. Kirjastojen omat riippuvuudet ja täydet lisenssitekstit ovat tiedostossa [licenses.txt](https://raidelintu.com/licenses.txt).
