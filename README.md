@@ -4,8 +4,6 @@
 
 **Kokeile: https://raidelintu.com/**
 
-Junan kyydistä näet kaiken muun paitsi oman junasi. Raidelinnussa näet senkin, linnun silmin.
-
 Raidelintu on selaimessa toimiva 3D-junakartta, joka näyttää Suomen rautateillä liikkuvat junat reaaliajassa. Kartalta näet, missä juna kulkee ja kuinka paljon se on myöhässä, ja voit seurata sitä ulkoa tai ohjaamosta. Käyttö on ilmaista, eikä se vaadi asennusta tai kirjautumista.
 
 Teknisesti Raidelintu on staattinen verkkosivu ilman omaa palvelinta. Se sovittaa junien GPS-sijainnit raiteille ja piirtää junat MapLibre GL JS- ja three.js-kirjastoilla avoimesta datasta.
