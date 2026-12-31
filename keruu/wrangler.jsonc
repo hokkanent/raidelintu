@@ -1,0 +1,11 @@
+// Raidelinnun oman käyttötilaston keruupalvelin. Erillinen sivun Workerista, ks. keruu/README.md.
+{
+  "name": "raidelintu-tilasto",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-31",
+  "routes": [{ "pattern": "data.raidelintu.com", "custom_domain": true }],
+  "d1_databases": [{ "binding": "DB", "database_name": "raidelintu-tilasto", "database_id": "e63829ff-b2fd-4ca1-80c1-20cf8f3e33d7" }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false }
+}
