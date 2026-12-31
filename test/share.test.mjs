@@ -4,6 +4,10 @@ import { trainHash, shareUrl, parseHash, shareText, notRunning } from '../src/sh
 
 test('linkki säilyttää junan ja päivän', () => {
   assert.deepEqual(parseHash(trainHash({ num: 967, date: '2026-12-25' })), { num: 967, date: '2026-12-25' });
+  assert.equal(trainHash({ num: 27, date: '2026-12-31', type: 'IC', line: '' }), '#juna=ic27/2026-12-31');
+  assert.equal(trainHash({ num: 9612, date: '2026-12-31', type: 'HL', line: 'R' }), '#juna=r9612/2026-12-31');
+  assert.deepEqual(parseHash('#juna=ic27/2026-12-31'), { num: 27, date: '2026-12-31' });
+  assert.deepEqual(parseHash('#juna=IC27'), { num: 27, date: null });
   assert.deepEqual(parseHash('#juna=967%2F2026-12-25'), { num: 967, date: '2026-12-25' });
   assert.deepEqual(parseHash('#juna=967'), { num: 967, date: null });
   assert.deepEqual(parseHash('#asema=H%C3%84'), { station: 'HÄ' });
@@ -12,6 +16,7 @@ test('linkki säilyttää junan ja päivän', () => {
 test('jaettava osoite', () => {
   const t = { num: 149, date: '2026-12-25', cat: 'Long-distance' }, base = 'https://raidelintu.com/';
   assert.equal(shareUrl(t, base), base + 'juna/149/#2026-12-25');
+  assert.equal(shareUrl({ ...t, type: 'IC' }, base), base + 'juna/ic149/#2026-12-25');
   assert.equal(shareUrl({ ...t, cat: 'Cargo' }, base), base + '#juna=149/2026-12-25');
 });
 test('jaetun linkin otsikko', () => {
