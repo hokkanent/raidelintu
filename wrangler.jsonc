@@ -6,6 +6,8 @@
     "directory": "./dist",
     "not_found_handling": "404-page"
   },
+  // raidelintu.com tulee tästä Workerista. DNS-tietueiden on oltava Proxied. www ohjautuu yhä GitHubin kautta.
+  "routes": [{ "pattern": "raidelintu.com/*", "zone_name": "raidelintu.com" }],
   "workers_dev": true,
   "preview_urls": false
 }
