@@ -8,8 +8,8 @@ button { cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:m
 h2[tabindex]:focus { outline:none; box-shadow:none; }
 svg { fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-#map,#labels { position:fixed; inset:0; width:100%; height:100%; }
-#labels { pointer-events:none; }
+#map,#labels,#fireworks { position:fixed; inset:0; width:100%; height:100%; }
+#labels,#fireworks { pointer-events:none; }
 body.riding #map * { touch-action:none; } /* muuten selain ottaa nipistyksen omakseen */
 
 /* Logo ja lähteet ilman taustaa: tumma vaalealla kartalla ja lumella, muuten valkoinen varjolla. */
