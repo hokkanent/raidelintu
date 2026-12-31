@@ -64,7 +64,7 @@ function updateLight(force) {
   env = snowy(weathered(environment(date, c.lat, c.lng), weather), snowCover(weather.depth)); env.moon = opt.sky ? { ...moonAt(date, c.lat, c.lng), clear: 1 - .9 * weather.cloud } : null;
   const cloud = demo ? 0 : Math.max(weather.cloud, weather.fog); dark = env.lamp > .5;
   scene.sky.update(date, c.lat, c.lng, env, cloud, opt.sky, demo ? .9 : opt.light === 'nyt' && close() ? auroraAt(auroras, c.lng, c.lat) * (1 - veil()) : 0); ink(); scene.precip.set(weather, env); scene.interior.wipers.setWeather(weather, env);
-  const m = env.moon, k = [env.alt.toFixed(0), env.az / 6 | 0, m && env.lamp > .9 ? `${m.alt / 3 | 0} ${m.az / 6 | 0}` : '', weather.cloud.toFixed(1), weather.fog.toFixed(1), env.snow.toFixed(1)].join('|'); if (!force && k === envKey) return; envKey = k;
+  const m = env.moon, k = [env.alt.toFixed(0), env.az / 6 | 0, m && env.lamp > .9 ? `${m.alt / 3 | 0} ${m.az / 6 | 0}` : '', weather.cloud.toFixed(1), weather.fog.toFixed(1), env.snow.toFixed(1)].join('|'); if (!map.getSource('dem') || (!force && k === envKey)) return; envKey = k; // ennen tyylin latausta applyOptions tekee tämän
   applyEnvironment(map, env, opt.photo); map.setLayoutProperty('roof', 'visibility', opt.buildings && env.snow > .25 ? 'visible' : 'none'); scene.setEnvironment(env); map.triggerRepaint();
 }
 scene.sky.onload = () => map.triggerRepaint();
