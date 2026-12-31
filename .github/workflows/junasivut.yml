@@ -41,3 +41,10 @@ jobs:
           git commit -qm "Junasivut päivitetty"
           git push -q origin HEAD:gh-pages
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      # Cloudflare rakentaa sivun mainista uudelleen, jolloin junasivut ja jakokuvien osoitteet päivittyvät sinne.
+      - name: Pyydä Cloudflarea julkaisemaan
+        env:
+          HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::warning::CLOUDFLARE_DEPLOY_HOOK puuttuu, Cloudflarea ei päivitetty"; exit 0; fi
+          curl -fsS --retry 3 -X POST -o /dev/null "$HOOK"
