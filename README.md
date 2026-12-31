@@ -95,6 +95,7 @@ Avaus junan kyytiin kuluttaa dataa noin 2–3 Mt ensimmäisen puolen minuutin ai
 | Pilvisyys, sade, sumu ja lumen syvyys lähimmiltä sääasemilta | Pilvien muodot ja tuulilasin pisarat |
 | Magneettikentän häiriöt, joiden mukaan revontulet näytetään | Revontulien muoto ja väri. Mittaus ei takaa, että niitä näkyy paikan päällä |
 | Äänitorven äänitys oikeasta junasta | Torvi on saksalainen ja sama kaikissa junissa |
+| Kaupunkien sijainnit | Uudenvuodenyön ilotulitus (31.12. klo 18 – 1.1. klo 2), jonka saa pois asetuksista. Osoitteen lisä `?ilotulitus` näyttää sen muulloinkin |
 
 Jos kokoonpanoa ei ole ilmoitettu, se arvioidaan junatyypin perusteella, ja arviosta kerrotaan junan tiedoissa. Junat näkyvät lähes reaaliajassa, ks. [Liikkeen laskenta](#liikkeen-laskenta).
 
@@ -234,7 +235,7 @@ Samat lähteet luetellaan sovelluksen Tietoja-ikkunassa kohdassa "Millä Raideli
 | [Ortokuvat](https://www.maanmittauslaitos.fi/) 9/2024 (ajankohta Kapsin rajapinnan mukaan) | Ilmakuvat | Maanmittauslaitos, jakelu [Kapsi Internet-käyttäjät ry:n karttapalvelu](https://kartat.kapsi.fi/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi) |
 | [Säähavainnot](https://www.ilmatieteenlaitos.fi/avoin-data) | Pilvet, sade, sumu, tuuli, lämpötila ja lumen syvyys, muokattu | Ilmatieteen laitos | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi) |
 | [Magneettikentän mittaukset](https://www.ilmatieteenlaitos.fi/avoin-data) | Revontulien paikka ja voimakkuus, muokattu | Ilmatieteen laitos | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi) |
-| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Pohjakartan tiedot: maasto, metsät, vedet, tiet, paikannimet ja talot, sekä koko maan kartta (`public/data/suomi.json`), muokattu | © OpenStreetMapin tekijät | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Pohjakartan tiedot: maasto, metsät, vedet, tiet, paikannimet ja talot, sekä koko maan kartta (`public/data/suomi.json`) ja kaupunkien sijainnit (`src/cities.js`), muokattu | © OpenStreetMapin tekijät | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 | [OpenMapTiles](https://openmaptiles.org/) | Pohjakartan ruutujen rakenne | © OpenMapTiles | [Koodi BSD-3-Clause, ulkoasu CC BY 4.0](https://github.com/openmaptiles/openmaptiles/blob/master/LICENSE.md) |
 | [OpenFreeMap](https://openfreemap.org/) | Pohjakartan ruutujen ja kartan fonttien jakelu | OpenFreeMap | [Koodi MIT](https://github.com/hyperknot/openfreemap/blob/main/LICENSE.md) |
 | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | Maaston korkeudet, muokattu: muotoja on pehmennetty ja radan kohta tasoitettu (`public/data/profile.bin`) | Tilezen Joerd, jakelu Amazon Web Services | Useita avoimia lähteitä, [luettelo ja ehdot](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
@@ -263,7 +264,6 @@ Lisäksi käytetään selaimen omia rajapintoja, kuten WebGL 2 ja Web Audio. Kir
 
 ## Tekijä
 
-<p align="center">
-  Raidelinnun on tehnyt <a href="https://www.linkedin.com/in/teemuhokkanen">Teemu Hokkanen</a>.<br>
-  <a href="https://www.linkedin.com/in/teemuhokkanen">Ota yhteyttä LinkedInissä</a>
-</p>
+**Teemu Hokkanen**, Raidelinnun suunnittelija ja tekijä.
+
+[GitHub](https://github.com/hokkanent) · [LinkedIn](https://www.linkedin.com/in/teemuhokkanen) · [teemuhokkanen.com](https://teemuhokkanen.com)
