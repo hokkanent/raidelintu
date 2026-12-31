@@ -3,3 +3,5 @@ dist
 .cache
 public/licenses.txt
 .wrangler/
+tilasto.csv
+tilasto.sql

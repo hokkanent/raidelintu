@@ -1,6 +1,6 @@
 import { fetchBoard, destination, cleanName } from './data.js';
-import { trainSlug, trainHash, shareUrl, shareName } from './share.js';
-import { track, trackOnce } from './stats.js';
+import { trainSlug, trainHash, shareUrl, shareName, SHARED } from './share.js';
+import { note, track, trackOnce } from './stats.js';
 import { enterFull, isFull, leaveFull } from './full.js';
 import { hornDown, hornSupported, hornUp, primeHorn } from './horn.js';
 import { dist } from './geo.js';
@@ -58,7 +58,7 @@ export function createUI(app, act) {
 
   /** Asemalla pysähtyvät junat suunnasta riippumatta. Junan valinta vie suoraan kyytiin, ja tiedoissa näkyy, milloin juna on tällä asemalla. */
   async function station(code) {
-    trackOnce('asema');
+    trackOnce('asema'); note('asema_avattu');
     clearInterval(timer); if (!state.ride) { state.selected = null; history.replaceState(null, '', '#asema=' + encodeURIComponent(code)); }
     const h = head('', esc(sname(code)), 'Kaikki asemalla pysähtyvät junat'); show('station', code, h); load('Ladataan aseman junia', sname(code), { wait: 300, who: 'taulu' }); let got = 0;
     const ask = async () => {
@@ -184,10 +184,11 @@ export function createUI(app, act) {
   // Tunnus ei saa olla shareBtn: esimerkiksi Braven somepainikkeiden esto (Fanboy's Social List) piilottaa sen.
   linkBtn.innerHTML = SHARE + 'Jaa'; $('#findBtn').innerHTML = FIND + 'Juna';
   linkBtn.onclick = async () => {
-    const base = new URL('.', location.origin + location.pathname).href, url = state.ride ? shareUrl(state.ride, base) : base;
+    const base = new URL('.', location.origin + location.pathname).href, url = state.ride ? shareUrl(state.ride, base) : base + SHARED;
     track('jako', { kohde: state.ride ? trainSlug(state.ride) : 'sovellus' });
-    if (navigator.share) try { await navigator.share({ url }); return; } catch (e) { if (e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(url); } catch { toast('Kopiointi ei onnistunut. Voit kopioida linkin osoiteriviltä.'); return; }
+    const t = state.ride, shared = tulos => note('jako', { sisalto: t ? 'juna' : 'sovellus', juna: t ? String(t.num) : undefined, tulos });
+    if (navigator.share) try { await navigator.share({ url }); shared('jaettu'); return; } catch (e) { if (e.name === 'AbortError') return shared('peruttu'); }
+    try { await navigator.clipboard.writeText(url); shared('kopioitu'); } catch { shared('virhe'); toast('Kopiointi ei onnistunut. Voit kopioida linkin osoiteriviltä.'); return; }
     toast(state.ride ? 'Junan linkki kopioitu' : 'Raidelinnun linkki kopioitu'); linkBtn.innerHTML = CHECK + 'Jaa'; setTimeout(() => (linkBtn.innerHTML = SHARE + 'Jaa'), 2000);
   };
   /** Mitä käyttäjälle kerrotaan: odottajalle oma asema, linkistä tulleelle perilläolo, muille seuraava asema. */

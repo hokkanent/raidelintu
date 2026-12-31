@@ -9,7 +9,7 @@ import { trainSlug } from '../src/share.js';
 
 const out = process.argv[2] || 'dist', SITE = 'https://raidelintu.com/', IMAGES = 'https://raw.githubusercontent.com/hokkanent/raidelintu/jakokuvat/';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const SCRIPT = `var m=location.pathname.match(/^(.*\\/)juna\\/([a-z]{0,8}\\d{1,6})(?:\\/(?:index\\.html)?)?$/i);if(m){try{sessionStorage.setItem('tulo',document.referrer)}catch(e){}location.replace(m[1]+'#juna='+m[2]+(/^#\\d{4}-\\d\\d-\\d\\d$/.test(location.hash)?'/'+location.hash.slice(1):''))}`;
+const SCRIPT = `var m=location.pathname.match(/^(.*\\/)juna\\/([a-z]{0,8}\\d{1,6})(?:\\/(?:index\\.html)?)?$/i);if(m){try{sessionStorage.setItem('tulo',document.referrer)}catch(e){}location.replace(m[1]+location.search+'#juna='+m[2]+(/^#\\d{4}-\\d\\d-\\d\\d$/.test(location.hash)?'/'+location.hash.slice(1):''))}`;
 const hash = `'sha256-${createHash('sha256').update(SCRIPT).digest('base64')}'`;
 const CSP = `default-src 'none'; script-src ${hash}; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'`;
 // 404-sivulle jäänyt käynti mitataan. Junasivu ohjaa heti, joten sen käynti lasketaan vasta kartalla.

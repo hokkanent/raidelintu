@@ -16,7 +16,7 @@ import { consist, carLength } from './models.js';
 import { fetchLocations, fetchStations, fetchTrains, fetchTrainsById, currentUnits, cleanName } from './data.js';
 import { createUI, LOW } from './ui.js';
 import { trainSlug, trainHash, parseHash, arrived, linkNotice, isPassenger, shareName } from './share.js';
-import { track, trackOnce } from './stats.js';
+import { note, track, trackOnce } from './stats.js'; import { watchFollows } from './follows.js';
 import { every, until, request, wake, wakeOnReturn } from './net.js'; import { baseProtocol, openAlong, prefetchBase, retryTiles, setGate } from './tiles.js'; import { decodeOverview } from './overview.js';
 import { clamp, angleDiff, dist, lerp } from './geo.js'; import { dimForMeetings } from './meeting.js'; import { hideGhosts, hidden } from './ghosts.js'; import { pickTrain, placeTag } from './pick.js';
 import { createFireworks } from './fireworks.js';
@@ -497,6 +497,7 @@ function status() {
   const now = Date.now(); if (now - okAt > OLD) { if (performance.now() - wokeAt > 6000) ui.status('poikki', okAt); } else if (now - newest > 3 * 60e3) ui.status('vanha', newest); else ui.status('live');
 }
 setInterval(() => document.hidden || status(), 1000); status();
+watchFollows(state, () => weather);
 (async () => {
   // Asemien paikat auttavat arvaamaan junan suunnan, mutta niitä ei jäädä odottamaan.
   await Promise.all([railsReady, Promise.race([stationsReady, new Promise(ok => setTimeout(ok, 4000))])]); requestAnimationFrame(frame);
@@ -524,7 +525,7 @@ async function gone(num, date, { over = false, data = null } = {}) {
   dismiss(); const my = asking;
   const d = data || (await until(() => fetchTrainsById(date, [num]), { most: 5000 }))[0]; await stationsReady; if (my !== asking) return;
   if (!over) { ui.close(); showMap(); ui.ride(); ui.loaded(); history.replaceState(null, '', trainHash({ ...d, num, date })); }
-  if (!over) track('linkki_ei_seurattavissa', { juna: String(num) });
+  if (!over) { track('linkki_ei_seurattavissa', { juna: String(num) }); note('linkki_ei_seurattavissa', { juna: String(num) }); }
   const note = linkNotice(num, date, d, Date.now(), c => state.stations.get(c)?.name || cleanName(c));
   const other = [...state.trains.values()].find(x => x.num === num && x.date !== date && !arrived(x.rows));
   if (note.wait) awaited = { num, date };

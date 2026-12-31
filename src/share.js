@@ -10,7 +10,8 @@ export function parseHash(hash) {
 }
 export const isPassenger = t => t.cat === 'Long-distance' || t.cat === 'Commuter';
 /** Jaettava osoite. Matkustajajunilla on oma sivu, jonka otsikko näkyy viestin esikatselussa (scripts/train-pages.mjs). */
-export const shareUrl = (t, base) => base + (isPassenger(t) ? `juna/${trainSlug(t)}/#${t.date}` : trainHash(t));
+export const SHARED = '?utm_source=jako'; // omaan tilastoon: kävijä tuli jaetusta linkistä
+export const shareUrl = (t, base) => base + (isPassenger(t) ? `juna/${trainSlug(t)}/${SHARED}#${t.date}` : SHARED + trainHash(t));
 export const shareName = t => [t.line || t.type, t.num].filter(Boolean).join(' ');
 export function shareText(t, route) {
   const gap = route?.some(n => n.includes(' ')) ? ' – ' : '–';

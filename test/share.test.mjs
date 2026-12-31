@@ -16,9 +16,9 @@ test('linkki säilyttää junan ja päivän', () => {
 });
 test('jaettava osoite', () => {
   const t = { num: 149, date: '2026-12-25', cat: 'Long-distance' }, base = 'https://raidelintu.com/';
-  assert.equal(shareUrl(t, base), base + 'juna/149/#2026-12-25');
-  assert.equal(shareUrl({ ...t, type: 'IC' }, base), base + 'juna/ic149/#2026-12-25');
-  assert.equal(shareUrl({ ...t, cat: 'Cargo' }, base), base + '#juna=149/2026-12-25');
+  assert.equal(shareUrl(t, base), base + 'juna/149/?utm_source=jako#2026-12-25');
+  assert.equal(shareUrl({ ...t, type: 'IC' }, base), base + 'juna/ic149/?utm_source=jako#2026-12-25');
+  assert.equal(shareUrl({ ...t, cat: 'Cargo' }, base), base + '?utm_source=jako#juna=149/2026-12-25');
 });
 test('jaetun linkin otsikko', () => {
   assert.equal(shareText({ type: 'IC', line: '', num: 967 }, ['Helsinki', 'Turku']), 'Seuraa junaa IC 967 Helsinki–Turku livenä');
