@@ -5,6 +5,7 @@ import { source, control, CONTROLS } from '../src/stats.js';
 import { weatherFields } from '../src/follows.js';
 import { ARVOT, KOHTEET, TAPAHTUMAT, tarkista } from '../keruu/sanasto.js';
 import worker, { rows, when } from '../keruu/worker.js';
+import { csv } from '../keruu/vie.mjs';
 
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const el = (dataset = {}, extra = {}) => ({ dataset, classList: { contains: () => false }, closest: () => null, ...extra });
@@ -66,4 +67,11 @@ test('vain oma sivu saa kirjoittaa', async () => {
   assert.equal((await post('https://raidelintu.com', 'x')).status, 400);
   assert.equal((await post('https://raidelintu.com', '{"ev":[{"e":"asema_avattu"}]}')).status, 204);
   assert.equal(saved.length, 1);
+});
+test('tapahtuman aika tulee iästä, ja vienti säilyttää sen', async () => {
+  const saved = [], env = { DB: { prepare: () => ({ bind: (...v) => v }), batch: async r => saved.push(...r) } };
+  await worker.fetch(new Request('https://data.raidelintu.com/t', { method: 'POST', headers: { origin: 'https://raidelintu.com' }, body: '{"ev":[{"e":"asema_avattu","ika":60},{"e":"asema_avattu"}]}' }), env);
+  assert.ok(Math.abs(Date.parse(saved[1][0]) - Date.parse(saved[0][0]) - 60e3) <= 1000); assert.match(saved[0][0], /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
+  const out = csv([{ id: 1, aika: saved[0][0], paiva: 'p', tunti: 1, nimi: 'kaynti', laite: 'puhelin', sanasto: 1, tiedot: '{"lahde":"-1+1","lampo":-3}' }]).split('\n')[1];
+  assert.ok(out.includes(saved[0][0]) && out.includes("'-1+1") && out.includes(',-3'));
 });

@@ -15,6 +15,21 @@ npx wrangler d1 execute raidelintu-tilasto --remote --file keruu/schema.sql
 npx wrangler deploy -c keruu/wrangler.jsonc
 ```
 
+## Vienti
+
+Jokaisella rivillä on aikaleima (`aika`, UTC), nimi, laite, sanaston versio ja kentät JSON-muodossa, joten data siirtyy sellaisenaan toiseen palveluun.
+
+```sh
+node keruu/vie.mjs                                                        # tilasto.csv
+npx wrangler d1 export raidelintu-tilasto --remote --output tilasto.sql   # koko tietokanta SQL:nä
+```
+
+Vietyä tiedostoa ei tallenneta repoon.
+
+## Rajat
+
+Cloudflaren ilmaistaso: 100 000 kirjoitettua riviä ja 100 000 pyyntöä päivässä, tietokannan koko enintään 500 Mt ([rajat](https://developers.cloudflare.com/d1/platform/limits/)). Kun päivän raja täyttyy, loppupäivän tapahtumat jäävät tallentumatta, eikä sivu häiriinny.
+
 ## Sanaston muuttaminen
 
 Nimeä tai arvon merkitystä ei muuteta jälkikäteen. Lisää uusi, nosta `VERSIO`, aja `npm test` ja julkaise keruupalvelin ennen sivua. Sanastosta poikkeava tapahtuma näkyy tietokannassa nimellä `hylatty`.

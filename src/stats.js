@@ -13,12 +13,13 @@ const COLLECT = 'https://data.raidelintu.com/t', live = /^(www\.)?raidelintu\.co
 export function flush() {
   if (!queue.length) return;
   const laite = w.matchMedia('(pointer: coarse)').matches ? 'puhelin' : 'tietokone';
-  while (queue.length) navigator.sendBeacon?.(COLLECT, JSON.stringify({ v: VERSIO, laite, ev: queue.splice(0, 20) }));
+  const now = Date.now(); // ika = sekunteja tapahtumasta lähetykseen, jotta palvelin saa tapahtuman ajan omasta kellostaan
+  while (queue.length) navigator.sendBeacon?.(COLLECT, JSON.stringify({ v: VERSIO, laite, ev: queue.splice(0, 20).map(({ t, ...x }) => ({ ...x, ika: Math.round((now - t) / 1000) })) }));
 }
 export function note(e, fields) {
   if (!live) return;
   const { data, hylatyt } = tarkista(e, fields); if (hylatyt.length) console.warn('Sanastosta poikkeava tapahtuma', e, hylatyt);
-  queue.push({ e, ...(data && !hylatyt.length ? data : fields) }); if (queue.length >= 20) flush(); // palvelin kirjaa poikkeaman
+  queue.push({ e, t: Date.now(), ...(data && !hylatyt.length ? data : fields) }); if (queue.length >= 20) flush(); // palvelin kirjaa poikkeaman
 }
 
 const APPS = [['instagram', /Instagram/], ['facebook', /FBAN|FBAV/], ['linkedin', /LinkedInApp/], ['tiktok', /musical_ly|TikTok|BytedanceWebview/], ['snapchat', /Snapchat/], ['twitter', /Twitter/]];
