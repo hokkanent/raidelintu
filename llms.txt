@@ -24,7 +24,7 @@
 
 ## Links to views
 
-- A train: https://raidelintu.com/#juna=27 (train number)
+- A train: https://raidelintu.com/#juna=ic27 (train type or commuter line letter, followed by the train number)
 - A station: https://raidelintu.com/#asema=TPE (station code, here Tampere)
 
 ## Data sources
