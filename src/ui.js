@@ -1,5 +1,6 @@
 import { fetchBoard, destination, cleanName } from './data.js';
-import { trainHash, shareUrl, shareName } from './share.js';
+import { trainSlug, trainHash, shareUrl, shareName } from './share.js';
+import { track, trackOnce } from './stats.js';
 import { enterFull, isFull, leaveFull } from './full.js';
 import { hornDown, hornSupported, hornUp, primeHorn } from './horn.js';
 import { dist } from './geo.js';
@@ -57,6 +58,7 @@ export function createUI(app, act) {
 
   /** Asemalla pysähtyvät junat suunnasta riippumatta. Junan valinta vie suoraan kyytiin, ja tiedoissa näkyy, milloin juna on tällä asemalla. */
   async function station(code) {
+    trackOnce('asema');
     clearInterval(timer); if (!state.ride) { state.selected = null; history.replaceState(null, '', '#asema=' + encodeURIComponent(code)); }
     const h = head('', esc(sname(code)), 'Kaikki asemalla pysähtyvät junat'); show('station', code, h); load('Ladataan aseman junia', sname(code), { wait: 300, who: 'taulu' }); let got = 0;
     const ask = async () => {
@@ -72,7 +74,7 @@ export function createUI(app, act) {
 
   /** Juna: haku, kartta, lähimmät asemat, selaus ja asetukset samassa paneelissa. */
   function find() {
-    clearInterval(timer); const n = count(), by = act.nearby().length;
+    trackOnce('juna_paneeli'); clearInterval(timer); const n = count(), by = act.nearby().length;
     show('find', 0, head('', 'Juna', '') + `<label class="lbl" for="q">Junan numero tai asema</label><input id="q" class="field" type="search" placeholder="Esim. Tampere tai IC 148" autocomplete="off" enterkeyhint="search"><div class="res"></div><p class="sr" role="status" data-n></p>
       <div class="rows">${row('map', MAP, 'Kaikki junat kartalla', n + ' liikkeellä')}${by ? row('by', OUT, 'Junat lähellä', `${by} ${by === 1 ? 'juna' : 'junaa'} tämän junan ympärillä`) : ''}${row('near', NEAR, 'Lähimmät asemat', 'Kysyy sijaintiasi vasta tästä')}${row('dice', DICE, 'Selaa satunnaisia junia', 'Nuolilla junan kyydistä toiseen')}${row('set', SET, 'Asetukset', 'Kuvakulma, valo, sää, junat ja maisema')}${row('about', INFO, 'Tietoja ja lähteet', 'Aineistot, lisenssit ja käyttöohje')}</div>`);
     const f = sheet.querySelector('.field'), res = sheet.querySelector('.res'), rows = sheet.querySelector('.rows');
@@ -149,9 +151,9 @@ export function createUI(app, act) {
   function cabUI() {
     cab.innerHTML = `<button data-c="wipe" aria-pressed="${state.wipers}">${WIPERS}Pyyhkijät</button>${hornSupported() ? `<button data-c="horn" class="horn">${HORN}Torvi</button>` : ''}${act.tiltSupported() ? `<button data-c="tilt" aria-pressed="${state.tilt}">${TILT}Kallistus</button>` : ''}`;
     const wipe = cab.querySelector('[data-c=wipe]'), horn = cab.querySelector('.horn'), tilt = cab.querySelector('[data-c=tilt]');
-    wipe.onclick = () => wipe.setAttribute('aria-pressed', act.toggleWipers()); if (horn) bindHorn(horn);
+    wipe.onclick = () => { trackOnce('pyyhkijat'); wipe.setAttribute('aria-pressed', act.toggleWipers()); }; if (horn) bindHorn(horn);
     if (tilt) tilt.onclick = async () => {
-      const a = await act.toggleTilt(); tilt.setAttribute('aria-pressed', state.tilt);
+      const a = await act.toggleTilt(); if (a === 'granted') trackOnce('kallistus'); tilt.setAttribute('aria-pressed', state.tilt);
       if (a === 'granted') toast('Kallista puhelinta, niin katse kääntyy.'); else if (a !== 'off') toast('Liiketunnistin ei ole käytössä. Sulje selain kokonaan ja avaa se uudelleen, niin lupaa voi pyytää uudestaan.', 9000);
     };
   }
@@ -159,18 +161,18 @@ export function createUI(app, act) {
     if (!state.ride) { const t = state.selected; close(); return t ? act.startRide(t) : act.browse(); }
     if (act.aloft()) { shut(); return act.closer(); }
     untag();
-    state.view = state.view === 'chase' ? 'cab' : 'chase'; if (state.view === 'cab') primeHorn(); $('#toast').hidden = true; if (mode === 'layers') layers(); rideUI();
+    state.view = state.view === 'chase' ? 'cab' : 'chase'; if (state.view === 'cab') { primeHorn(); trackOnce('ohjaamo'); } $('#toast').hidden = true; if (mode === 'layers') layers(); rideUI();
   };
   // Koko ruudun tilassa logo näkyy, mutta ei ole painike: vahinkokosketus ei saa vaihtaa junaa.
   const fullName = () => { fullBtn.setAttribute('aria-label', isFull() ? 'Poistu koko ruudun tilasta' : 'Koko ruutu'); $('#top').inert = isFull(); }; fullBtn.innerHTML = FULL; fullName();
   new MutationObserver(fullName).observe(document.body, { attributeFilter: ['class'] });
-  fullBtn.onclick = () => { if (isFull()) return leaveFull(); untag(); close(); enterFull(); };
+  fullBtn.onclick = () => { if (isFull()) return leaveFull(); untag(); close(); trackOnce('koko_ruutu'); enterFull(); };
   $('#findBtn').onclick = () => (mode === 'find' ? close() : find());
   $('#home').onclick = () => { close(); act.browse(); };
   /** Torvi soi niin kauan kuin painiketta pidetään pohjassa. Näppäimistöllä ja ruudunlukijalla tulee yksi töräys. */
   function bindHorn(b) {
     const up = () => { if (!b.classList.contains('on')) return; b.classList.remove('on'); hornUp(); };
-    b.onpointerdown = e => { if (e.button) return; b.setPointerCapture(e.pointerId); b.classList.add('on'); hornDown(); };
+    b.onpointerdown = e => { if (e.button) return; trackOnce('torvi'); b.setPointerCapture(e.pointerId); b.classList.add('on'); hornDown(); };
     b.onpointerup = b.onpointercancel = b.onlostpointercapture = up; b.oncontextmenu = e => e.preventDefault();
     b.onclick = e => {
       if (!e.detail) { hornDown(); setTimeout(hornUp, 700); }
@@ -183,6 +185,7 @@ export function createUI(app, act) {
   linkBtn.innerHTML = SHARE + 'Jaa'; $('#findBtn').innerHTML = FIND + 'Juna';
   linkBtn.onclick = async () => {
     const base = new URL('.', location.origin + location.pathname).href, url = state.ride ? shareUrl(state.ride, base) : base;
+    track('jako', { kohde: state.ride ? trainSlug(state.ride) : 'sovellus' });
     if (navigator.share) try { await navigator.share({ url }); return; } catch (e) { if (e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(url); } catch { toast('Kopiointi ei onnistunut. Voit kopioida linkin osoiteriviltä.'); return; }
     toast(state.ride ? 'Junan linkki kopioitu' : 'Raidelinnun linkki kopioitu'); linkBtn.innerHTML = CHECK + 'Jaa'; setTimeout(() => (linkBtn.innerHTML = SHARE + 'Jaa'), 2000);
