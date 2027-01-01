@@ -33,8 +33,6 @@ body.booting .live { visibility:hidden; } body.booting :is(#viewBtn,#linkBtn) { 
 /* Palvelun ja junan sijainnin tila. Tumma pohja pitää tekstin luettavana lumella, yöllä ja kartalla. */
 #live { position:fixed; right:calc(12px + var(--sr)); top:calc(12px + var(--st)); padding:6px 10px; border-radius:14px; background:rgb(14 26 51 / .82); pointer-events:none; }
 .live { display:flex; align-items:center; gap:5px; font-size:13px; font-weight:600; line-height:1.2; color:var(--txt); white-space:nowrap; } .live::before { content:''; width:7px; height:7px; border-radius:50%; background:var(--vrt); } .live.poikki, .live.vanha, .live.odottaa { color:var(--glow); } .live.poikki::before, .live.vanha::before, .live.odottaa::before { background:none; border:2px solid var(--glow); }
-#soundBtn { position:fixed; right:calc(8px + var(--sr)); top:calc(46px + var(--st)); display:flex; align-items:center; gap:6px; min-height:44px; padding:0 12px; border-radius:22px; background:rgb(14 26 51 / .82); font-size:13px; font-weight:600; } #soundBtn svg { width:20px; height:20px; } #soundBtn[aria-pressed=true] { color:var(--glow); }
-body.booting #soundBtn, body.full #soundBtn { visibility:hidden; }
 .mid { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; } .lead { display:flex; gap:10px; font-size:14px; font-weight:600; line-height:1.2; color:var(--glow); }
 #info.sel .main { width:auto; max-width:100%; gap:8px; } #info.sel .badge { height:30px; padding:0 7px; font-size:15px; }
 /* Koko ruudun tilassa painikkeista jää vain sen oma, samaan kohtaan. visibility ohittaa piilotetut myös näppäimistöllä ja ruudunlukijalla. Logo ja tila jäävät näkyviin. */
@@ -96,7 +94,7 @@ fieldset { border:0; padding:0; margin:0 0 18px; } legend { font-size:14px; colo
 #gone button { display:block; width:100%; min-height:48px; margin:10px 0 0; border-radius:11px; background:var(--ink2); font-weight:600; } #gone .go { background:var(--glow); color:var(--ink); } #gone p + button { margin-top:18px; }
 
 #toast { position:fixed; left:50%; transform:translateX(-50%); top:calc(62px + var(--st)); width:max-content; max-width:min(420px,calc(100vw - 32px)); background:var(--txt); color:var(--ink); padding:11px 16px; border-radius:11px; font-weight:600; text-align:center; z-index:4; }
-body.no3d :is(#dock,#load,#src,#top,#live,#soundBtn) { display:none; }
+body.no3d :is(#dock,#load,#src,#top,#live) { display:none; }
 
 /* Tietokone ja tabletti: palkki yhdellä rivillä, paneeli vasemmassa reunassa. */
 @media (min-width:760px) {
