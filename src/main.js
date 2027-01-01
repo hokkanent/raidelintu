@@ -9,8 +9,6 @@ import { mapStyle, applyEnvironment, LABELS, OVERVIEW } from './mapstyle.js';
 import { environment, sunMoment, weathered, snowy } from './env.js';
 import { moonAt } from './sky.js';
 import { fetchWeather, weatherAt, describe, snowCover, CLEAR } from './weather.js';
-import { mix, setLevels, setSound, setStorm, thunder } from './weathersound.js';
-import { claps, fetchLightning, SPAN } from './lightning.js';
 import { fetchAurora, auroraAt } from './aurora.js';
 import { Scene3D, WIDEST } from './scene.js';
 import { RailGraph } from './railgraph.js'; import { decodeRails } from './railcodec.js'; import { Motion } from './motion.js';
@@ -29,7 +27,7 @@ const $ = q => document.querySelector(q);
 let saved = {}; try { saved = JSON.parse(localStorage.getItem('raidelintu') || '{}'); } catch { /* tallennus estetty tai rikki */ }
 export const state = {
   trains: new Map(), stations: new Map(), selected: null, ride: null, browse: false, linked: false, station: null, view: 'chase', graph: null, offset: 0, tilt: false, wipers: false,
-  opt: { light: 'nyt', trees: true, terrain: true, buildings: true, photo: true, sky: true, weather: true, fireworks: true, sounds: false, cat: 'kaikki', late: false, ...saved },
+  opt: { light: 'nyt', trees: true, terrain: true, buildings: true, photo: true, sky: true, weather: true, fireworks: true, cat: 'kaikki', late: false, ...saved },
 };
 const opt = state.opt, save = () => { try { localStorage.setItem('raidelintu', JSON.stringify(opt)); } catch { /* tallennus estetty */ } };
 
@@ -57,9 +55,6 @@ const simDate = () => { if (opt.light === 'nyt') return new Date(); const c = ma
 const demo = query.has('revontulet'); // kokeilu: revontulet yötaivaalle mittauksista välittämättä
 if (demo || query.has('ilotulitus')) opt.light = 'yo'; // ?ilotulitus näyttää raketit muulloinkin kuin uutenavuotena
 let envKey = '', skyAt = 0, stations = null, weatherOk = 0, weather = CLEAR;
-// ?saa=sade, ?saa=ukkonen tai ?saa=tuuli näyttää ja soittaa kokeilusään.
-const TRIAL = { sade: { rain: .6 }, ukkonen: { rain: 1, wind: [6, 2] }, tuuli: { wind: [11, 3] } }[query.get('saa')];
-const trial = TRIAL && { ...CLEAR, cloud: .95, temp: 12, known: true, ...TRIAL };
 /** Taivas ja sää kuuluvat maisemaan: koko maan kuvassa niitä ei näy eikä haeta. */
 const close = () => (state.ride ? veil() < 1 : map.getZoom() > 11);
 /** Junan paikan sää häipyy loitonnettaessa, koska se ei koske koko maata. */
@@ -67,8 +62,7 @@ const veil = () => (state.ride && state.view === 'chase' ? ramp(orbit.d, 15e3, 9
 const thin = (w, k) => (k ? { ...w, ...Object.fromEntries(['cloud', 'rain', 'snow', 'fog', 'depth'].map(q => [q, w[q] * (1 - k)])) } : w);
 function updateLight(force) {
   const now = performance.now(); if (!force && now - skyAt < (moving() ? 250 : 1000)) return; skyAt = now; // kyydissä kamera liikkuu joka kuvassa
-  const c = map.getCenter(), date = simDate(), fresh = stations && Date.now() - weatherOk < 60 * 60e3; weather = opt.weather && (fresh || trial) && close() ? thin(trial || weatherAt(stations, c.lng, c.lat), veil()) : CLEAR;
-  setLevels(mix({ rain: weather.rain, wind: weather.wind.map(v => v * (1 - veil())) }, state.view === 'cab'));
+  const c = map.getCenter(), date = simDate(), fresh = stations && Date.now() - weatherOk < 60 * 60e3; weather = opt.weather && fresh && close() ? thin(weatherAt(stations, c.lng, c.lat), veil()) : CLEAR;
   env = snowy(weathered(environment(date, c.lat, c.lng), weather), snowCover(weather.depth)); env.moon = opt.sky ? { ...moonAt(date, c.lat, c.lng), clear: 1 - .9 * weather.cloud } : null;
   const cloud = demo ? 0 : Math.max(weather.cloud, weather.fog); dark = env.lamp > .5;
   scene.sky.update(date, c.lat, c.lng, env, cloud, opt.sky, demo ? .9 : opt.light === 'nyt' && close() ? auroraAt(auroras, c.lng, c.lat) * (1 - veil()) : 0); ink(); scene.precip.set(weather, env); scene.interior.wipers.setWeather(weather, env);
@@ -82,17 +76,6 @@ async function updateWeather() {
   if (!opt.weather || !close() || Date.now() - weatherAsk < (Date.now() - weatherOk < 11 * 60e3 ? 10 * 60e3 : 60e3)) return; weatherAsk = Date.now();
   stations = await fetchWeather(); weatherOk = Date.now(); updateLight(true); ui.weather();
 }
-/** Salamat haetaan vain, kun äänet ovat päällä ja sää sallii ukkosen. Jyrähdykset ajastetaan seuraaville minuuteille. */
-let lightningAsk = 0, clapping = [];
-const hush = () => { clapping.forEach(clearTimeout); clapping = []; setStorm(false); };
-async function updateLightning() {
-  if (!opt.sounds || !opt.weather || !close()) return hush();
-  if (!trial && (weather.temp < 8 || weather.cloud < .5 || Date.now() - lightningAsk < SPAN)) return;
-  if (trial && (query.get('saa') !== 'ukkonen' || Date.now() - lightningAsk < 40e3)) return; lightningAsk = Date.now();
-  const c = map.getCenter(), now = Date.now(), list = trial ? [{ in: 2000, km: 2 }, { in: 18e3, km: 9 }, { in: 33e3, km: 18 }] : claps(await fetchLightning(now), c.lng, c.lat, now);
-  hush(); if (!list.length) return; setStorm(true); clapping = list.map(x => setTimeout(() => thunder(x.km).catch(console.warn), x.in));
-  clapping.push(setTimeout(() => setStorm(false), list.at(-1).in + 15e3));
-}
 /** Revontulimittaus haetaan vain, kun niitä voisi näkyä: pimeällä, maiseman äärellä ja kun taivas ei ole pilvessä. */
 let auroras = [], auroraAsk = 0, auroraOk = 0, dark = false;
 async function updateAurora() {
@@ -104,7 +87,7 @@ async function updateAurora() {
 function ink() { document.body.dataset.ink = !state.ride || far() ? (dark ? 'light' : 'dark') : env.snow > .3 && !dark ? 'snow' : 'light'; }
 const weatherText = () => (opt.weather ? describe(weather) : '');
 export function applyOptions() {
-  save(); setSound(opt.sounds && opt.weather); fireworks.check(); if (!map.getSource('dem')) return;
+  save(); fireworks.check(); if (!map.getSource('dem')) return;
   updateTerrain(); map.setLayoutProperty('hill', 'visibility', opt.terrain ? 'visible' : 'none');
   map.setLayoutProperty('building', 'visibility', opt.buildings ? 'visible' : 'none');
   for (const id of ['photo-base', 'photo']) map.setLayoutProperty(id, 'visibility', opt.photo ? 'visible' : 'none');
@@ -474,7 +457,7 @@ const fireworks = createFireworks(app, () => {
 }, query.has('ilotulitus'));
 
 // ---------- käyttöliittymä ----------
-const ui = createUI(app, { startRide, showMap, browse, setAngle, wake, applyOptions, updateLight, delay, nextStop, colorOf, label, flyToTrain, flyToStation, visible, setCars, toggleTilt, tiltSupported, weatherText, toggleWipers, aloft, closer, nearby, waiting, fireworks: fireworks.season });
+const ui = createUI(app, { startRide, showMap, browse, setAngle, wake, applyOptions, delay, nextStop, colorOf, label, flyToTrain, flyToStation, visible, setCars, toggleTilt, tiltSupported, weatherText, toggleWipers, aloft, closer, nearby, waiting, fireworks: fireworks.season });
 function pad() { const s = $('#sheet'); if (LOW.matches) return { left: s.offsetWidth, bottom: 0 }; return { left: 0, bottom: innerWidth < 760 && !s.hidden ? Math.min(s.offsetHeight, innerHeight * .62) : 0 }; }
 function flyToTrain(t) { const p = t.p || t.motion.at(t.motion.disp || 0); if (p) map.flyTo({ center: [p[0], p[1]], zoom: Math.max(14.8, map.getZoom()), pitch: 55, padding: pad(), duration: 1800 }); }
 function flyToStation(s) { map.flyTo({ center: [s.lon, s.lat], zoom: Math.max(14.6, Math.min(16.5, map.getZoom())), pitch: 55, padding: pad(), duration: 1800 }); }
@@ -487,7 +470,7 @@ map.on('click', e => {
   if (f) return ui.station(f.properties.code);
   ui.close();
 });
-map.on('moveend', () => { updateLight(); if (!state.ride) sharpen(follow(null)); }); map.on('zoom', () => map.getSource('dem') && updateTerrain()); setInterval(updateLight, 30e3); every(updateWeather, 5000); every(updateLightning, 5000); every(updateAurora, 10000);
+map.on('moveend', () => { updateLight(); if (!state.ride) sharpen(follow(null)); }); map.on('zoom', () => map.getSource('dem') && updateTerrain()); setInterval(updateLight, 30e3); every(updateWeather, 5000); every(updateAurora, 10000);
 map.on('sourcedata', e => { if (e.isSourceLoaded && e.sourceId === 'omt' && e.tile) { scene.areasUntil = performance.now() + 2000; if (map.getZoom() > 15) map.triggerRepaint(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) last = wokeAt = performance.now(); });
 

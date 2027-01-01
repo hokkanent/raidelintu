@@ -3,7 +3,6 @@ import { trainSlug, trainHash, shareUrl, shareName, SHARED } from './share.js';
 import { note, track, trackOnce } from './stats.js';
 import { enterFull, isFull, leaveFull } from './full.js';
 import { hornDown, hornSupported, hornUp, primeHorn } from './horn.js';
-import { audible, soundSupported } from './weathersound.js';
 import { dist } from './geo.js';
 const $ = q => document.querySelector(q), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const hm = t => new Date(t).toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Helsinki' });
@@ -16,7 +15,6 @@ const SHARE = svg('<path d="M12 14.5V3M7.8 7 12 2.8 16.2 7M8 10.5H6.5A1.5 1.5 0 
 const WIPERS = svg('<path class="fill" d="M2.5 11.5a13.4 13.4 0 0 1 19 0L17 16.5a7 7 0 0 0-10 0z"/><path d="M12 20l1.6-4.8"/><path class="arm" d="M13.6 15.2l1.9-5.7"/><circle cx="12" cy="20" r=".8"/>');
 const HORN = svg('<path d="M2.5 9.5v5M2.5 12H7M7 10.3c4 0 6.5-1.3 8.5-4.3v12c-2-3-4.5-4.3-8.5-4.3zM19 9a5 5 0 0 1 0 6"/>'), TILT = svg('<rect x="8" y="4" width="8" height="16" rx="2" transform="rotate(14 12 12)"/><path d="M4.5 7.5A9 9 0 0 0 3 14M19.5 16.5A9 9 0 0 0 21 10"/>'), MAP = svg('<path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/>');
 const DICE = svg('<path d="M4 7h3.5c5 0 4.5 10 9.5 10h3M4 17h3.5c1.8 0 2.9-1.3 3.8-3M13 9.5c.9-1.5 2-2.5 4-2.5h3M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5"/>'), NEAR = svg('<circle cx="12" cy="12" r="5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'), SET = svg('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>'), INFO = svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8h.01"/>');
-const SOUND_ON = svg('<path d="M4 9.5h3L12 5v14l-5-4.5H4zM16 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>'), SOUND_OFF = svg('<path d="M4 9.5h3L12 5v14l-5-4.5H4zM16 9.5l5 5M21 9.5l-5 5"/>');
 const NEXT = svg('<path d="M9 5l7 7-7 7"/>'), PREV = svg('<path d="M15 5l-7 7 7 7"/>');
 const FULL = svg('<path class="in" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="out" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>');
 
@@ -112,7 +110,7 @@ export function createUI(app, act) {
     clearInterval(timer); const o = state.opt, seg = (k, l, v) => `<fieldset><legend>${l}</legend><div class="seg" data-k="${k}">${v.map(([a, b]) => `<button data-v="${a}" aria-pressed="${o[k] === a}">${b}</button>`).join('')}</div></fieldset>`;
     const chk = (k, l) => `<label class="chk">${l}<input type="checkbox" data-c="${k}" ${o[k] ? 'checked' : ''}></label>`;
     show('layers', 0, head('', 'Asetukset', '') + angles() + seg('light', 'Valo', [['nyt', 'Nyt'], ['aamu', 'Aamu'], ['paiva', 'Päivä'], ['ilta', 'Ilta'], ['yo', 'Yö']]) + seg('cat', 'Junat', [['kaikki', 'Kaikki'], ['kauko', 'Kauko'], ['lahi', 'Lähi']]) +
-      `<fieldset>${chk('late', 'Vain yli 5 min myöhässä')}${chk('sky', 'Aurinko, kuu, tähdet ja revontulet')}<div class="sub">${chk('weather', 'Oikea sää')}<p data-w></p></div>${soundSupported() ? chk('sounds', 'Sään äänet') : ''}${chk('photo', 'Oikeat ilmakuvat')}${chk('terrain', 'Maaston muodot')}${chk('trees', 'Puut')}${chk('buildings', 'Rakennukset')}${act.fireworks() ? chk('fireworks', 'Uudenvuoden ilotulitus') : ''}</fieldset>
+      `<fieldset>${chk('late', 'Vain yli 5 min myöhässä')}${chk('sky', 'Aurinko, kuu, tähdet ja revontulet')}<div class="sub">${chk('weather', 'Oikea sää')}<p data-w></p></div>${chk('photo', 'Oikeat ilmakuvat')}${chk('terrain', 'Maaston muodot')}${chk('trees', 'Puut')}${chk('buildings', 'Rakennukset')}${act.fireworks() ? chk('fireworks', 'Uudenvuoden ilotulitus') : ''}</fieldset>
       ${row('about', INFO, 'Tietoja ja lähteet', 'Aineistot, lisenssit ja käyttöohje')}
       <p class="src">Junat näkyvät lähes reaaliajassa. Viimeisen sijainnin jälkeinen liike arvioidaan junan nopeudesta.</p>`);
     weather(); bindRows(); bindAngles();
@@ -163,7 +161,7 @@ export function createUI(app, act) {
     if (!state.ride) { const t = state.selected; close(); return t ? act.startRide(t) : act.browse(); }
     if (act.aloft()) { shut(); return act.closer(); }
     untag();
-    state.view = state.view === 'chase' ? 'cab' : 'chase'; setTimeout(() => act.updateLight(true)); if (state.view === 'cab') { primeHorn(); trackOnce('ohjaamo'); } $('#toast').hidden = true; if (mode === 'layers') layers(); rideUI();
+    state.view = state.view === 'chase' ? 'cab' : 'chase'; if (state.view === 'cab') { primeHorn(); trackOnce('ohjaamo'); } $('#toast').hidden = true; if (mode === 'layers') layers(); rideUI();
   };
   // Koko ruudun tilassa logo näkyy, mutta ei ole painike: vahinkokosketus ei saa vaihtaa junaa.
   const fullName = () => { fullBtn.setAttribute('aria-label', isFull() ? 'Poistu koko ruudun tilasta' : 'Koko ruutu'); $('#top').inert = isFull(); }; fullBtn.innerHTML = FULL; fullName();
@@ -207,21 +205,12 @@ export function createUI(app, act) {
     if (w) $('#tila').textContent = `Odotetaan junan sijaintia. ${lastKnown(w)}.`; else if (was && link.state === 'live') $('#tila').textContent = 'Junan sijainti päivittyy taas.';
   }
   function hud() {
-    soundButton(); const now = performance.now(); if (now - hudAt < 500) return; hudAt = now; const t = state.ride; hold(t);
+    const now = performance.now(); if (now - hudAt < 500) return; hudAt = now; const t = state.ride; hold(t);
     if (!t) { const n = count(); set('[data-h]', `${n} junaa liikkeellä`); set('[data-p]', 'Napauta junaa tai asemaa'); return; }
     const v = Math.round((t.motion.speedAt(Date.now() - state.offset) || 0) * 3.6), f = facts(t), d = act.delay(t), dl = d > 0 ? `<span class="late">${d} min myöhässä</span>` : d === null || !f.h ? '' : 'ajallaan'; set('[data-h]', f.h);
     const off = link.state !== 'live' ? `Tiedot klo ${hm(link.at)}` : '', sel = info.className === 'sel', parts = off ? [off] : held ? [lastKnown(held)] : sel ? [`${v} km/h`, dl] : f.own ? [f.p, d > 0 && f.p.length < 18 ? dl : ''] : [f.p, dl]; const html = parts.filter(Boolean).join(', '); set('[data-p]', html, html || ' ');
     const still = act.waiting(t); set('[data-kmh]', still ? '' : String(v), still ? '' : `<b>${v}</b> km/h`); // vanhaa nopeutta ei näytetä nykyisenä
   }
-
-  // Äänipainike näkyy vain, kun säässä on jotain kuultavaa. Sama valinta on asetuksissa.
-  const soundBtn = $('#soundBtn'); let soundShape = '';
-  function soundButton() {
-    const o = state.opt, show = soundSupported() && o.weather && audible(), s = `${show}|${o.sounds}`; if (s === soundShape) return; soundShape = s;
-    soundBtn.hidden = !show; soundBtn.setAttribute('aria-pressed', o.sounds); soundBtn.innerHTML = (o.sounds ? SOUND_ON : SOUND_OFF) + 'Äänet';
-  }
-  soundBtn.onclick = () => { state.opt.sounds = !state.opt.sounds; act.applyOptions(); soundButton(); if (mode === 'layers') layers(); };
-  setInterval(soundButton, 1000); // kartalla ei päivitetä alapalkkia jatkuvasti
 
   // ---------- kosketetun junan lappu ----------
   // Näkyy hetken ja häviää itsestään, mutta ei silloin, kun käyttäjä on juuri siinä (hiiri tai näppäimistö).

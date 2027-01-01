@@ -32,11 +32,9 @@
 - Train positions, timetables, compositions: Fintraffic / Digitraffic, CC BY 4.0, https://www.digitraffic.fi/
 - Tracks, catenary, tunnels: Finnish Transport Infrastructure Agency (Väylävirasto), CC BY 4.0
 - Aerial photos: National Land Survey of Finland (Maanmittauslaitos), CC BY 4.0
-- Weather observations, lightning strikes and magnetometer readings (northern lights): Finnish Meteorological Institute, CC BY 4.0
+- Weather observations and magnetometer readings (northern lights): Finnish Meteorological Institute, CC BY 4.0
 - Stars: d3-celestial, BSD-3-Clause
 - Train horn sound: Garuda1982 on Freesound, CC BY 4.0, edited, https://freesound.org/people/Garuda1982/sounds/543432/
-- Rain and thunder sounds: recorded in Tampere by mikahiironniemi on Freesound, CC0, edited, https://freesound.org/people/mikahiironniemi/sounds/426045/
-- Wind sound: recorded in Lohja, Yle Arkisto on Freesound, CC BY 4.0, edited, https://freesound.org/people/YleArkisto/sounds/262211/
 - Base map and buildings: OpenStreetMap contributors, ODbL, via OpenFreeMap
 
 ## Source code
