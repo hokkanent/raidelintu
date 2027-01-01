@@ -86,7 +86,7 @@ fieldset { border:0; padding:0; margin:0 0 18px; } legend { font-size:14px; colo
 .msg { color:var(--dim); padding:14px 0; }
 #about { margin:auto; width:min(560px,calc(100vw - 24px)); max-height:min(80dvh,760px); overflow:auto; overscroll-behavior:contain; border:0; border-radius:18px; background:var(--ink); color:var(--txt); padding:0 22px 24px; }
 #about .made { margin-top:10px; border-top:1px solid var(--line); } #about .made div { padding:8px 0; border-bottom:1px solid var(--line); } #about .made dt { font-size:14px; color:var(--dim); } #about .made dd { margin:0; } #about a { color:var(--txt); } #about .made + .made { margin-top:0; border-top:0; } #about .made + p { margin-top:12px; }
-#about::backdrop { background:#0009; } #about h1 { font-size:28px; font-weight:700; line-height:1.15; } #about .lead { font-size:17px; margin:6px 0 4px; } #about h2 { font-size:18px; font-weight:600; margin:18px 0 4px; } #about p { max-width:62ch; } #about h2 ~ p + p { margin-top:8px; } #about .src { margin-top:18px; }
+#about::backdrop { background:#0009; } #about h1 { font-size:28px; font-weight:700; line-height:1.15; } #about .lead { font-size:17px; margin:6px 0 4px; } #about h2 { font-size:18px; font-weight:600; margin:18px 0 4px; } #about p { max-width:62ch; } #about h2 ~ p + p { margin-top:8px; } #about .lead ~ p { margin-top:10px; } #about .src { margin-top:18px; }
 /* Otsikkopalkki pysyy ylhäällä, jotta teksti vierii sen alle eikä sulkemisruksi peitä mitään. */
 #about .ahead { position:sticky; top:0; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 -22px; padding:12px 12px 8px 22px; background:var(--ink); }
 
@@ -116,5 +116,4 @@ body.no3d :is(#dock,#load,#src,#top,#live,#soundBtn) { display:none; }
 @media (orientation:landscape) and (max-height:500px) and (min-width:560px) and (max-width:700px) { .acts { grid-template-columns:repeat(3,5.2em) auto; gap:6px; } .acts button:not(#fullBtn) svg { display:none; } }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } #load svg { animation:none; transform:translateX(78px); } }
 #about summary { min-height:48px; display:flex; align-items:center; gap:8px; margin-top:8px; border-block:1px solid var(--line); font-weight:600; cursor:pointer; list-style:none; } #about summary::-webkit-details-marker { display:none; } #about summary::after { content:'+'; margin-left:auto; font-size:22px; color:var(--dim); } #about details[open] summary::after { content:'−'; } #about details p { margin-top:10px; }
-#about .tekija { margin-top:18px; }
 #about .src { font-size:14px; color:var(--dim); }
