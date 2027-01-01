@@ -6,6 +6,10 @@
 /data/*
   Cache-Control: public, max-age=600
 
+# Kuulutusten äänipalat vaihtuvat harvoin.
+/aani/*
+  Cache-Control: public, max-age=604800
+
 # Cloudflare ei pakkaa application/octet-stream-tyyppiä. Rataverkko pienenee pakattuna noin 15 %.
 /data/rails.bin
   Content-Type: application/x-protobuf

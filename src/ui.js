@@ -2,6 +2,8 @@ import { fetchBoard, destination, cleanName } from './data.js';
 import { trainSlug, trainHash, shareUrl, shareName, SHARED } from './share.js';
 import { note, track, trackOnce } from './stats.js';
 import { enterFull, isFull, leaveFull } from './full.js';
+import { atStation, onboard } from './announce-text.js';
+import { hush, primeVoice, speak } from './announce.js';
 import { hornDown, hornSupported, hornUp, primeHorn } from './horn.js';
 import { dist } from './geo.js';
 const $ = q => document.querySelector(q), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -16,6 +18,8 @@ const WIPERS = svg('<path class="fill" d="M2.5 11.5a13.4 13.4 0 0 1 19 0L17 16.5
 const HORN = svg('<path d="M2.5 9.5v5M2.5 12H7M7 10.3c4 0 6.5-1.3 8.5-4.3v12c-2-3-4.5-4.3-8.5-4.3zM19 9a5 5 0 0 1 0 6"/>'), TILT = svg('<rect x="8" y="4" width="8" height="16" rx="2" transform="rotate(14 12 12)"/><path d="M4.5 7.5A9 9 0 0 0 3 14M19.5 16.5A9 9 0 0 0 21 10"/>'), MAP = svg('<path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/>');
 const DICE = svg('<path d="M4 7h3.5c5 0 4.5 10 9.5 10h3M4 17h3.5c1.8 0 2.9-1.3 3.8-3M13 9.5c.9-1.5 2-2.5 4-2.5h3M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5"/>'), NEAR = svg('<circle cx="12" cy="12" r="5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'), SET = svg('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>'), INFO = svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8h.01"/>');
 const NEXT = svg('<path d="M9 5l7 7-7 7"/>'), PREV = svg('<path d="M15 5l-7 7 7 7"/>');
+const SPEAKER = svg('<path d="M3 9.5v5h4l5 4.5V5L7 9.5z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/>');
+const KUULUTUKSET = new URLSearchParams(globalThis.location?.search).has('kuulutukset');
 const FULL = svg('<path class="in" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="out" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>');
 
 /** Puhelin vaakatilassa. Sama ehto on style.css:ssä. */
@@ -60,12 +64,13 @@ export function createUI(app, act) {
   async function station(code) {
     trackOnce('asema'); note('asema_avattu');
     clearInterval(timer); if (!state.ride) { state.selected = null; history.replaceState(null, '', '#asema=' + encodeURIComponent(code)); }
-    const h = head('', esc(sname(code)), 'Kaikki asemalla pysähtyvät junat'); show('station', code, h); load('Ladataan aseman junia', sname(code), { wait: 300, who: 'taulu' }); let got = 0;
+    const h = head('', esc(sname(code)), 'Kaikki asemalla pysähtyvät junat') + (KUULUTUKSET ? '<button class="go" data-say>Kuuluta seuraava juna</button>' : ''); show('station', code, h); load('Ladataan aseman junia', sname(code), { wait: 300, who: 'taulu' }); let got = 0;
     const ask = async () => {
       try {
-        const list = await fetchBoard(code); if (mode !== 'station' || arg !== code) return; got = Date.now();
+        const list = await fetchBoard(code); if (mode !== 'station' || arg !== code) return; got = Date.now(); board = { code, list };
         show('station', code, h + (list.length ? `<table>${list.map(t => `<tr data-t="${esc(t.date)}/${esc(t.num)}" class="${t.cancelled ? 'cx' : ''}"><td class="t">${time(t.row.sched, t.row.est, t.row.diff)}</td><td class="t">${badge(t)}</td><td class="nm"><button>${esc(sname(t.from))} – ${esc(sname(t.to))}</button>${t.ends ? '<small>Päättyy tänne</small>' : ''}</td><td class="tr">${t.cancelled ? '<span class="bad">peruttu</span>' : t.row.track ? 'raide ' + esc(t.row.track) : ''}</td></tr>`).join('')}</table>` : '<p class="msg">Asemalla ei pysähdy junia lähiaikoina.</p>'));
         sheet.querySelectorAll('[data-t]').forEach(e => (e.onclick = () => { const t = state.trains.get(e.dataset.t); if (t) { shut(); act.startRide(t, { station: code }); } else toast('Juna ei ole vielä liikkeellä.'); }));
+        bindSay(code); if (voice && !state.ride) announce(atStation(list, code, Date.now(), said));
       } catch { if (mode === 'station' && arg === code && !got) show('station', code, h + '<p class="msg">Aseman junia ei saatu haettua. Yritämme itse uudelleen.</p>'); }
       finally { loaded('taulu'); }
     };
@@ -89,6 +94,38 @@ export function createUI(app, act) {
     };
     bindRows();
   }
+  // ---------- asemakuulutukset (kokeilu osoitteella ?kuulutukset) ----------
+  const voiceBtn = $('#voiceBtn'), caption = $('#caption'), said = new Set(); let voice = false, board = null, captionT = 0, aboard = null, aboardAt = 0;
+  const quiet = () => { clearTimeout(captionT); caption.hidden = true; hush(); };
+  /** Ääni ja teksti yhtä aikaa. Tekstiä ei lueta ruudunlukijalle itsestään, ettei päälle puhuta. */
+  async function announce(a) {
+    if (!a || document.hidden || said.has(a.id)) return; said.add(a.id);
+    clearTimeout(captionT); $('#toast').hidden = true; caption.querySelector('p').textContent = a.text; caption.hidden = false;
+    const s = await speak(a.parts); if (!s) $('#tila').textContent = a.text; captionT = setTimeout(() => (caption.hidden = true), Math.max(8, s + 4) * 1000);
+  }
+  const sayStation = code => { if (board?.code !== code) return; const a = atStation(board.list, code, Date.now(), said, true); if (!a) return toast('Kuulutettavaa junaa ei ole lähiaikoina.'); said.delete(a.id); announce(a); };
+  const bindSay = code => { const b = sheet.querySelector('[data-say]'); if (b) b.onclick = () => { setVoice(true, false); sayStation(code); }; };
+  /** Kyydissä: heti kytkettäessä ja junaa vaihdettaessa nykytilanne, muuten kolme minuuttia ennen asemaa. */
+  function voiceTick() {
+    const t = state.ride; if (!voice || !t || !t.rows.length || document.hidden || document.body.classList.contains('booting')) return;
+    if (aboard !== t.id) { if (performance.now() < aboardAt) return; aboard = t.id; const a = onboard(t, Date.now(), true); if (a) { said.delete(a.id); announce(a); } return; }
+    announce(onboard(t, Date.now()));
+  }
+  function setVoice(on, now = true) {
+    if (on && !primeVoice()) return toast('Selain ei tue ääntä.');
+    voice = on; voiceBtn.setAttribute('aria-pressed', on); aboard = on && !now ? state.ride?.id : null; aboardAt = 0; if (!on) quiet();
+  }
+  if (KUULUTUKSET) {
+    voiceBtn.hidden = false; voiceBtn.innerHTML = SPEAKER;
+    voiceBtn.onclick = () => {
+      setVoice(!voice); if (!voice) return; trackOnce('kuulutukset');
+      if (/iPhone|iPad/.test(navigator.userAgent)) toast('Jos ääntä ei kuulu, ota puhelimen äänetön tila pois.'); else if (!state.ride) toast('Kuulutukset päällä. Avaa asema tai nouse junan kyytiin.');
+      voiceTick(); if (!state.ride && mode === 'station') sayStation(arg);
+    };
+    caption.querySelector('button').onclick = quiet; setInterval(voiceTick, 5000);
+    document.addEventListener('visibilitychange', () => document.hidden && quiet());
+  }
+
   const stationRow = s => `<button data-s="${esc(s.code)}"><span>${esc(s.name)}</span><small>${s.d === undefined ? 'kaikki pysähtyvät junat' : s.d < 950 ? Math.round(s.d / 10) * 10 + ' m' : (s.d / 1000).toFixed(s.d < 9950 ? 1 : 0).replace('.', ',') + ' km'}</small></button>`;
   const rowDo = { map: () => { shut(); act.showMap(); }, by, near, dice: () => { shut(); act.browse(); }, set: () => layers(), about: () => $('#about').showModal() };
   const bindRows = () => sheet.querySelectorAll('[data-r]').forEach(b => (b.onclick = () => rowDo[b.dataset.r]()));
@@ -134,7 +171,8 @@ export function createUI(app, act) {
   const hint = () => { if (hinted || state.view !== 'chase') return; hinted = true; toast(matchMedia('(pointer: coarse)').matches ? 'Voit liikuttaa näkymää sormella. Nipistämällä pääset koko Suomen kartalle asti.' : 'Voit liikuttaa näkymää hiirellä. Rullalla pääset koko Suomen kartalle asti.'); };
   const set = (q, text, html) => { const e = info.querySelector(q); if (!e || e.told === text) return; e.told = text; html ? (e.innerHTML = html) : (e.textContent = text); };
   function rideUI() {
-    hornUp(); const t = state.ride, sel = state.browse && state.view === 'chase'; if (!t) leaveFull();
+    hornUp(); if (voice && state.ride && aboard !== state.ride.id) { quiet(); aboardAt = performance.now() + 2500; } /* selatessa ei kuuluteta joka junaa */
+    const t = state.ride, sel = state.browse && state.view === 'chase'; if (!t) leaveFull();
     const s = [t?.id, t?.type, sel, state.view].join('|'); if (s !== shape) {
       const had = info.contains(document.activeElement) && document.activeElement.dataset.b; shape = s;
       const main = b => `<button class="main" data-b="info" aria-describedby="infoTip">${b}</button>`;

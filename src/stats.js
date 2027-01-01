@@ -44,7 +44,7 @@ export function source(search, referrer, agent) {
 export const CONTROLS = {
   home: 'logo', findBtn: 'juna_paneeli', viewBtn: 'ohjaamo_vaihto', linkBtn: 'jaa', fullBtn: 'koko_ruutu', info: 'junan_tiedot', prev: 'edellinen_juna', next: 'seuraava_juna',
   map: 'kaikki_kartalla', by: 'junat_lahella', near: 'lahimmat_asemat', dice: 'selaa_junia', set: 'asetukset', about: 'tietoja', aboutX: 'sulje', goneNow: 'kyytiin', gonePick: 'valitse_toinen', goneX: 'sulje',
-  wipe: 'pyyhkijat', horn: 'torvi', tilt: 'kallistus',
+  voiceBtn: 'kuulutukset', wipe: 'pyyhkijat', horn: 'torvi', tilt: 'kallistus',
   light: 'valo', cat: 'junat', late: 'vain_myohassa', sky: 'taivas', weather: 'saa', photo: 'ilmakuvat', terrain: 'maasto', trees: 'puut', buildings: 'rakennukset', fireworks: 'ilotulitus',
 };
 const ascii = s => s?.replace(/ä/g, 'a').replace(/ö/g, 'o');
