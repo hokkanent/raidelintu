@@ -16,7 +16,7 @@ export const KOHTEET = [
   'kaikki_kartalla', 'junat_lahella', 'lahimmat_asemat', 'selaa_junia', 'asetukset', 'tietoja',
   'juna_listasta', 'asema_listasta', 'kyytiin', 'sulje', 'yrita_uudelleen', 'valitse_toinen', 'tietoja_linkki', 'ulkoinen_linkki',
   'pyyhkijat', 'torvi', 'kallistus',
-  'valo', 'junat', 'vain_myohassa', 'taivas', 'saa', 'ilmakuvat', 'maasto', 'puut', 'rakennukset', 'kuvakulma', 'ilotulitus', 'saan_aanet',
+  'valo', 'junat', 'vain_myohassa', 'taivas', 'saa', 'ilmakuvat', 'maasto', 'puut', 'rakennukset', 'kuvakulma', 'ilotulitus',
 ];
 /** Säätöjen arvot. */
 export const ARVOT = [
