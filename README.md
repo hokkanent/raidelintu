@@ -33,7 +33,7 @@ Kamera laskeutuu aluksi satunnaisen junan luo, ja napautus ohittaa kamera-ajon. 
 | Kameran ohjaus näppäimistöllä | Nuolinäppäimet, `+` ja `-`. `Esc` sulkee paneelin. |
 | Junan jakaminen | **Jaa**-painike |
 
-Kaukojunat ovat vihreitä, lähijunat violetteja ja muut junat harmaita. Keltainen reunus kertoo vähintään viiden minuutin myöhästymisestä. Ohjaamossa toimivat tuulilasin pyyhkijät ja äänitorvi, ja puhelimella katseen voi kytkeä seuraamaan laitteen kallistusta. Sateen, tuulen ja ukkosen äänet voi kytkeä päälle **Äänet**-painikkeesta, joka näkyy, kun säässä on jotain kuultavaa, tai asetuksista. Osoitteen lisä `?saa=sade`, `?saa=tuuli` tai `?saa=ukkonen` näyttää ja soittaa kokeilusään.
+Kaukojunat ovat vihreitä, lähijunat violetteja ja muut junat harmaita. Keltainen reunus kertoo vähintään viiden minuutin myöhästymisestä. Ohjaamossa toimivat tuulilasin pyyhkijät, ja puhelimella katseen voi kytkeä seuraamaan laitteen kallistusta.
 
 Suora linkki avaa halutun junan tai aseman, esimerkiksi [`#juna=ic27`](https://raidelintu.com/#juna=ic27) tai [`#asema=TPE`](https://raidelintu.com/#asema=TPE). Jaettuun linkkiin lisätään päivämäärä, joten vanha linkki ei avaa seuraavan päivän junaa. Jos juna on perillä, peruttu tai lähtemättä, sovellus kertoo sen.
 
@@ -74,7 +74,7 @@ Aikataulut ja kokoonpanot päivittyvät valitulle junalle 30 sekunnin ja lähell
 - Junamallit, kiskot, ajolangat ja puut luodaan koodilla, joten 3D-mallitiedostoja ei ladata. Puut ja ajolankapylväät piirretään instansseina.
 - Kyydissä tarkat ilmakuvat haetaan vain radan vierestä, noin 15 sekunnin ajomatkalta eteenpäin. Kuvat säilyvät selaimen välimuistissa enintään noin kuukauden ja vievät enintään noin 45 Mt. Jos kuvia ei saada, alta näkyy piirretty kartta.
 - Koko maan kartta piirretään omasta, noin 33 kt:n tiedostosta, eikä kamera-ajon aikana haeta karttaa matkan varrelta.
-- Äänitorven ääni (26 kt) ladataan vasta ohjaamossa, ja maaston korkeudet vasta lähennettäessä.
+- Maaston korkeudet ladataan vasta lähennettäessä.
 - Jokaisella haulla on aikaraja. Epäonnistunut haku yritetään uudelleen, ja puhelimen herätessä tai verkon palatessa tiedot haetaan heti.
 - Hitaalla laitteella kartta piirretään epätarkempana, jotta liike pysyy sujuvana. Jos laitteessa on valittu liikkeen vähentäminen tai datan säästö, kamera-ajoja ei ole.
 
@@ -92,8 +92,6 @@ Avaus junan kyytiin kuluttaa dataa noin 2–3 Mt ensimmäisen puolen minuutin ai
 | Auringon, kuun ja tähtien paikat, kuun vaihe | Kuun koko (noin nelinkertainen) |
 | Pilvisyys, sade, sumu ja lumen syvyys lähimmiltä sääasemilta | Pilvien muodot ja tuulilasin pisarat |
 | Magneettikentän häiriöt, joiden mukaan revontulet näytetään | Revontulien muoto ja väri. Mittaus ei takaa, että niitä näkyy paikan päällä |
-| Äänitorven äänitys oikeasta junasta | Torvi on saksalainen ja sama kaikissa junissa |
-| Sään äänet Suomessa tehdyistä äänityksistä, lähimpien sääasemien ja salamahavaintojen mukaan | Äänet eivät ole suoraan paikalta, ja jyrähdykset kuuluvat muutaman minuutin viiveellä |
 | Kaupunkien sijainnit | Uudenvuodenyön ilotulitus (31.12. klo 18 – 1.1. klo 2), jonka saa pois asetuksista. Osoitteen lisä `?ilotulitus` näyttää sen muulloinkin |
 
 Jos kokoonpanoa ei ole ilmoitettu, se arvioidaan junatyypin perusteella, ja arviosta kerrotaan junan tiedoissa. Junat näkyvät lähes reaaliajassa, ks. [Liikkeen laskenta](#liikkeen-laskenta).
@@ -166,8 +164,6 @@ Osoitteen loppuun lisätty `?debug` tuo kartan tilan selaimen konsoliin nimellä
 | `src/tilt.js` | Puhelimen kallistus katseen kääntönä |
 | `src/interior.js` | Ohjaamon reunat |
 | `src/wipers.js` | Ohjaamon pyyhkijät ja tuulilasin pisarat |
-| `src/horn.js`, `src/horn.mp3` | Äänitorvi ja sen äänitys |
-| `src/weathersound.js`, `src/lightning.js`, `src/sounds/` | Sään äänet ja salamahavainnot |
 | `src/full.js` | Koko ruudun tila |
 | `src/spill.js` | Matkustamon ikkunoista maastoon lankeava valo |
 | `src/headlight.js` | Veturin etuvalojen keila radalla, maastossa ja puissa |
@@ -214,7 +210,7 @@ Sama yöajo piirtää junien jakokuvat (`scripts/share-images.mjs`): junan numer
 
 Koodi on [MIT-lisenssillä](LICENSE): sitä saa käyttää, muokata ja jakaa, kun tekijänoikeusilmoitus säilyy mukana.
 
-MIT-lisenssi ei koske tietoaineistoja, vaan niillä on omat, alla luetellut lisenssinsä, ja lähde on mainittava. Äänitorven äänitys `src/horn.mp3` on CC BY 4.0 -lisenssillä. Lähteen mainitseminen koskee myös tiedostoa `public/data/rails.bin`. Se on tehty Väyläviraston aineistosta ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi)) katkaisemalla raiteet vaihteista, yksinkertaistamalla niiden muotoa ja lisäämällä tieto sähköistyksestä ja tunneleista. Tiedosto `public/data/suomi.json` on tehty OpenStreetMapin aineistosta yksinkertaistamalla, ja sitä koskee ODbL 1.0. Repositoriossa olevissa kuvakaappauksissa näkyy samoja aineistoja.
+MIT-lisenssi ei koske tietoaineistoja, vaan niillä on omat, alla luetellut lisenssinsä, ja lähde on mainittava. Lähteen mainitseminen koskee myös tiedostoa `public/data/rails.bin`. Se on tehty Väyläviraston aineistosta ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi)) katkaisemalla raiteet vaihteista, yksinkertaistamalla niiden muotoa ja lisäämällä tieto sähköistyksestä ja tunneleista. Tiedosto `public/data/suomi.json` on tehty OpenStreetMapin aineistosta yksinkertaistamalla, ja sitä koskee ODbL 1.0. Repositoriossa olevissa kuvakaappauksissa näkyy samoja aineistoja.
 
 Teemu Hokkasen tekstejä ja kuvia tässä projektissa saa käyttää [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi) -lisenssillä, kun hänet mainitaan. Tämä lisenssi ei koske nimeä Raidelintu, logoa eikä kuvissa näkyviä muiden aineistoja.
 
@@ -240,10 +236,6 @@ Samat lähteet luetellaan sovelluksen Tietoja-ikkunassa kohdassa "Millä Raideli
 | [OpenFreeMap](https://openfreemap.org/) | Pohjakartan ruutujen ja kartan fonttien jakelu | OpenFreeMap | [Koodi MIT](https://github.com/hyperknot/openfreemap/blob/main/LICENSE.md) |
 | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | Maaston korkeudet, muokattu: muotoja on pehmennetty ja radan kohta tasoitettu (`public/data/profile.bin`) | Tilezen Joerd, jakelu Amazon Web Services | Useita avoimia lähteitä, [luettelo ja ehdot](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
 | [d3-celestial](https://github.com/ofrohn/d3-celestial) | Tähdet (`public/data/stars.bin`), muokattu | Olaf Frohn | BSD-3-Clause |
-| [Train horn signal and drive by passing by](https://freesound.org/people/Garuda1982/sounds/543432/) | Äänitorven ääni (`src/horn.mp3`): Leipzigissa äänitetystä 63 sekunnista leikattu yksi töräys, äänenvoimakkuus tasattu, matala humina poistettu ja pakattu | Garuda1982, Freesound | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi) |
-| [Salamahavainnot](https://www.ilmatieteenlaitos.fi/avoin-data) | Ukkosen jyrähdysten ajoitus ja etäisyys, muokattu | Ilmatieteen laitos | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi) |
-| [Rain & Thunder](https://freesound.org/people/mikahiironniemi/sounds/426045/) | Sateen ja ukkosen äänet (`src/sounds/sade.mp3`, `ukkonen1–3.mp3`): Tampereella äänitetystä yhdeksästä minuutista leikattuja pätkiä, äänenvoimakkuus säädetty ja pakattu | mikahiironniemi, Freesound | [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.fi) |
-| [Tuuli lehdettömissä puissa](https://freesound.org/people/YleArkisto/sounds/262211/) | Tuulen ääni (`src/sounds/tuuli.mp3`): Lohjalla äänitetystä leikattu 23 sekuntia, äänenvoimakkuus säädetty ja pakattu | Yle Arkisto, Freesound | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi) |
 
 Terrain Tiles -aineiston pyytämä maininta Euroopan ja koko maailman korkeuksista: *Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers. ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.*
 
@@ -263,7 +255,7 @@ Terrain Tiles -aineiston pyytämä maininta Euroopan ja koko maailman korkeuksis
 | [Simple Analytics](https://www.simpleanalytics.com/) | Kävijätilasto, skripti ladataan palvelusta | [Skripti ISC](https://github.com/simpleanalytics/scripts) |
 | [Cloudflare D1](https://developers.cloudflare.com/d1/) | Oman käyttötilaston tietokanta | Cloudflaren palvelu |
 
-Lisäksi käytetään selaimen omia rajapintoja, kuten WebGL 2 ja Web Audio. Kirjastojen omat riippuvuudet ja täydet lisenssitekstit ovat tiedostossa [licenses.txt](https://raidelintu.com/licenses.txt).
+Lisäksi käytetään selaimen omia rajapintoja, kuten WebGL 2:ta. Kirjastojen omat riippuvuudet ja täydet lisenssitekstit ovat tiedostossa [licenses.txt](https://raidelintu.com/licenses.txt).
 
 ## Tekijä
 
