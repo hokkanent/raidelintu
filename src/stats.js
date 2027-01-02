@@ -5,14 +5,22 @@ const w = globalThis.window, KEY = 'raidelintu-tilasto';
 // Tilasto kertyy vain julkaistulta sivulta, ei kehityksestä eikä testiosoitteista.
 const COLLECT = 'https://data.raidelintu.com/t', queue = [];
 export const live = /^(www\.)?raidelintu\.com$/.test(w?.location.hostname || '');
-let on = false, visited = false;
+let on = false, visited = false, since = null, failed = false;
 /** Kävijän valinta omasta selaimesta: '1' sallittu, '0' kielletty, null ei vielä vastattu. */
 export const choice = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 export const allowed = () => on;
 export function setStats(yes) {
   try { localStorage.setItem(KEY, yes ? '1' : '0'); } catch { /* tallennus estetty: kysytään ensi kerralla uudelleen */ }
-  on = yes; if (yes) visit(); else queue.length = 0;
+  on = yes; if (yes) { visit(); start(); } else { queue.length = 0; since = null; }
 }
+// Sivulla vietetty aika mitataan jaksoina: jakso päättyy, kun sivu siirtyy pois näkyvistä.
+function start() { if (on && !document.hidden) since ??= Date.now(); }
+function stop() {
+  if (since === null) return; const s = Math.round((Date.now() - since) / 1000); since = null;
+  if (s >= 5) note('jakso', { sekunnit: Math.min(s, 86400) }); flush();
+}
+export function fail(laji) { if (!on || failed) return; failed = true; note('virhe', { laji }); flush(); }
+export function loaded() { if (!document.hidden && performance.now() < 120e3) note('lataus', { kymmenykset: Math.round(performance.now() / 100) }); }
 export function flush() {
   if (!queue.length) return;
   const laite = w.matchMedia('(pointer: coarse)').matches ? 'puhelin' : 'tietokone';
@@ -68,11 +76,14 @@ export function control(el) {
 
 function visit() {
   if (visited) return; visited = true;
-  note('kaynti', { ...source(w.location.search, document.referrer, navigator.userAgent), kieli: navigator.language.split('-')[0].toLowerCase() });
+  note('kaynti', { ...source(w.location.search, document.referrer, navigator.userAgent), kieli: navigator.language.split('-')[0].toLowerCase(),
+    naytto: w.innerWidth > w.innerHeight ? 'vaaka' : 'pysty', asennettu: w.matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 1 : 0 });
   setTimeout(flush, 3000); // lyhytkin käynti ehtii mukaan
 }
 if (live) {
   document.addEventListener('click', e => { const el = e.target.closest?.('button, a, input[type=checkbox]'), c = el && control(el); if (c) note('painallus', c); }, true);
-  w.addEventListener('pagehide', flush); setInterval(flush, 30e3);
-  if (choice() === '1') { on = true; visit(); }
+  w.addEventListener('pagehide', () => { stop(); flush(); }); w.addEventListener('pageshow', start); setInterval(flush, 30e3);
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+  w.addEventListener('error', () => fail('skripti')); w.addEventListener('unhandledrejection', () => fail('skripti'));
+  if (choice() === '1') { on = true; visit(); start(); }
 }

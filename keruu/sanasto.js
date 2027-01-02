@@ -1,7 +1,7 @@
 // Oman käyttötilaston tapahtumasanasto. Selain ja keruupalvelin käyttävät samaa tiedostoa, ja test/stats.test.mjs vahtii sitä.
 // Säännöt: nimet ja arvot pienellä ilman ääkkösiä (asemakoodit ja junatyypit kuten lähteessä), yksi merkitys nimeä kohti.
 // Nimeä tai arvon merkitystä ei muuteta jälkikäteen: lisää uusi ja nosta VERSIO.
-export const VERSIO = 1;
+export const VERSIO = 2;
 
 const lista = (selite, ...arvot) => ({ selite, arvot, ok: v => arvot.includes(v) });
 const muoto = (selite, re) => ({ selite, re, ok: v => typeof v === 'string' && re.test(v) });
@@ -33,6 +33,8 @@ export const TAPAHTUMAT = {
       kanava: lista('Lähteen laji', 'suora', 'jako', 'some', 'haku', 'viittaus', 'sahkoposti', 'mainos', 'qr'),
       kampanja: muoto('utm_campaign', /^[a-z0-9_-]{1,40}$/),
       kieli: muoto('Selaimen kieli', /^[a-z]{2,3}$/),
+      naytto: lista('Näytön asento avattaessa', 'pysty', 'vaaka'),
+      asennettu: luku('1 = avattu aloitusnäytön kuvakkeesta', 0, 1),
     },
   },
   seuranta: {
@@ -52,6 +54,18 @@ export const TAPAHTUMAT = {
   painallus: {
     selite: 'Painiketta tai säätöä käytettiin', pakolliset: ['kohde'],
     kentat: { kohde: lista('Painike tai säätö', ...KOHTEET), arvo: lista('Säädön uusi arvo', ...ARVOT) },
+  },
+  jakso: {
+    selite: 'Sivu siirtyi pois näkyvistä', pakolliset: ['sekunnit'],
+    kentat: { sekunnit: luku('Kuinka kauan sivu oli yhtäjaksoisesti näkyvissä', 5, 86400) },
+  },
+  lataus: {
+    selite: 'Ensimmäinen näkymä valmistui', pakolliset: ['kymmenykset'],
+    kentat: { kymmenykset: luku('Aika sivun avaamisesta, sekunnin kymmenyksinä', 0, 1200) },
+  },
+  virhe: {
+    selite: 'Sivulla tapahtui virhe (viestiä ei tallenneta)', pakolliset: ['laji'],
+    kentat: { laji: lista('Virheen laji', 'skripti', 'webgl') },
   },
   asema_avattu: { selite: 'Aseman junataulu avattiin (asemaa ei kirjata)', pakolliset: [], kentat: {} },
   jako: {
