@@ -2,11 +2,15 @@
 export const trainSlug = t => (t.line || t.type || '').toLowerCase().replace(/[^a-z]/g, '') + t.num;
 /** Junan linkki. Päivämäärä mukana, jotta vanha linkki ei avaa seuraavan päivän samaa junaa. */
 export const trainHash = t => `#juna=${trainSlug(t)}/${t.date}`;
+/** Oma osoite, jossa valittu asema säilyy uudelleenlatauksessa. Jaettavaan linkkiin sitä ei lisätä. */
+export const ownHash = (t, station) => trainHash(t) + (station ? '&asema=' + encodeURIComponent(station) : '');
 export function parseHash(hash) {
   const s = hash.match(/^#asema=(.+)$/); if (s) try { return { station: decodeURIComponent(s[1]) }; } catch { return null; }
   // Numero yksilöi junan päivän sisällä, joten kirjaimia ei tarvitse tarkistaa. Vanhat numerolinkit ja päivämäärättömät linkit toimivat.
   // Joku viestisovellus voi koodata kauttaviivan.
-  const t = hash.match(/^#juna=[a-z]*(\d{1,6})(?:(?:\/|%2F)(\d{4}-\d{2}-\d{2}))?$/i); return t && { num: +t[1], date: t[2] || null };
+  const t = hash.match(/^#juna=[a-z]*(\d{1,6})(?:(?:\/|%2F)(\d{4}-\d{2}-\d{2}))?(?:&asema=([^&]+))?$/i); if (!t) return null;
+  const out = { num: +t[1], date: t[2] || null }; if (t[3]) try { out.at = decodeURIComponent(t[3]); } catch { /* rikkinäinen asema jätetään pois */ }
+  return out;
 }
 export const isPassenger = t => t.cat === 'Long-distance' || t.cat === 'Commuter';
 /** Jaettava osoite. Matkustajajunilla on oma sivu, jonka otsikko näkyy viestin esikatselussa (scripts/train-pages.mjs). */

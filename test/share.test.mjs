@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { trainHash, shareUrl, parseHash, shareText, linkNotice, arrived } from '../src/share.js';
+import { ownHash, trainHash, shareUrl, parseHash, shareText, linkNotice, arrived } from '../src/share.js';
 
 test('linkki säilyttää junan ja päivän', () => {
   assert.deepEqual(parseHash(trainHash({ num: 967, date: '2026-12-25' })), { num: 967, date: '2026-12-25' });
@@ -13,6 +13,13 @@ test('linkki säilyttää junan ja päivän', () => {
   assert.deepEqual(parseHash('#juna=ic967/2026-12-25'), { num: 967, date: '2026-12-25' });
   assert.deepEqual(parseHash('#asema=H%C3%84'), { station: 'HÄ' });
   for (const h of ['', '#juna=x', '#juna=967/"}', '#asema=%']) assert.equal(parseHash(h), null);
+});
+test('oma asema säilyy omassa osoitteessa mutta ei jaetussa', () => {
+  const t = { num: 27, date: '2026-12-31', type: 'IC', line: '', cat: 'Long-distance' };
+  assert.equal(ownHash(t, null), trainHash(t));
+  assert.deepEqual(parseHash(ownHash(t, 'HÄ')), { num: 27, date: '2026-12-31', at: 'HÄ' });
+  assert.deepEqual(parseHash('#juna=27&asema=%'), { num: 27, date: null });
+  assert.doesNotMatch(shareUrl(t, 'https://raidelintu.com/'), /asema/);
 });
 test('jaettava osoite', () => {
   const t = { num: 149, date: '2026-12-25', cat: 'Long-distance' }, base = 'https://raidelintu.com/';

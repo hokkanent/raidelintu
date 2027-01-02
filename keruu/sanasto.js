@@ -12,7 +12,7 @@ const asema = selite => muoto(selite, /^[\p{Lu}\d_]{1,8}$/u);
 
 /** Painikkeet ja säädöt. Jokaisen käyttöliittymän painikkeen on oltava tässä. */
 export const KOHTEET = [
-  'logo', 'juna_paneeli', 'ohjaamo_vaihto', 'jaa', 'koko_ruutu', 'junan_tiedot', 'edellinen_juna', 'seuraava_juna',
+  'logo', 'juna_paneeli', 'oma_asema', 'ohjaamo_vaihto', 'jaa', 'koko_ruutu', 'junan_tiedot', 'edellinen_juna', 'seuraava_juna',
   'kaikki_kartalla', 'junat_lahella', 'lahimmat_asemat', 'selaa_junia', 'asetukset', 'tietoja',
   'juna_listasta', 'asema_listasta', 'kyytiin', 'sulje', 'yrita_uudelleen', 'valitse_toinen', 'tietoja_linkki', 'ulkoinen_linkki',
   'pyyhkijat', 'torvi', 'kallistus',

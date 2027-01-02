@@ -99,7 +99,7 @@ Jos kokoonpanoa ei ole ilmoitettu, se arvioidaan junatyypin perusteella, ja arvi
 
 ## Yksityisyys
 
-Sivulla ei ole evästeitä eikä mittausskriptiä. Kävijäluvut tulevat Cloudflaren liikennetilastosta, joka näkee sivun avaukset IP-osoitteineen. Painalluksia tai seurattuja junia ei mitata. Aiempi oma keruu ([`keruu/`](keruu/)) ei ole käytössä. Asetukset ja katsotut ilmakuvat tallentuvat vain omaan selaimeen.
+Sivulla ei ole evästeitä eikä mittausskriptiä. Kävijäluvut tulevat Cloudflaren liikennetilastosta, jossa näkyvät sivun avaukset ja IP-osoitteet. Painalluksia tai seurattuja junia ei mitata. Aiempi oma keruu ([`keruu/`](keruu/)) ei ole käytössä. Asetukset ja katsotut ilmakuvat tallentuvat vain omaan selaimeen.
 
 Selain hakee tiedot suoraan palveluista, joten ne näkevät IP-osoitteesi. Karttapalvelut näkevät myös, mitä aluetta katsot. Oma sijainti haetaan vain, kun valitset Lähimmät asemat ja annat luvan, eikä sitä tallenneta. Palvelut on lueteltu sovelluksen Tietoja-ikkunassa kohdassa "Mitä tietoja kävijästä välittyy?".
 
