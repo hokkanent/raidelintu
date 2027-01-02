@@ -2,7 +2,7 @@ import { fetchBoard, destination, cleanName } from './data.js';
 import { trainSlug, trainHash, shareUrl, shareName, SHARED } from './share.js';
 import { note, track, trackOnce } from './stats.js';
 import { enterFull, isFull, leaveFull } from './full.js';
-import { atStation, onboard } from './announce-text.js';
+import { onboard } from './announce-text.js';
 import { hush, primeVoice, speak } from './announce.js';
 import { hornDown, hornSupported, hornUp, primeHorn } from './horn.js';
 import { dist } from './geo.js';
@@ -64,13 +64,12 @@ export function createUI(app, act) {
   async function station(code) {
     trackOnce('asema'); note('asema_avattu');
     clearInterval(timer); if (!state.ride) { state.selected = null; history.replaceState(null, '', '#asema=' + encodeURIComponent(code)); }
-    const h = head('', esc(sname(code)), 'Kaikki asemalla pysähtyvät junat') + (KUULUTUKSET ? '<button class="go" data-say>Kuuluta seuraava juna</button>' : ''); show('station', code, h); load('Ladataan aseman junia', sname(code), { wait: 300, who: 'taulu' }); let got = 0;
+    const h = head('', esc(sname(code)), 'Kaikki asemalla pysähtyvät junat'); show('station', code, h); load('Ladataan aseman junia', sname(code), { wait: 300, who: 'taulu' }); let got = 0;
     const ask = async () => {
       try {
-        const list = await fetchBoard(code); if (mode !== 'station' || arg !== code) return; got = Date.now(); board = { code, list };
+        const list = await fetchBoard(code); if (mode !== 'station' || arg !== code) return; got = Date.now();
         show('station', code, h + (list.length ? `<table>${list.map(t => `<tr data-t="${esc(t.date)}/${esc(t.num)}" class="${t.cancelled ? 'cx' : ''}"><td class="t">${time(t.row.sched, t.row.est, t.row.diff)}</td><td class="t">${badge(t)}</td><td class="nm"><button>${esc(sname(t.from))} – ${esc(sname(t.to))}</button>${t.ends ? '<small>Päättyy tänne</small>' : ''}</td><td class="tr">${t.cancelled ? '<span class="bad">peruttu</span>' : t.row.track ? 'raide ' + esc(t.row.track) : ''}</td></tr>`).join('')}</table>` : '<p class="msg">Asemalla ei pysähdy junia lähiaikoina.</p>'));
         sheet.querySelectorAll('[data-t]').forEach(e => (e.onclick = () => { const t = state.trains.get(e.dataset.t); if (t) { shut(); act.startRide(t, { station: code }); } else toast('Juna ei ole vielä liikkeellä.'); }));
-        bindSay(code); if (voice && !state.ride) announce(atStation(list, code, Date.now(), said));
       } catch { if (mode === 'station' && arg === code && !got) show('station', code, h + '<p class="msg">Aseman junia ei saatu haettua. Yritämme itse uudelleen.</p>'); }
       finally { loaded('taulu'); }
     };
@@ -94,8 +93,8 @@ export function createUI(app, act) {
     };
     bindRows();
   }
-  // ---------- asemakuulutukset (kokeilu osoitteella ?kuulutukset) ----------
-  const voiceBtn = $('#voiceBtn'), caption = $('#caption'), said = new Set(); let voice = false, board = null, captionT = 0, aboard = null, aboardAt = 0;
+  // ---------- seurattavan junan kuulutukset (kokeilu osoitteella ?kuulutukset) ----------
+  const voiceBtn = $('#voiceBtn'), caption = $('#caption'), said = new Set(); let voice = false, captionT = 0, aboard = null, aboardAt = 0;
   const quiet = () => { clearTimeout(captionT); caption.hidden = true; hush(); };
   /** Ääni ja teksti yhtä aikaa. Tekstiä ei lueta ruudunlukijalle itsestään, ettei päälle puhuta. */
   async function announce(a) {
@@ -103,24 +102,21 @@ export function createUI(app, act) {
     clearTimeout(captionT); $('#toast').hidden = true; caption.querySelector('p').textContent = a.text; caption.hidden = false;
     const s = await speak(a.parts); if (!s) $('#tila').textContent = a.text; captionT = setTimeout(() => (caption.hidden = true), Math.max(8, s + 4) * 1000);
   }
-  const sayStation = code => { if (board?.code !== code) return; const a = atStation(board.list, code, Date.now(), said, true); if (!a) return toast('Kuulutettavaa junaa ei ole lähiaikoina.'); said.delete(a.id); announce(a); };
-  const bindSay = code => { const b = sheet.querySelector('[data-say]'); if (b) b.onclick = () => { setVoice(true, false); sayStation(code); }; };
-  /** Kyydissä: heti kytkettäessä ja junaa vaihdettaessa nykytilanne, muuten kolme minuuttia ennen asemaa. */
   function voiceTick() {
     const t = state.ride; if (!voice || !t || !t.rows.length || document.hidden || document.body.classList.contains('booting')) return;
     if (aboard !== t.id) { if (performance.now() < aboardAt) return; aboard = t.id; const a = onboard(t, Date.now(), true); if (a) { said.delete(a.id); announce(a); } return; }
     announce(onboard(t, Date.now()));
   }
-  function setVoice(on, now = true) {
+  function setVoice(on) {
     if (on && !primeVoice()) return toast('Selain ei tue ääntä.');
-    voice = on; voiceBtn.setAttribute('aria-pressed', on); aboard = on && !now ? state.ride?.id : null; aboardAt = 0; if (!on) quiet();
+    voice = on; voiceBtn.setAttribute('aria-pressed', on); aboard = null; aboardAt = 0; if (!on) quiet();
   }
   if (KUULUTUKSET) {
     voiceBtn.hidden = false; voiceBtn.innerHTML = SPEAKER;
     voiceBtn.onclick = () => {
       setVoice(!voice); if (!voice) return; trackOnce('kuulutukset');
-      if (/iPhone|iPad/.test(navigator.userAgent)) toast('Jos ääntä ei kuulu, ota puhelimen äänetön tila pois.'); else if (!state.ride) toast('Kuulutukset päällä. Avaa asema tai nouse junan kyytiin.');
-      voiceTick(); if (!state.ride && mode === 'station') sayStation(arg);
+      if (/iPhone|iPad/.test(navigator.userAgent)) toast('Jos ääntä ei kuulu, ota puhelimen äänetön tila pois.'); else if (!state.ride) toast('Kuulutukset päällä. Nouse junan kyytiin.');
+      voiceTick();
     };
     caption.querySelector('button').onclick = quiet; setInterval(voiceTick, 5000);
     document.addEventListener('visibilitychange', () => document.hidden && quiet());

@@ -58,12 +58,3 @@ export function onboard(t, now, force = false) {
   const from = t.rows[0].code, to = destination(t.rows), a = departing || force ? platform(t, from, to, row, now) : arriving(row, to, now);
   return a && { ...a, id: [t.date, t.num, row.code, departing ? 'l' : 's'].join('/') };
 }
-/** Aseman junista seuraava (force) tai kohta saapuva tai lähtevä, jota ei ole vielä kuulutettu. list = fetchBoard. */
-export function atStation(list, code, now, said, force = false) {
-  for (const t of list) {
-    const when = (t.row.est || t.row.sched) - now; if (t.cancelled || when < -6e4 || (!force && when > SOON)) continue;
-    const id = [t.date, t.num, code, t.row.dep ? 'l' : 's'].join('/'); if (!force && said.has(id)) continue;
-    const a = platform(t, t.from, t.to, t.row, now); if (a) return { ...a, id };
-  }
-  return null;
-}

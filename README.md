@@ -74,7 +74,7 @@ Aikataulut ja kokoonpanot päivittyvät valitulle junalle 30 sekunnin ja lähell
 - Junamallit, kiskot, ajolangat ja puut luodaan koodilla, joten 3D-mallitiedostoja ei ladata. Puut ja ajolankapylväät piirretään instansseina.
 - Kyydissä tarkat ilmakuvat haetaan vain radan vierestä, noin 15 sekunnin ajomatkalta eteenpäin. Kuvat säilyvät selaimen välimuistissa enintään noin kuukauden ja vievät enintään noin 45 Mt. Jos kuvia ei saada, alta näkyy piirretty kartta.
 - Koko maan kartta piirretään omasta, noin 33 kt:n tiedostosta, eikä kamera-ajon aikana haeta karttaa matkan varrelta.
-- Asemakuulutukset ovat kokeilussa osoitteella `?kuulutukset`. Niiden äänipalat haetaan vasta, kun kuulutukset kytketään päälle, noin 40 kt kuulutusta kohti.
+- Kuulutukset ovat kokeilussa osoitteella `?kuulutukset`. Ne kertovat vain seurattavasta junasta. Niiden äänipalat haetaan vasta, kun kuulutukset kytketään päälle, noin 30 kt kuulutusta kohti.
 - Äänitorven ääni (26 kt) ladataan vasta ohjaamossa, ja maaston korkeudet vasta lähennettäessä.
 - Jokaisella haulla on aikaraja. Epäonnistunut haku yritetään uudelleen, ja puhelimen herätessä tai verkon palatessa tiedot haetaan heti.
 - Hitaalla laitteella kartta piirretään epätarkempana, jotta liike pysyy sujuvana. Jos laitteessa on valittu liikkeen vähentäminen tai datan säästö, kamera-ajoja ei ole.
@@ -241,7 +241,7 @@ Samat lähteet luetellaan sovelluksen Tietoja-ikkunassa kohdassa "Millä Raideli
 | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | Maaston korkeudet, muokattu: muotoja on pehmennetty ja radan kohta tasoitettu (`public/data/profile.bin`) | Tilezen Joerd, jakelu Amazon Web Services | Useita avoimia lähteitä, [luettelo ja ehdot](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
 | [d3-celestial](https://github.com/ofrohn/d3-celestial) | Tähdet (`public/data/stars.bin`), muokattu | Olaf Frohn | BSD-3-Clause |
 | [Train horn signal and drive by passing by](https://freesound.org/people/Garuda1982/sounds/543432/) | Äänitorven ääni (`src/horn.mp3`): Leipzigissa äänitetystä 63 sekunnista leikattu yksi töräys, äänenvoimakkuus tasattu, matala humina poistettu ja pakattu | Garuda1982, Freesound | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi) |
-| [Piper, fi_FI-harri (medium)](https://github.com/rhasspy/piper) ja [Finnish Single Speaker Speech](https://www.kaggle.com/bryanpark/finnish-single-speaker-speech-dataset) | Asemakuulutusten äänipalat (`public/aani/`), tehty ennalta skriptillä `scripts/kuulutus/build.py` | Piper (MIT), opetusaineisto Bryan Park | Aineisto CC0 |
+| [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) (Supertone Inc.) | Kuulutusten äänipalat (`public/aani/`, koneääni F5), tehty ennalta skriptillä `scripts/kuulutus/build.py` | Malli [BigScience Open RAIL-M](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE); koneäänestä on kerrottava kuulijalle |
 
 Terrain Tiles -aineiston pyytämä maininta Euroopan ja koko maailman korkeuksista: *Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers. ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.*
 

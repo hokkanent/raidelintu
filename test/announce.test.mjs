@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { clips, forms } from '../src/announce-words.js';
-import { atStation, onboard, platform } from '../src/announce-text.js';
+import { onboard, platform } from '../src/announce-text.js';
 
 const now = Date.parse('2027-01-01T10:00:00Z'), at = m => now + m * 6e4;
 const row = (code, dep, m, o = {}) => ({ code, dep, stop: true, track: '3', cancelled: false, sched: at(m), est: null, act: null, diff: null, ...o });
@@ -32,12 +32,6 @@ test('kyydissä kuulutetaan kolme minuuttia ennen asemaa', () => {
   assert.equal(onboard(t, now), null);
   assert.match(onboard(t, now, true).text, /Tampereelle 10 minuutin/);
   assert.equal(onboard(t, at(8)).text, 'Hyvät matkustajat. Saavumme Tampereelle 2 minuutin kuluttua.');
-});
-test('asemalta valitaan seuraava, peruttu ja jo kuulutettu ohitetaan', () => {
-  const list = [{ ...ic, num: 1, cancelled: true, from: 'HKI', to: 'JY', row: row('TPE', false, 1) }, { ...ic, from: 'HKI', to: 'JY', row: row('TPE', false, 2) }];
-  const a = atStation(list, 'TPE', now, new Set());
-  assert.match(a.text, /149/);
-  assert.equal(atStation(list, 'TPE', now, new Set([a.id])), null);
 });
 test('asemien taivutukset', () => {
   assert.equal(forms.TKU.from, 'Turusta');
