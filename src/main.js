@@ -16,7 +16,7 @@ import { consist, carLength } from './models.js';
 import { fetchLocations, fetchStations, fetchTrains, fetchTrainsById, currentUnits, cleanName } from './data.js';
 import { createUI, LOW } from './ui.js';
 import { trainSlug, ownHash, parseHash, arrived, linkNotice, isPassenger, shareName } from './share.js';
-import { note } from './stats.js'; import './consent.js'; import { watchFollows } from './follows.js';
+import { fail, note } from './stats.js'; import './consent.js'; import { watchFollows } from './follows.js';
 import { every, until, request, wake, wakeOnReturn } from './net.js'; import { baseProtocol, openAlong, prefetchBase, retryTiles, setGate } from './tiles.js'; import { decodeOverview } from './overview.js';
 import { clamp, angleDiff, dist, lerp } from './geo.js'; import { dimForMeetings } from './meeting.js'; import { hideGhosts, hidden } from './ghosts.js'; import { pickTrain, placeTag } from './pick.js';
 import { createFireworks } from './fireworks.js';
@@ -34,7 +34,7 @@ const opt = state.opt, save = () => { try { localStorage.setItem('raidelintu', J
 // Ilman WebGL 2:ta karttaa ei voi piirtää: kerrotaan se, eikä jäädä odottamaan.
 if (!document.createElement('canvas').getContext('webgl2')) {
   document.body.classList.add('no3d'); $('#about').showModal(); $('#aboutX').hidden = true;
-  throw new Error('WebGL 2 puuttuu');
+  fail('webgl'); throw new Error('WebGL 2 puuttuu');
 }
 const MAX_PITCH = 85, FOV = 36.87; // kartan omat oletukset
 const HOME = { center: [25.2, 62.6], zoom: innerWidth < 700 ? 5.2 : 5.9 };

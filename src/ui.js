@@ -1,7 +1,7 @@
 import { fetchBoard, destination, cleanName } from './data.js';
 import { stationView, upcoming, duration } from './mystation.js';
 import { isPassenger, trainSlug, trainHash, shareUrl, shareName, SHARED } from './share.js';
-import { note } from './stats.js';
+import { loaded as statsLoaded, note } from './stats.js';
 import { enterFull, isFull, leaveFull } from './full.js';
 import { hornDown, hornSupported, hornUp, primeHorn } from './horn.js';
 import { dist } from './geo.js';
@@ -294,7 +294,7 @@ export function createUI(app, act) {
     if (!state.ride) set('[data-p]', stuck ? 'Odotetaan junatietoja' : 'Avataan junaa');
   }
   const loading = () => !box.hidden;
-  function loaded(who = 'juna') { if (who !== owner) return; clearTimeout(loadT); box.hidden = true; document.body.classList.remove('booting'); }
+  function loaded(who = 'juna') { if (who !== owner) return; clearTimeout(loadT); box.hidden = true; if (document.body.classList.contains('booting')) statsLoaded(); document.body.classList.remove('booting'); }
   box.querySelector('button').onclick = act.wake;
 
   const count = () => { const n = [...state.trains.values()].filter(act.visible).length, v = mode === 'train' && sheet.querySelector('[data-v]'); if (v) v.textContent = speed(arg); if (!state.ride && !document.body.classList.contains('booting')) set('[data-h]', `${n} junaa liikkeellä`); return n; };
