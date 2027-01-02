@@ -5,7 +5,7 @@ const w = globalThis.window, KEY = 'raidelintu-tilasto';
 // Tilasto kertyy vain julkaistulta sivulta, ei kehityksestä eikä testiosoitteista.
 const COLLECT = 'https://data.raidelintu.com/t', queue = [];
 export const live = /^(www\.)?raidelintu\.com$/.test(w?.location.hostname || '');
-let on = false, visited = false, since = null, failed = false;
+let on = false, visited = false, since = null, failed = false, sampled = false;
 /** Kävijän valinta omasta selaimesta: '1' sallittu, '0' kielletty, null ei vielä vastattu. */
 export const choice = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 export const allowed = () => on;
@@ -14,7 +14,18 @@ export function setStats(yes) {
   on = yes; if (yes) { visit(); start(); } else { queue.length = 0; since = null; }
 }
 // Sivulla vietetty aika mitataan jaksoina: jakso päättyy, kun sivu siirtyy pois näkyvistä.
-function start() { if (on && !document.hidden) since ??= Date.now(); }
+function start() { if (on && !document.hidden) { since ??= Date.now(); if (!sampled) { sampled = true; setTimeout(sample, 10e3); } } }
+// Sujuvuus: yksi viiden sekunnin otos käyntiä kohti, ettei mittaus itse kuluta akkua.
+export const smoothness = fps => (fps >= 45 ? 'hyva' : fps >= 25 ? 'kohtalainen' : 'huono');
+function sample() {
+  const began = since; if (began === null) { sampled = false; return; }
+  let n = 0, t0;
+  const frame = t => {
+    if (since !== began) { sampled = false; return; } // sivu kävi välillä piilossa
+    t0 ??= t; if (t - t0 < 5000) { n++; requestAnimationFrame(frame); } else note('sujuvuus', { luokka: smoothness(n / ((t - t0) / 1000)) });
+  };
+  requestAnimationFrame(frame);
+}
 function stop() {
   if (since === null) return; const s = Math.round((Date.now() - since) / 1000); since = null;
   if (s >= 5) note('jakso', { sekunnit: Math.min(s, 86400) }); flush();
