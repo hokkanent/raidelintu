@@ -1,5 +1,6 @@
 import { fetchBoard, destination, cleanName } from './data.js';
-import { trainSlug, trainHash, shareUrl, shareName, SHARED } from './share.js';
+import { stationView, upcoming, duration } from './mystation.js';
+import { isPassenger, trainSlug, trainHash, shareUrl, shareName, SHARED } from './share.js';
 import { note, track, trackOnce } from './stats.js';
 import { enterFull, isFull, leaveFull } from './full.js';
 import { hornDown, hornSupported, hornUp, primeHorn } from './horn.js';
@@ -146,7 +147,7 @@ export function createUI(app, act) {
       if (had) info.querySelector(`[data-b=${had}]`)?.focus();
     }
     viewBtn.innerHTML = !t || act.aloft() ? OUT + 'Kyytiin' : state.view === 'chase' ? CAB + 'Ohjaamo' : OUT + 'Ulkoa';
-    cab.hidden = state.view !== 'cab' || !t; document.body.classList.toggle('incab', !cab.hidden); if (!cab.hidden) cabUI(); hudAt = 0; hud(); paintStatus(); if (t) hint();
+    if (mode === 'my' && arg !== t?.id) shut(); myRow(); cab.hidden = state.view !== 'cab' || !t; document.body.classList.toggle('incab', !cab.hidden); if (!cab.hidden) cabUI(); hudAt = 0; hud(); paintStatus(); if (t) hint();
   }
   function cabUI() {
     cab.innerHTML = `<button data-c="wipe" aria-pressed="${state.wipers}">${WIPERS}Pyyhkijät</button>${hornSupported() ? `<button data-c="horn" class="horn">${HORN}Torvi</button>` : ''}${act.tiltSupported() ? `<button data-c="tilt" aria-pressed="${state.tilt}">${TILT}Kallistus</button>` : ''}`;
@@ -193,10 +194,13 @@ export function createUI(app, act) {
   };
   /** Mitä käyttäjälle kerrotaan: odottajalle oma asema, linkistä tulleelle perilläolo, muille seuraava asema. */
   function facts(t) {
-    const end = [...t.rows].reverse().find(r => r.stop && !r.cancelled), at = state.station && t.rows.find(r => r.code === state.station && r.stop && !r.act && !r.cancelled), n = at || (state.linked && end && !end.act ? end : act.nextStop(t));
+    const end = [...t.rows].reverse().find(r => r.stop && !r.cancelled);
+    // Kun oma asema on omalla rivillään, ylärivillä on junan reitti ja nopeus.
+    if (state.station && stationView(t.rows, state.station, Date.now())) return { h: route(t), p: !end ? '' : end.act ? 'perillä' : `pääteasemalla ${hm(end.est || end.sched)}`, own: true };
+    const n = state.linked && end && !end.act ? end : act.nextStop(t);
     if (!n) return { h: t.rows.length ? 'Pääteasema' : 'Juna ' + t.num, p: '' };
     const when = n.est || n.sched, m = Math.max(0, Math.round((when - Date.now()) / 6e4)), h = `${sname(n.code)} ${hm(when)}`, track = n.track ? `raide ${n.track}` : '';
-    return { h, p: at ? [`${m} min päästä`, track].filter(Boolean).join(', ') : n === end && state.linked ? `perillä ${m < 90 ? m + ' min' : Math.floor(m / 60) + ' h ' + m % 60 + ' min'} päästä` : track, own: !!at || (n === end && state.linked) };
+    return { h, p: n === end && state.linked ? `perillä ${duration(m)} päästä` : track, own: n === end && state.linked };
   }
   /** Kyydissä olevan junan sijaintia odotetaan, vaikka palvelu vastaa. Ruudunlukijalle kerrotaan vain muutos samassa junassa. */
   let held = null, heldBy = null;
@@ -208,9 +212,49 @@ export function createUI(app, act) {
     const now = performance.now(); if (now - hudAt < 500) return; hudAt = now; const t = state.ride; hold(t);
     if (!t) { const n = count(); set('[data-h]', `${n} junaa liikkeellä`); set('[data-p]', 'Napauta junaa tai asemaa'); return; }
     const v = Math.round((t.motion.speedAt(Date.now() - state.offset) || 0) * 3.6), f = facts(t), d = act.delay(t), dl = d > 0 ? `<span class="late">${d} min myöhässä</span>` : d === null || !f.h ? '' : 'ajallaan'; set('[data-h]', f.h);
-    const off = link.state !== 'live' ? `Tiedot klo ${hm(link.at)}` : '', sel = info.className === 'sel', parts = off ? [off] : held ? [lastKnown(held)] : sel ? [`${v} km/h`, dl] : f.own ? [f.p, d > 0 && f.p.length < 18 ? dl : ''] : [f.p, dl]; const html = parts.filter(Boolean).join(', '); set('[data-p]', html, html || ' ');
-    const still = act.waiting(t); set('[data-kmh]', still ? '' : String(v), still ? '' : `<b>${v}</b> km/h`); // vanhaa nopeutta ei näytetä nykyisenä
+    const off = link.state !== 'live' ? `Tiedot klo ${hm(link.at)}` : '', sel = info.className === 'sel', parts = off ? [off] : held ? [lastKnown(held)] : sel ? [`${v} km/h`, dl] : f.own ? [f.p, !state.station && d > 0 && f.p.length < 18 ? dl : ''] : [f.p, dl]; const html = parts.filter(Boolean).join(', '); set('[data-p]', html, html || ' ');
+    myRow(); const still = act.waiting(t); set('[data-kmh]', still ? '' : String(v), still ? '' : `<b>${v}</b> km/h`); // vanhaa nopeutta ei näytetä nykyisenä
   }
+
+  // ---------- oma asema ----------
+  // Odottaja ja matkustaja näkevät ajan valitsemalleen asemalle. Satunnaisesti selatuissa junissa valintaa ei ole.
+  const myBtn = $('#myBtn'), ask = () => (state.linked ? 'Mille asemalle odotat junaa?' : 'Valitse oma asema');
+  const BIG = { now: 'nyt', cancelled: 'Peruttu' };
+  function myHtml(v, stale) {
+    const big = v.state === 'done' ? (v.origin ? 'Lähti' : 'Perillä') : BIG[v.state] || duration(v.minutes), track = v.track ? `raide ${v.track}` : '';
+    const late = v.late > 0 ? `<span class="late">${esc(v.late)} min myöhässä</span>` : v.state === 'coming' ? 'ajallaan' : '';
+    const sub = v.state === 'cancelled' ? 'Juna ei pysähdy täällä' : v.state === 'done' ? [v.origin ? 'lähtö' : 'saapui', track].filter(Boolean).join(', ')
+      : stale ? `arvio, tiedot klo ${hm(stale)}` : [v.origin ? 'lähtee' : '', esc(track), v.state === 'now' && !v.origin ? 'saapumassa' : late].filter(Boolean).join(', ');
+    return `<span class="t"><b>${esc(sname(v.code))} ${hm(v.when)}</b><small>${sub}</small></span><span class="m">${big}</span>${NEXT}<span class="sr">, vaihda asema</span>`;
+  }
+  const paint = (e, html, set) => { if (e.told === html) return; e.told = html; e.innerHTML = html; e.classList.toggle('set', set); };
+  /** Alapalkin oma rivi: ennen valintaa kysymys, valinnan jälkeen aika asemalle. */
+  function myRow() {
+    const t = state.ride, now = Date.now(), ok = t && !state.browse && isPassenger(t), v = ok && state.station ? stationView(t.rows, state.station, now) : null;
+    const show = !!v || (ok && upcoming(t.rows, now).length > 0); if (myBtn.hidden === show) myBtn.hidden = !show;
+    document.body.classList.toggle('hasmy', show); if (show) paint(myBtn, v ? myHtml(v, link.state === 'live' ? 0 : link.at) : esc(ask()), !!v);
+  }
+  const options = (rows, code) => upcoming(rows, Date.now()).map(v => `<button data-m="${esc(v.code)}" aria-pressed="${v.code === code}"><span class="h">${hm(v.when)}</span><b>${esc(sname(v.code))}</b><span class="m">${v.state === 'now' ? 'nyt' : duration(v.minutes)}</span></button>`).join('')
+    + (code ? '<button data-m="" class="none">Ei omaa asemaa</button>' : '');
+  function my(t) {
+    clearInterval(timer);
+    show('my', t.id, head('', ask(), esc(`Näet, milloin ${shareName(t)} on siellä. Voit vaihtaa asemaa milloin tahansa.`)) + `<div class="pick">${options(t.rows, state.station)}</div>`);
+    sheet.querySelectorAll('[data-m]').forEach(b => (b.onclick = () => {
+      const code = b.dataset.m || null; shut(); act.setStation(code); if (myBtn.hidden) return; myBtn.focus({ preventScroll: true });
+      const v = code && stationView(t.rows, code, Date.now()); if (v) $('#tila').textContent = `Oma asema ${sname(code)}, ${hm(v.when)}.`;
+    }));
+  }
+  myBtn.onclick = () => { if (!state.ride) return; trackOnce('oma_asema'); mode === 'my' ? close() : my(state.ride); };
+  // Sama valinta ilmoituksessa, kun junaa odotetaan ennen kuin se näkyy kartalla.
+  const goneSt = $('#goneSt'); let st = null, choosing = false, stTimer = 0;
+  function goneStation() {
+    const v = st?.code && !choosing ? stationView(st.rows, st.code, Date.now()) : null;
+    const html = !st ? '' : choosing ? `<div class="pick">${options(st.rows, st.code)}</div>` : v ? `<button class="my set">${myHtml(v, 0)}</button>` : upcoming(st.rows, Date.now()).length ? '<button class="my">Mille asemalle odotat junaa?</button>' : '';
+    if (goneSt.told === html) return; goneSt.told = html; goneSt.innerHTML = html;
+    const open = goneSt.querySelector('.my'); if (open) open.onclick = () => { choosing = true; goneStation(); goneSt.querySelector('button')?.focus(); };
+    goneSt.querySelectorAll('[data-m]').forEach(b => (b.onclick = () => { st.code = b.dataset.m || null; st.pick(st.code); choosing = false; goneStation(); goneSt.querySelector('button')?.focus(); }));
+  }
+  const goneRows = rows => { if (st) { st.rows = rows; goneStation(); } };
 
   // ---------- kosketetun junan lappu ----------
   // Näkyy hetken ja häviää itsestään, mutta ei silloin, kun käyttäjä on juuri siinä (hiiri tai näppäimistö).
@@ -259,16 +303,17 @@ export function createUI(app, act) {
   // Ilmoitus, kun linkin juna ei ole seurattavissa. Modaali dialogi vie ruudunlukijan ja näppäimistön suoraan siihen.
   const goneBox = $('#gone'); let goneDo = null;
   function gone(note, to) {
-    goneDo = note ? to : null; if (!note) return goneBox.open && goneBox.close();
+    goneDo = note ? to : null; clearInterval(stTimer); st = note ? to.station : null; choosing = false; goneStation(); if (!note) return goneBox.open && goneBox.close();
+    if (st) stTimer = setInterval(goneStation, 10e3);
     $('#goneH').textContent = note.h; $('#goneP').textContent = note.p; $('#goneNow').hidden = !to.other; $('#goneNow').textContent = `Seuraa nyt kulkevaa junaa ${note.train}`; $('#about').close(); untag(); if (!goneBox.open) goneBox.showModal();
   }
   // Sulkeminen painikkeella, taustaa koskettamalla tai Esc-näppäimellä päättää myös odottamisen.
-  const leave = then => { const to = goneDo; goneDo = null; goneBox.close(); to?.closed(); then?.(to); };
+  const leave = then => { const to = goneDo; goneDo = null; clearInterval(stTimer); goneBox.close(); to?.closed(); then?.(to); };
   $('#goneNow').onclick = () => leave(to => to?.other?.()); $('#gonePick').onclick = () => leave(() => find()); $('#goneX').onclick = () => leave(); goneBox.onclick = e => { if (e.target === goneBox) leave(); }; goneBox.oncancel = e => { e.preventDefault(); leave(); };
   const year = new Date().getFullYear(); if (year > 2026) $('#year').textContent = `2026–${year}`;
   $('#aboutX').onclick = () => $('#about').close(); $('#about').onclick = e => { if (e.target.id === 'about') $('#about').close(); };
   $('#src').onclick = e => { if (!e.target.closest('[href="#tietoja"]')) return; e.preventDefault(); $('#about').showModal(); };
   addEventListener('keydown', e => { if ($('#about').open || $('#gone').open) return; if (e.key === 'Escape') { if (tagged) untag(); else close(); } if (e.key === '/' && e.target.tagName !== 'INPUT') { e.preventDefault(); find(); } });
   rideUI(); set('[data-h]', 'Suomen junat livenä');
-  return { gone, tag, untag, moveTag, tagged: () => tagged, train, station, close, count, toast, ride: rideUI, hud, weather, load, loaded, loading, status, refresh: () => { if (mode === 'train') train(arg); if (state.ride) rideUI(); } };
+  return { gone, goneRows, tag, untag, moveTag, tagged: () => tagged, train, station, close, count, toast, ride: rideUI, hud, weather, load, loaded, loading, status, refresh: () => { if (mode === 'train') train(arg); if (state.ride) rideUI(); if (mode === 'my' && state.ride) my(state.ride); } };
 }
