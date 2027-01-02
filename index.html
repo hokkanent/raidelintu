@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Sallitut lähteet. Lisää uusi palvelin connect-src-listaan, muuten selain estää haut. Jos muutat alla olevaa skriptiä, päivitä sen sha256. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://rata.digitraffic.fi https://tiles.openfreemap.org https://tiles.kartat.kapsi.fi https://s3.amazonaws.com https://opendata.fmi.fi; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://rata.digitraffic.fi https://tiles.openfreemap.org https://tiles.kartat.kapsi.fi https://s3.amazonaws.com https://opendata.fmi.fi https://data.raidelintu.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Kävijämittaus. Jaetun junalinkin kautta tulleen alkuperäinen lähde luetaan ensin talteen. -->
 <title>Raidelintu – Suomen junat reaaliajassa 3D-kartalla</title>
@@ -52,6 +52,11 @@
   <div role="status"><p class="h">Ladataan junia</p><p class="p">Hetki vain</p></div><button hidden>Yritä nyt</button>
 </div>
 <p id="tila" class="sr" role="status"></p>
+<section id="ask" hidden aria-labelledby="askH">
+  <h2 id="askH">Auta Raidelinnun kehittämisessä</h2>
+  <p>Jos sallit, käyttöäsi tilastoidaan palvelun kehittämiseksi. Tietoja ei yhdistetä yksittäiseen käyttäjään, ja voit muuttaa valintaa Tietoja-ikkunassa. <a class="all" href="#tietoja">Lue lisää</a></p>
+  <div><button value="0">Ei kiitos</button><button value="1">Salli tilasto</button></div>
+</section>
 <dialog id="about" aria-labelledby="aboutH">
   <div class="ahead"><h1 id="aboutH">Raidelintu</h1><button id="aboutX" class="x" aria-label="Sulje">×</button></div>
   <p class="lead">Suomen junat reaaliajassa 3D-kartalla. Matkusta junan mukana ulkoa tai ohjaamosta, tai katso koko maata kerralla.</p>
@@ -76,7 +81,7 @@
     <div><dt>Auringon ja kuun paikat</dt><dd><a href="https://github.com/mourner/suncalc" target="_blank" rel="noopener">SunCalc</a></dd></div>
     <div><dt>Fontit</dt><dd><a href="https://github.com/jpt/barlow" target="_blank" rel="noopener">Barlow</a> (<a href="https://fontsource.org/" target="_blank" rel="noopener">Fontsource</a>) ja kartan nimissä <a href="https://notofonts.github.io/" target="_blank" rel="noopener">Noto Sans</a></dd></div>
     <div><dt>Rakennus ja jakokuvat</dt><dd><a href="https://vite.dev/" target="_blank" rel="noopener">Vite</a>, <a href="https://playwright.dev/" target="_blank" rel="noopener">Playwright</a> ja <a href="https://sharp.pixelplumbing.com/" target="_blank" rel="noopener">sharp</a></dd></div>
-    <div><dt>Kävijätilastot</dt><dd><a href="https://developers.cloudflare.com/analytics/" target="_blank" rel="noopener">Cloudflaren liikennetilasto</a></dd></div>
+    <div><dt>Kävijätilastot</dt><dd><a href="https://developers.cloudflare.com/analytics/" target="_blank" rel="noopener">Cloudflaren liikennetilasto</a> ja luvallasi oma käyttötilasto (<a href="https://developers.cloudflare.com/d1/" target="_blank" rel="noopener">Cloudflare D1</a>)</dd></div>
     <div><dt>Julkaisu</dt><dd><a href="https://developers.cloudflare.com/workers/static-assets/" target="_blank" rel="noopener">Cloudflare Workers</a> ja GitHub Actions</dd></div>
   </dl>
   <p>Kirjastojen ja fonttien <a href="licenses.txt" target="_blank">lisenssit</a> ovat omassa tiedostossaan.</p>
@@ -101,12 +106,14 @@
   </dl>
   </details>
   <h2>Tietosuoja ja kävijätilastot</h2>
-  <p>Raidelintu ei käytä evästeitä eikä seurantaskriptejä. Sivun avauksista kootaan tilastoja.</p>
+  <p>Raidelintu ei käytä evästeitä. Sivun avauksista kootaan tilastoja, ja sivulla tekemisiäsi tilastoidaan vain, jos sallit sen.</p>
   <p>Raidelintu toimii Cloudflaren palvelimilla. Kun avaat sivun, Cloudflare käsittelee IP-osoitteesi, avatun osoitteen ja avausajan sekä selaimesi ja laitteesi tiedot.</p>
   <p>Tietoja käytetään sivun näyttämiseen, suojaamiseen ja kehittämiseen. Käsittelyn peruste on ylläpitäjän oikeutettu etu.</p>
   <p>Ylläpitäjä näkee, kuinka paljon sivua avataan, mistä maista ja millaisilla laitteilla. Näkyvissä on myös yksittäisiä avauksia IP-osoitteineen noin 30 päivän ajan. Kävijöistä ei koota profiileja.</p>
   <p>Cloudflare voi käsitellä tietoja myös EU:n ulkopuolella. Siirrot perustuvat EU:n ja Yhdysvaltain tietosuojakehykseen ja EU:n vakiolausekkeisiin.</p>
-  <p>Näkymän asetukset ja katsotut ilmakuvat tallentuvat vain omaan selaimeesi, kuvat noin kuukaudeksi.</p>
+  <p>Jos sallit käyttötilaston, Raidelinnun EU:ssa olevaan tietokantaan tallennetaan, mistä sivulle tultiin, selaimen kieli, laitteen tyyppi, käytetyt painikkeet ja asetukset, jakaminen sekä seurattu juna, seurannan kesto ja sää junan kohdalla. Jokaisesta tapahtumasta tallennetaan ajankohta. Tilastoon ei tallenneta IP-osoitettasi eikä kävijätunnusta. Peruste on suostumuksesi, ja tapahtumat säilytetään enintään 25 kuukautta. Valintasi tallentuu selaimesi muistiin, ja voit muuttaa sen milloin tahansa. Käsittelystä voi valittaa tietosuojavaltuutetulle.</p>
+  <p><label class="stats"><input type="checkbox" id="statsOn"> Salli käyttötilasto</label></p>
+  <p>Näkymän asetukset ja katsotut ilmakuvat tallentuvat omaan selaimeesi, kuvat noin kuukaudeksi.</p>
   <p>Selain hakee sisällön suoraan palveluista, jotka näkevät IP-osoitteesi: Cloudflare (sivu), Fintraffic / Digitraffic (junat), OpenFreeMap (pohjakartta), Kapsi (ilmakuvat), Ilmatieteen laitos (sää ja revontulet) ja Amazon Web Services (maaston korkeudet). Karttapalvelut näkevät myös, mitä aluetta katsot. Sää- ja revontulitiedot haetaan aina koko Suomesta.</p>
   <p>Puhelimen liiketunnistinta luetaan vain ohjaamossa, kun olet kytkenyt kallistelun päälle. Tietoa ei tallenneta eikä lähetetä.</p>
   <p>Oma sijaintisi haetaan vain, kun valitset Lähimmät asemat ja annat luvan. Raidelintu ei tallenna sitä eikä lähetä sitä mihinkään. Kun valitset aseman luettelosta, karttapalvelut näkevät, mitä aluetta katsot.</p>

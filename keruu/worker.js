@@ -23,6 +23,10 @@ export function rows(body) {
 }
 
 export default {
+  // Kerran vuorokaudessa: yli 25 kuukautta vanhat tapahtumat poistetaan.
+  async scheduled(_, env) {
+    await env.DB.prepare("DELETE FROM tapahtumat WHERE paiva < date('now', '-25 months')").run();
+  },
   async fetch(request, env) {
     if (request.method !== 'POST' || new URL(request.url).pathname !== '/t' || !ORIGINS.has(request.headers.get('origin'))) return new Response(null, { status: 404 });
     const text = await request.text();

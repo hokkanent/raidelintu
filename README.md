@@ -99,7 +99,7 @@ Jos kokoonpanoa ei ole ilmoitettu, se arvioidaan junatyypin perusteella, ja arvi
 
 ## Yksityisyys
 
-Sivulla ei ole evästeitä eikä seurantaskriptejä. Sivun avauksista kootaan tilastoja Cloudflaren liikennetilastossa, jossa näkyvät myös yksittäisten avausten IP-osoitteet noin 30 päivän ajan. Aiempi oma keruu ([`keruu/`](keruu/)) ei ole käytössä. Asetukset ja katsotut ilmakuvat tallentuvat vain omaan selaimeen.
+Sivulla ei ole evästeitä. Sivun avauksista kootaan tilastoja Cloudflaren liikennetilastossa, jossa näkyvät myös yksittäisten avausten IP-osoitteet noin 30 päivän ajan. Painikkeiden käyttö ja seuratut junat tallentuvat omaan tilastoon ([`keruu/`](keruu/), EU) vain kävijän luvalla. Asetukset ja katsotut ilmakuvat tallentuvat vain omaan selaimeen.
 
 Selain hakee tiedot suoraan palveluista, joten ne näkevät IP-osoitteesi. Karttapalvelut näkevät myös, mitä aluetta katsot. Oma sijainti haetaan vain, kun valitset Lähimmät asemat ja annat luvan, eikä sitä tallenneta. Palvelut on lueteltu sovelluksen Tietoja-ikkunassa kohdassa "Tietosuoja ja kävijätilastot".
 
@@ -256,6 +256,7 @@ Terrain Tiles -aineiston pyytämä maininta Euroopan ja koko maailman korkeuksis
 | [sharp](https://sharp.pixelplumbing.com/) | Jakokuvien pakkaus | Apache-2.0 |
 | [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) ja GitHub Actions | Julkaisu ja junasivujen yöajo | Palvelu |
 | [Cloudflaren liikennetilasto](https://developers.cloudflare.com/analytics/) | Kävijätilastot palvelimen puolelta | Cloudflaren palvelu |
+| [Cloudflare D1](https://developers.cloudflare.com/d1/) | Oma käyttötilasto, vain luvalla | Cloudflaren palvelu |
 
 Lisäksi käytetään selaimen omia rajapintoja, kuten WebGL 2 ja Web Audio. Kirjastojen omat riippuvuudet ja täydet lisenssitekstit ovat tiedostossa [licenses.txt](https://raidelintu.com/licenses.txt).
 
