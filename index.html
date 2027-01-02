@@ -76,7 +76,7 @@
     <div><dt>Auringon ja kuun paikat</dt><dd><a href="https://github.com/mourner/suncalc" target="_blank" rel="noopener">SunCalc</a></dd></div>
     <div><dt>Fontit</dt><dd><a href="https://github.com/jpt/barlow" target="_blank" rel="noopener">Barlow</a> (<a href="https://fontsource.org/" target="_blank" rel="noopener">Fontsource</a>) ja kartan nimissä <a href="https://notofonts.github.io/" target="_blank" rel="noopener">Noto Sans</a></dd></div>
     <div><dt>Rakennus ja jakokuvat</dt><dd><a href="https://vite.dev/" target="_blank" rel="noopener">Vite</a>, <a href="https://playwright.dev/" target="_blank" rel="noopener">Playwright</a> ja <a href="https://sharp.pixelplumbing.com/" target="_blank" rel="noopener">sharp</a></dd></div>
-    <div><dt>Kävijäluvut</dt><dd><a href="https://developers.cloudflare.com/analytics/" target="_blank" rel="noopener">Cloudflaren liikennetilasto</a></dd></div>
+    <div><dt>Kävijätilasto (tauolla)</dt><dd><a href="https://www.simpleanalytics.com/" target="_blank" rel="noopener">Simple Analytics</a> sekä oma tilasto (<a href="https://developers.cloudflare.com/d1/" target="_blank" rel="noopener">Cloudflare D1</a>)</dd></div>
     <div><dt>Julkaisu</dt><dd><a href="https://developers.cloudflare.com/workers/static-assets/" target="_blank" rel="noopener">Cloudflare Workers</a> ja GitHub Actions</dd></div>
   </dl>
   <p>Kirjastojen ja fonttien <a href="licenses.txt" target="_blank">lisenssit</a> ovat omassa tiedostossaan.</p>
@@ -101,9 +101,7 @@
   </dl>
   </details>
   <h2>Mitä tietoja kävijästä välittyy?</h2>
-  <p>Raidelintu ei käytä evästeitä. Sivulla ei ole mittauskoodia, joten painalluksia tai seurattuja junia ei tallenneta.</p>
-  <p>Sivu julkaistaan Cloudflaren kautta. Kun sivu avataan, Cloudflare käsittelee IP-osoitteen, selaimen tiedot ja avatun osoitteen. Palvelu näkee näistä noin 30 päivän ajalta, kuinka paljon sivua avataan, mistä maista ja millaisilla laitteilla. Se näkee myös yksittäisiä pyyntöjä IP-osoitteineen, mutta niitä ei yhdistetä henkilöihin. Cloudflare on yhdysvaltalainen yhtiö, ja se voi käsitellä tietoja myös EU:n ulkopuolella.</p>
-  <p>Sivulla oli 1.1.2027 asti Simple Analyticsin mittauskoodi. Se tallensi esimerkiksi käynnin lähteen, laitteen perustiedot, käytetyt toiminnot ja seuratun junan, mutta ei IP-osoitetta. Nämä vanhat tiedot ovat yhä Simple Analyticsissa.</p>
+  <p>Raidelintu ei käytä evästeitä. Käyttötilastointi on toistaiseksi keskeytetty: sivu ei nyt lähetä mittaustietoja Simple Analyticsille eikä Raidelinnun omaan tilastoon. Aiemmin kertyneitä tietoja säilytetään palvelun kehittämistä varten Simple Analyticsissa. Raidelinnun omaan tietokantaan ei ehtinyt kertyä kävijöiden tietoja. Simple Analyticsiin kirjattiin esimerkiksi, mistä sivulle tultiin, selaimen ja laitteen perustiedot, käytetyt toiminnot, seurattu juna ja ajankohta. Kävijää ei tunnistettu, eikä IP-osoitetta tai omaa sijaintiasi tallennettu.</p>
   <p>Näkymän asetukset ja katsotut ilmakuvat tallentuvat vain omaan selaimeesi, kuvat noin kuukaudeksi.</p>
   <p>Selain hakee sisällön suoraan palveluista, jotka näkevät IP-osoitteesi: Cloudflare (sivu), Fintraffic / Digitraffic (junat), OpenFreeMap (pohjakartta), Kapsi (ilmakuvat), Ilmatieteen laitos (sää ja revontulet) ja Amazon Web Services (maaston korkeudet). Karttapalvelut näkevät myös, mitä aluetta katsot. Sää- ja revontulitiedot haetaan aina koko Suomesta.</p>
   <p>Puhelimen liiketunnistinta luetaan vain ohjaamossa, kun olet kytkenyt kallistelun päälle. Tietoa ei tallenneta eikä lähetetä.</p>
