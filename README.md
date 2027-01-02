@@ -99,9 +99,9 @@ Jos kokoonpanoa ei ole ilmoitettu, se arvioidaan junatyypin perusteella, ja arvi
 
 ## Yksityisyys
 
-Sivulla ei ole evästeitä. Käyttötilastointi on toistaiseksi keskeytetty, kunnes kävijältä kysytään suostumus: sivu ei lähetä mittaustietoja Simple Analyticsille eikä omaan tilastoon ([`keruu/`](keruu/)). Asetukset ja katsotut ilmakuvat tallentuvat vain omaan selaimeen.
+Sivulla ei ole evästeitä eikä seurantaskriptejä. Sivun avauksista kootaan tilastoja Cloudflaren liikennetilastossa, jossa näkyvät myös yksittäisten avausten IP-osoitteet noin 30 päivän ajan. Aiempi oma keruu ([`keruu/`](keruu/)) ei ole käytössä. Asetukset ja katsotut ilmakuvat tallentuvat vain omaan selaimeen.
 
-Selain hakee tiedot suoraan palveluista, joten ne näkevät IP-osoitteesi. Karttapalvelut näkevät myös, mitä aluetta katsot. Oma sijainti haetaan vain, kun valitset Lähimmät asemat ja annat luvan, eikä sitä tallenneta. Palvelut on lueteltu sovelluksen Tietoja-ikkunassa kohdassa "Mitä tietoja kävijästä välittyy?".
+Selain hakee tiedot suoraan palveluista, joten ne näkevät IP-osoitteesi. Karttapalvelut näkevät myös, mitä aluetta katsot. Oma sijainti haetaan vain, kun valitset Lähimmät asemat ja annat luvan, eikä sitä tallenneta. Palvelut on lueteltu sovelluksen Tietoja-ikkunassa kohdassa "Tietosuoja ja kävijätilastot".
 
 ## Tunnetut rajoitukset
 
@@ -255,8 +255,7 @@ Terrain Tiles -aineiston pyytämä maininta Euroopan ja koko maailman korkeuksis
 | [Playwright](https://playwright.dev/) | Jakokuvien piirto ja selaintestit | Apache-2.0 |
 | [sharp](https://sharp.pixelplumbing.com/) | Jakokuvien pakkaus | Apache-2.0 |
 | [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) ja GitHub Actions | Julkaisu ja junasivujen yöajo | Palvelu |
-| [Simple Analytics](https://www.simpleanalytics.com/) | Kävijätilasto, skripti ladataan palvelusta | [Skripti ISC](https://github.com/simpleanalytics/scripts) |
-| [Cloudflare D1](https://developers.cloudflare.com/d1/) | Oman käyttötilaston tietokanta | Cloudflaren palvelu |
+| [Cloudflaren liikennetilasto](https://developers.cloudflare.com/analytics/) | Kävijätilastot palvelimen puolelta | Cloudflaren palvelu |
 
 Lisäksi käytetään selaimen omia rajapintoja, kuten WebGL 2 ja Web Audio. Kirjastojen omat riippuvuudet ja täydet lisenssitekstit ovat tiedostossa [licenses.txt](https://raidelintu.com/licenses.txt).
 
