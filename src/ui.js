@@ -2,6 +2,7 @@ import { fetchBoard, destination, cleanName } from './data.js';
 import { stationView, upcoming, duration } from './mystation.js';
 import { isPassenger, trainSlug, trainHash, shareUrl, shareName, SHARED } from './share.js';
 import { loaded as statsLoaded, note } from './stats.js';
+import { offer } from './ask.js';
 import { enterFull, isFull, leaveFull } from './full.js';
 import { hornDown, hornSupported, hornUp, primeHorn } from './horn.js';
 import { dist } from './geo.js';
@@ -187,9 +188,9 @@ export function createUI(app, act) {
   linkBtn.onclick = async () => {
     const base = new URL('.', location.origin + location.pathname).href, url = state.ride ? shareUrl(state.ride, base) : base + SHARED;
     const t = state.ride, shared = tulos => note('jako', { sisalto: t ? 'juna' : 'sovellus', juna: t ? String(t.num) : undefined, tulos });
-    if (navigator.share) try { await navigator.share({ url }); shared('jaettu'); return; } catch (e) { if (e.name === 'AbortError') return shared('peruttu'); }
+    if (navigator.share) try { await navigator.share({ url }); shared('jaettu'); offer('jako', state); return; } catch (e) { if (e.name === 'AbortError') return shared('peruttu'); }
     try { await navigator.clipboard.writeText(url); shared('kopioitu'); } catch { shared('virhe'); toast('Kopiointi ei onnistunut. Voit kopioida linkin osoiteriviltä.'); return; }
-    toast(state.ride ? 'Junan linkki kopioitu' : 'Raidelinnun linkki kopioitu'); linkBtn.innerHTML = CHECK + 'Jaa'; setTimeout(() => (linkBtn.innerHTML = SHARE + 'Jaa'), 2000);
+    toast(state.ride ? 'Junan linkki kopioitu' : 'Raidelinnun linkki kopioitu'); linkBtn.innerHTML = CHECK + 'Jaa'; setTimeout(() => (linkBtn.innerHTML = SHARE + 'Jaa'), 2000); offer('jako', state);
   };
   /** Mitä käyttäjälle kerrotaan: odottajalle oma asema, linkistä tulleelle perilläolo, muille seuraava asema. */
   function facts(t) {
@@ -302,7 +303,7 @@ export function createUI(app, act) {
   // Ilmoitus, kun linkin juna ei ole seurattavissa. Modaali dialogi vie ruudunlukijan ja näppäimistön suoraan siihen.
   const goneBox = $('#gone'); let goneDo = null;
   function gone(note, to) {
-    goneDo = note ? to : null; clearInterval(stTimer); st = note ? to.station : null; choosing = false; goneStation(); if (!note) return goneBox.open && goneBox.close();
+    goneDo = note ? to : null; $('#goneFb').replaceChildren(); clearInterval(stTimer); st = note ? to.station : null; choosing = false; goneStation(); if (!note) return goneBox.open && goneBox.close();
     if (st) stTimer = setInterval(goneStation, 10e3);
     $('#goneH').textContent = note.h; $('#goneP').textContent = note.p; $('#goneNow').hidden = !to.other; $('#goneNow').textContent = `Seuraa nyt kulkevaa junaa ${note.train}`; $('#about').close(); untag(); if (!goneBox.open) goneBox.showModal();
   }

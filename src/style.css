@@ -45,6 +45,11 @@ body.full :is(#dock,#cab) { visibility:hidden; } body.full #fullBtn { visibility
 .my .m { font-size:26px; font-weight:700; line-height:1.1; color:var(--glow); white-space:nowrap; font-variant-numeric:tabular-nums; } .my svg { width:18px; height:18px; flex:none; color:var(--dim); }
 .pick button { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; border-top:1px solid var(--line); text-align:left; } .pick b { flex:1; font-size:18px; font-weight:600; } .pick .h { color:var(--dim); font-variant-numeric:tabular-nums; } .pick .m { color:var(--glow); font-weight:700; white-space:nowrap; } .pick [aria-pressed=true] b { color:var(--glow); } .pick [aria-pressed=true] b::after { content:' ✓'; } .pick .none { justify-content:center; color:var(--dim); font-weight:600; }
 
+/* Peukkukysymys alapalkissa ja perilläoloikkunassa. */
+.fb { display:flex; flex-wrap:wrap; align-items:center; gap:8px; border-top:1px solid var(--line); padding-top:8px; } .fb p { flex:1 1 120px; min-height:24px; font-size:16px; font-weight:600; line-height:1.25; } .fb p:focus { outline:none; box-shadow:none; }
+.fb button { display:flex; align-items:center; justify-content:center; gap:6px; min-width:72px; min-height:48px; border-radius:11px; background:var(--ink2); font-weight:600; } .fb svg { width:20px; height:20px; } .fb .dn svg { transform:rotate(180deg); } .fb .shut { min-width:44px; background:none; color:var(--dim); font-size:24px; }
+#gone .fb { margin-top:14px; } #gone .fb p { flex-basis:100%; margin:0; color:var(--txt); } #gone .fb button { flex:1; width:auto; margin:0; display:flex; } #gone .fb .shut { flex:none; width:44px; background:none; }
+
 /* Ohjaamon laitteet läpinäkyvinä, jotta maisema näkyy niiden alta. */
 #cab { position:fixed; right:12px; bottom:calc(var(--low) + 124px); display:flex; gap:8px; } body.hasmy #cab { bottom:calc(var(--low) + 184px); }
 #cab button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:72px; min-height:56px; border-radius:12px; color:#fff; font-size:14px; font-weight:700; filter:drop-shadow(0 0 1px rgb(8 16 34)) drop-shadow(0 0 2px rgb(8 16 34 / .9)) drop-shadow(0 1px 5px rgb(8 16 34 / .75)); -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; } #cab svg { width:24px; height:24px; }
@@ -105,11 +110,12 @@ body.no3d :is(#dock,#load,#src,#top,#live) { display:none; }
 /* Tietokone ja tabletti: palkki yhdellä rivillä, paneeli vasemmassa reunassa. */
 @media (min-width:760px) {
   #dock { max-width:800px; flex-direction:row; align-items:center; gap:20px; padding:8px; } #info { flex:1; min-width:0; } #info:not(.sel) { padding-left:6px; } .acts { flex:none; grid-template-columns:repeat(3,7.6em) auto; }
-  #dock { flex-wrap:wrap; row-gap:8px; } .my { order:3; flex:1 0 100%; }
+  #dock { flex-wrap:wrap; row-gap:8px; } .my { order:3; flex:1 0 100%; } #dock .fb { order:4; flex:1 0 100%; }
   #cab, body.hasmy #cab { bottom:calc(var(--low) + 74px); right:auto; left:50%; transform:translateX(-50%); } body.hasmy #cab { bottom:calc(var(--low) + 134px); }
   #sheet { left:calc(16px + var(--sl)); right:auto; top:calc(60px + var(--st)); bottom:auto; width:400px; max-height:calc(100dvh - 170px); border-radius:20px; padding-bottom:18px; }
 }
 /* Puhelin vaakatilassa. Sama ehto on ui.js:ssä (LOW). */
+@media (max-width:359px) { #dock .fb p { flex-basis:100%; } #dock .fb button:not(.shut) { flex:1; } }
 @media (orientation:landscape) { #fullBtn { display:flex; } }
 @media (orientation:landscape) and (max-height:500px) and (min-width:560px) {
   #dock { left:max(12px,var(--sl)); right:max(12px,var(--sr)); max-width:none; flex-direction:row; align-items:center; gap:14px; padding:6px 8px; } #info { flex:1; min-width:0; } .acts { flex:none; grid-template-columns:repeat(3,7em) auto; } .acts button { min-height:46px; }

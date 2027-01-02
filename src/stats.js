@@ -5,13 +5,17 @@ const w = globalThis.window, KEY = 'raidelintu-tilasto';
 // Tilasto kertyy vain julkaistulta sivulta, ei kehityksestä eikä testiosoitteista.
 const COLLECT = 'https://data.raidelintu.com/t', queue = [];
 export const live = /^(www\.)?raidelintu\.com$/.test(w?.location.hostname || '');
-let on = false, visited = false, since = null, failed = false, sampled = false;
+let on = false, visited = false, since = null, failed = false, sampled = false, asked = false, fps;
 /** Kävijän valinta omasta selaimesta: '1' sallittu, '0' kielletty, null ei vielä vastattu. */
 export const choice = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 export const allowed = () => on;
+/** Lupa annettiin tällä käynnillä: silloin ei vielä kysytä muuta. */
+export const fresh = () => asked;
+/** Käynnin sujuvuusluokka, kun otos on valmis. */
+export const smooth = () => fps;
 export function setStats(yes) {
   try { localStorage.setItem(KEY, yes ? '1' : '0'); } catch { /* tallennus estetty: kysytään ensi kerralla uudelleen */ }
-  on = yes; if (yes) { visit(); start(); } else { queue.length = 0; since = null; }
+  on = yes; if (yes) { asked = true; visit(); start(); } else { queue.length = 0; since = null; }
 }
 // Sivulla vietetty aika mitataan jaksoina: jakso päättyy, kun sivu siirtyy pois näkyvistä.
 function start() { if (on && !document.hidden) { since ??= Date.now(); if (!sampled) { sampled = true; setTimeout(sample, 10e3); } } }
@@ -22,7 +26,7 @@ function sample() {
   let n = 0, t0;
   const frame = t => {
     if (since !== began) { sampled = false; return; } // sivu kävi välillä piilossa
-    t0 ??= t; if (t - t0 < 5000) { n++; requestAnimationFrame(frame); } else note('sujuvuus', { luokka: smoothness(n / ((t - t0) / 1000)) });
+    t0 ??= t; if (t - t0 < 5000) { n++; requestAnimationFrame(frame); } else { fps = smoothness(n / ((t - t0) / 1000)); note('sujuvuus', { luokka: fps }); }
   };
   requestAnimationFrame(frame);
 }
