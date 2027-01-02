@@ -1,7 +1,7 @@
 // Oman käyttötilaston tapahtumasanasto. Selain ja keruupalvelin käyttävät samaa tiedostoa, ja test/stats.test.mjs vahtii sitä.
 // Säännöt: nimet ja arvot pienellä ilman ääkkösiä (asemakoodit ja junatyypit kuten lähteessä), yksi merkitys nimeä kohti.
 // Nimeä tai arvon merkitystä ei muuteta jälkikäteen: lisää uusi ja nosta VERSIO.
-export const VERSIO = 2;
+export const VERSIO = 3;
 
 const lista = (selite, ...arvot) => ({ selite, arvot, ok: v => arvot.includes(v) });
 const muoto = (selite, re) => ({ selite, re, ok: v => typeof v === 'string' && re.test(v) });
@@ -46,6 +46,10 @@ export const TAPAHTUMAT = {
       sekunnit: luku('Seurannan kesto, sivu näkyvissä', 5, 86400),
       tapa: lista('Miten junaan päädyttiin', 'valinta', 'selaus', 'linkki', 'asema'),
       ohjaamo: luku('1 = ohjaamoa käytettiin', 0, 1),
+      ohjaamo_sekunnit: luku('Aika ohjaamossa; loput seurannasta ulkoa', 0, 86400),
+      loppui: lista('Miksi seuranta päättyi', 'perilla', 'vaihto', 'poistui', 'katosi', 'lopetti'),
+      katko_sekunnit: luku('Aika, jolloin junan sijainti oli yli 30 s vanha', 0, 86400),
+      oma: luku('0 = omaa asemaa ei valittu, 1 = valittu, 2 = juna seurattiin sinne asti', 0, 2),
       taivas: lista('Sää junan kohdalla', 'selkea', 'puolipilvinen', 'pilvinen'),
       sade: lista('Sade junan kohdalla', 'ei', 'vesi', 'lumi', 'ranta'),
       lampo: luku('Lämpötila, °C', -60, 50),
@@ -62,6 +66,14 @@ export const TAPAHTUMAT = {
   lataus: {
     selite: 'Ensimmäinen näkymä valmistui', pakolliset: ['kymmenykset'],
     kentat: { kymmenykset: luku('Aika sivun avaamisesta, sekunnin kymmenyksinä', 0, 1200) },
+  },
+  valinta_aika: {
+    selite: 'Kävijä valitsi käynnin ensimmäisen junan itse', pakolliset: ['sekunnit'],
+    kentat: { sekunnit: luku('Aika sivun avaamisesta', 0, 86400) },
+  },
+  sujuvuus: {
+    selite: 'Ruudunpäivitys viiden sekunnin otoksessa', pakolliset: ['luokka'],
+    kentat: { luokka: lista('hyva = vähintään 45, kohtalainen = vähintään 25, huono = alle 25 ruutua sekunnissa', 'hyva', 'kohtalainen', 'huono') },
   },
   virhe: {
     selite: 'Sivulla tapahtui virhe (viestiä ei tallenneta)', pakolliset: ['laji'],
