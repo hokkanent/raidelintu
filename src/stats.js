@@ -1,17 +1,18 @@
-// Käytön mittaus. track/trackOnce = Simple Analytics, note = oma tilasto (keruu/). Ei evästeitä eikä mitään kävijää yksilöivää.
-// Oman tilaston nimet ja arvot ovat sanastossa keruu/sanasto.js.
+// Raidelinnun oma käyttötilasto (keruu/). Mitään ei mitata eikä lähetetä ennen kävijän lupaa. Ei evästeitä eikä kävijätunnusta.
+// Nimet ja arvot ovat sanastossa keruu/sanasto.js.
 import { VERSIO, tarkista } from '../keruu/sanasto.js';
-const w = globalThis.window, seen = new Set();
-// TAUKO 1.1.2027: mitään ei mitata ennen kuin kävijältä kysytään suostumus. Silloin index.html:n skripti ja CSP palautetaan.
-const MITTAUS = false;
-// Ennen Simple Analyticsin skriptin latautumista tapahtumat jäävät jonoon, jonka skripti lähettää.
-if (w) w.sa_event ||= (...args) => (w.sa_event.q ||= []).push(args);
-export const track = (name, data) => { if (MITTAUS) w?.sa_event(name, data); };
-/** Usein toistuvat toiminnot lasketaan kerran käyntiä kohti. */
-export const trackOnce = (name, data) => { if (!seen.has(name)) { seen.add(name); track(name, data); } };
-
-// Oma tilasto kertyy vain julkaistulta sivulta, ei kehityksestä eikä testiosoitteista.
-const COLLECT = 'https://data.raidelintu.com/t', live = /^(www\.)?raidelintu\.com$/.test(w?.location.hostname || ''), queue = [];
+const w = globalThis.window, KEY = 'raidelintu-tilasto';
+// Tilasto kertyy vain julkaistulta sivulta, ei kehityksestä eikä testiosoitteista.
+const COLLECT = 'https://data.raidelintu.com/t', queue = [];
+export const live = /^(www\.)?raidelintu\.com$/.test(w?.location.hostname || '');
+let on = false, visited = false;
+/** Kävijän valinta omasta selaimesta: '1' sallittu, '0' kielletty, null ei vielä vastattu. */
+export const choice = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+export const allowed = () => on;
+export function setStats(yes) {
+  try { localStorage.setItem(KEY, yes ? '1' : '0'); } catch { /* tallennus estetty: kysytään ensi kerralla uudelleen */ }
+  on = yes; if (yes) visit(); else queue.length = 0;
+}
 export function flush() {
   if (!queue.length) return;
   const laite = w.matchMedia('(pointer: coarse)').matches ? 'puhelin' : 'tietokone';
@@ -19,7 +20,7 @@ export function flush() {
   while (queue.length) navigator.sendBeacon?.(COLLECT, JSON.stringify({ v: VERSIO, laite, ev: queue.splice(0, 20).map(({ t, ...x }) => ({ ...x, ika: Math.round((now - t) / 1000) })) }));
 }
 export function note(e, fields) {
-  if (!live || !MITTAUS) return;
+  if (!live || !on) return;
   const { data, hylatyt } = tarkista(e, fields); if (hylatyt.length) console.warn('Sanastosta poikkeava tapahtuma', e, hylatyt);
   queue.push({ e, t: Date.now(), ...(data && !hylatyt.length ? data : fields) }); if (queue.length >= 20) flush(); // palvelin kirjaa poikkeaman
 }
@@ -65,9 +66,13 @@ export function control(el) {
   return el.closest('#load') ? { kohde: 'yrita_uudelleen' } : null;
 }
 
-if (live && MITTAUS) {
-  note('kaynti', { ...source(w.location.search, w.sa_settings?.referrer || document.referrer, navigator.userAgent), kieli: navigator.language.split('-')[0].toLowerCase() });
+function visit() {
+  if (visited) return; visited = true;
+  note('kaynti', { ...source(w.location.search, document.referrer, navigator.userAgent), kieli: navigator.language.split('-')[0].toLowerCase() });
+  setTimeout(flush, 3000); // lyhytkin käynti ehtii mukaan
+}
+if (live) {
   document.addEventListener('click', e => { const el = e.target.closest?.('button, a, input[type=checkbox]'), c = el && control(el); if (c) note('painallus', c); }, true);
   w.addEventListener('pagehide', flush); setInterval(flush, 30e3);
-  setTimeout(flush, 3000); // lyhytkin käynti ehtii mukaan
+  if (choice() === '1') { on = true; visit(); }
 }

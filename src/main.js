@@ -16,7 +16,7 @@ import { consist, carLength } from './models.js';
 import { fetchLocations, fetchStations, fetchTrains, fetchTrainsById, currentUnits, cleanName } from './data.js';
 import { createUI, LOW } from './ui.js';
 import { trainSlug, ownHash, parseHash, arrived, linkNotice, isPassenger, shareName } from './share.js';
-import { note, track, trackOnce } from './stats.js'; import { watchFollows } from './follows.js';
+import { note } from './stats.js'; import './consent.js'; import { watchFollows } from './follows.js';
 import { every, until, request, wake, wakeOnReturn } from './net.js'; import { baseProtocol, openAlong, prefetchBase, retryTiles, setGate } from './tiles.js'; import { decodeOverview } from './overview.js';
 import { clamp, angleDiff, dist, lerp } from './geo.js'; import { dimForMeetings } from './meeting.js'; import { hideGhosts, hidden } from './ghosts.js'; import { pickTrain, placeTag } from './pick.js';
 import { createFireworks } from './fireworks.js';
@@ -233,7 +233,6 @@ export function startRide(t, { browse = false, linked = false, station = null } 
   map.stop(); map.setPadding({ top: 0, right: 0, bottom: 0, left: 0 }); map.setMaxPitch(110); fence(false);
   map.setCenterClampedToGround(false); document.body.classList.add('riding'); for (const h of HANDS) map[h].disable();
   // Selatessa osoite pysyy tyhjänä, jotta sivun avaaminen uudelleen antaa taas uuden junan.
-  if (browse) { if (old) trackOnce('selaus'); } else track('juna', { juna: trainSlug(t), tapa: linked ? 'linkki' : station ? 'asema' : 'valinta' });
   ui.untag(); history.replaceState(null, '', browse ? location.pathname + location.search : ownHash(t, station));
   ui.ride(); if (from) dive(Math.min(from, full().d), !first); updateLight(true); settle(t, from && !first);
 }
@@ -528,7 +527,7 @@ async function gone(num, date, { over = false, data = null, at = null } = {}) {
   dismiss(); const my = asking;
   const d = data || (await until(() => fetchTrainsById(date, [num]), { most: 5000 }))[0]; await stationsReady; if (my !== asking) return;
   if (!over) { ui.close(); showMap(); ui.ride(); ui.loaded(); history.replaceState(null, '', ownHash({ ...d, num, date }, at)); }
-  if (!over) { track('linkki_ei_seurattavissa', { juna: String(num) }); note('linkki_ei_seurattavissa', { juna: String(num) }); }
+  if (!over) { note('linkki_ei_seurattavissa', { juna: String(num) }); }
   const notice = linkNotice(num, date, d, Date.now(), c => state.stations.get(c)?.name || cleanName(c));
   const other = [...state.trains.values()].find(x => x.num === num && x.date !== date && !arrived(x.rows));
   if (notice.wait) awaited = { num, date, at };

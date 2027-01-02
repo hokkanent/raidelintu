@@ -1,6 +1,6 @@
 # Oma käyttötilasto
 
-Selain lähettää tapahtumat osoitteeseen `https://data.raidelintu.com/t`. Worker tarkistaa ne sanastoa vasten ja tallentaa D1-tietokantaan `raidelintu-tilasto` (EU). IP-osoitetta, evästettä, kävijätunnusta tai käyttäjän sijaintia ei tallenneta, eikä lukurajapintaa ole.
+Selain lähettää tapahtumat vain kävijän luvalla osoitteeseen `https://data.raidelintu.com/t`. Worker tarkistaa ne sanastoa vasten ja tallentaa D1-tietokantaan `raidelintu-tilasto` (EU). IP-osoitetta, evästettä, kävijätunnusta tai käyttäjän sijaintia ei tallenneta, eikä lukurajapintaa ole. Yli 25 kuukautta vanhat tapahtumat poistetaan ajastetusti.
 
 | Tiedosto | Sisältö |
 | --- | --- |

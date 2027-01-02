@@ -1,5 +1,5 @@
 // Junan seuraaminen omaan tilastoon: mitä junaa, millä välillä ja kuinka kauan. Paikat ovat junan, eivät käyttäjän.
-import { flush, note } from './stats.js';
+import { allowed, flush, note } from './stats.js';
 import { destination } from './data.js';
 import { dist } from './geo.js';
 
@@ -23,7 +23,7 @@ export function watchFollows(state, weather) {
     });
   };
   setInterval(() => {
-    if (document.hidden) return; const t = state.ride; if (cur && t?.id !== cur.t.id) end(); if (!t) return;
+    if (document.hidden) return; const t = state.ride; if (!allowed()) { cur = null; return; } if (cur && t?.id !== cur.t.id) end(); if (!t) return;
     cur ||= { t, s: 0, cab: false, from: nearest(t), way: state.browse ? 'selaus' : state.linked ? 'linkki' : state.station ? 'asema' : 'valinta' };
     cur.t = t; cur.s++; cur.cab ||= state.view === 'cab'; if (cur.s % 5 === 1) { cur.to = nearest(t); cur.w = weather(); }
   }, 1000);
