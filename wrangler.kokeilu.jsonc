@@ -1,8 +1,0 @@
-// Kokeiluosoite (raidelintu-kokeilu.*.workers.dev). Ei reittejä: raidelintu.com ei muutu.
-{
-  "name": "raidelintu-kokeilu",
-  "compatibility_date": "2026-12-31",
-  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
-  "workers_dev": true,
-  "preview_urls": false
-}
