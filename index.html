@@ -106,17 +106,28 @@
   </dl>
   </details>
   <h2>Tietosuoja ja kävijätilastot</h2>
-  <p>Raidelintu ei käytä evästeitä. Sivun avauksista kootaan tilastoja, ja sivulla tekemisiäsi tilastoidaan vain, jos sallit sen.</p>
-  <p>Raidelintu toimii Cloudflaren palvelimilla. Kun avaat sivun, Cloudflare käsittelee IP-osoitteesi, avatun osoitteen ja avausajan sekä selaimesi ja laitteesi tiedot.</p>
-  <p>Tietoja käytetään sivun näyttämiseen, suojaamiseen ja kehittämiseen. Käsittelyn peruste on ylläpitäjän oikeutettu etu.</p>
-  <p>Ylläpitäjä näkee, kuinka paljon sivua avataan, mistä maista ja millaisilla laitteilla. Näkyvissä on myös yksittäisiä avauksia IP-osoitteineen noin 30 päivän ajan. Kävijöistä ei koota profiileja.</p>
-  <p>Cloudflare voi käsitellä tietoja myös EU:n ulkopuolella. Siirrot perustuvat EU:n ja Yhdysvaltain tietosuojakehykseen ja EU:n vakiolausekkeisiin.</p>
-  <p>Jos sallit käyttötilaston, Raidelinnun EU:ssa olevaan tietokantaan tallennetaan, mistä sivulle tultiin, selaimen kieli, laitteen tyyppi ja näytön asento, se, avattiinko sivu aloitusnäytön kuvakkeesta, sivulla vietetty aika, latausaika ja mahdolliset virheet, käytetyt painikkeet ja asetukset, jakaminen, sujuvuus ja aika ensimmäisen junan valintaan. Seurannasta tallennetaan juna, sen reitti, seurannan kesto ja päättymisen syy, käytetty näkymä, sijaintitiedon katkot, sää junan kohdalla sekä se, seurasitko junaa valitsemallesi asemalle asti. Jokaisesta tapahtumasta tallennetaan ajankohta. Tilastoon ei tallenneta IP-osoitettasi eikä kävijätunnusta. Peruste on suostumuksesi, ja tapahtumat säilytetään enintään 25 kuukautta. Valintasi tallentuu selaimesi muistiin, ja voit muuttaa sen milloin tahansa. Käsittelystä voi valittaa tietosuojavaltuutetulle.</p>
+  <p>Raidelintu ei käytä evästeitä. Käyttöäsi tilastoidaan vain, jos sallit sen.</p>
+  <h3>Aina kun avaat sivun</h3>
+  <p>Raidelintu toimii Cloudflaren palvelimilla. Cloudflare käsittelee IP-osoitteesi, avatun osoitteen ja ajan sekä selaimen ja laitteen tiedot, jotta sivu voidaan näyttää, suojata ja kehittää (ylläpitäjän oikeutettu etu).</p>
+  <p>Ylläpitäjä näkee kävijämäärät, maat ja laitteet sekä noin 30 päivän ajan myös yksittäisiä avauksia IP-osoitteineen. Profiileja ei koota. Tietoja voidaan käsitellä EU:n ulkopuolella EU:n ja Yhdysvaltain tietosuojakehyksen ja EU:n vakiolausekkeiden nojalla.</p>
+  <h3>Vain jos sallit</h3>
+  <table class="data">
+    <caption class="sr">Luvallasi tallennettavat tiedot</caption>
+    <thead class="sr"><tr><th scope="col">Aihe</th><th scope="col">Tallennettavat tiedot</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Käynti</th><td>Mistä tulit, kieli, laite, näytön asento, avaus aloitusnäytöltä, käynnin kesto</td></tr>
+      <tr><th scope="row">Käyttö</th><td>Painikkeet, asetukset, jakaminen, asemataulun avaus, aika ensimmäisen junan valintaan</td></tr>
+      <tr><th scope="row">Seuranta</th><td>Juna ja reitti, valintatapa, näkymä, kesto, päättymisen syy, sää junan kohdalla, saapuminen omalle asemallesi</td></tr>
+      <tr><th scope="row">Toimivuus</th><td>Latausaika, sujuvuus, virheet, sijaintikatkot, toimimattomat junalinkit</td></tr>
+      <tr><th scope="row">Palaute</th><td>Vastaukset peukkukysymyksiin</td></tr>
+    </tbody>
+  </table>
+  <p>Jokaiseen tietoon liitetään ajankohta, mutta ei IP-osoitetta eikä kävijätunnusta. Tiedot tallennetaan EU:ssa olevaan tietokantaan enintään 25 kuukaudeksi. Peruste on suostumuksesi, jonka voit perua milloin tahansa. Käsittelystä voi valittaa tietosuojavaltuutetulle.</p>
   <p><label class="stats"><input type="checkbox" id="statsOn"> Salli käyttötilasto</label></p>
-  <p>Näkymän asetukset ja katsotut ilmakuvat tallentuvat omaan selaimeesi, kuvat noin kuukaudeksi.</p>
-  <p>Selain hakee sisällön suoraan palveluista, jotka näkevät IP-osoitteesi: Cloudflare (sivu), Fintraffic / Digitraffic (junat), OpenFreeMap (pohjakartta), Kapsi (ilmakuvat), Ilmatieteen laitos (sää ja revontulet) ja Amazon Web Services (maaston korkeudet). Karttapalvelut näkevät myös, mitä aluetta katsot. Sää- ja revontulitiedot haetaan aina koko Suomesta.</p>
-  <p>Puhelimen liiketunnistinta luetaan vain ohjaamossa, kun olet kytkenyt kallistelun päälle. Tietoa ei tallenneta eikä lähetetä.</p>
-  <p>Oma sijaintisi haetaan vain, kun valitset Lähimmät asemat ja annat luvan. Raidelintu ei tallenna sitä eikä lähetä sitä mihinkään. Kun valitset aseman luettelosta, karttapalvelut näkevät, mitä aluetta katsot.</p>
+  <h3>Selaimessasi ja muissa palveluissa</h3>
+  <p>Asetukset, tilastovalinta ja katsotut ilmakuvat tallentuvat omaan selaimeesi, kuvat noin kuukaudeksi.</p>
+  <p>Selain hakee sisällön suoraan näistä palveluista, jotka näkevät IP-osoitteesi: Cloudflare, Fintraffic / Digitraffic, OpenFreeMap, Kapsi, Ilmatieteen laitos ja Amazon Web Services. Karttapalvelut näkevät myös katsomasi alueen.</p>
+  <p>Sijaintiasi käytetään vain Lähimmät asemat -toiminnossa, kun annat luvan, ja liiketunnistinta vain kallistelussa. Kumpaakaan ei tallenneta eikä lähetetä.</p>
   <h2 lang="en">In English</h2>
   <p lang="en">A free, live 3D map of Finland's trains. Pick one and follow it, or ride in the cab. Built on open data, including Fintraffic / Digitraffic. The code is open source (MIT). The app is in Finnish.</p>
   <p class="src">© <span id="year">2026</span> Teemu Hokkanen · <a href="https://github.com/hokkanent" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/teemuhokkanen" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://teemuhokkanen.com" target="_blank" rel="noopener">teemuhokkanen.com</a><br>Raidelintu ei liity Fintrafficiin, Väylävirastoon eikä junayhtiöihin. Julkaistu <time datetime="2026-12-25">25.12.2026</time>.</p>
