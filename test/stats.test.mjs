@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { source, control, CONTROLS } from '../src/stats.js';
 import { weatherFields } from '../src/follows.js';
+import { QUESTIONS, paused } from '../src/ask.js';
 import { ARVOT, KOHTEET, TAPAHTUMAT, tarkista } from '../keruu/sanasto.js';
 import worker, { rows, when } from '../keruu/worker.js';
 import { csv } from '../keruu/vie.mjs';
@@ -74,4 +75,9 @@ test('tapahtuman aika tulee iästä, ja vienti säilyttää sen', async () => {
   assert.ok(Math.abs(Date.parse(saved[1][0]) - Date.parse(saved[0][0]) - 60e3) <= 1000); assert.match(saved[0][0], /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
   const out = csv([{ id: 1, aika: saved[0][0], paiva: 'p', tunti: 1, nimi: 'kaynti', laite: 'puhelin', sanasto: 1, tiedot: '{"lahde":"-1+1","lampo":-3}' }]).split('\n')[1];
   assert.ok(out.includes(saved[0][0]) && out.includes("'-1+1") && out.includes(',-3'));
+});
+test('peukkukysymykset vastaavat sanastoa ja tauko päättyy', () => {
+  for (const kysymys of Object.keys(QUESTIONS)) assert.deepEqual(tarkista('peukku', { kysymys, vastaus: 'ei', sekunnit: 45, ohjaamo_sekunnit: 0, katko_sekunnit: 0, sujuvuus: undefined }).hylatyt, []);
+  assert.equal(tarkista('peukku', { kysymys: 'loytyi' }).data, null);
+  assert.equal(paused(null, 1000), false); assert.equal(paused('2000', 1000), true); assert.equal(paused('500', 1000), false);
 });

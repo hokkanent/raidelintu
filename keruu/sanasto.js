@@ -1,7 +1,7 @@
 // Oman käyttötilaston tapahtumasanasto. Selain ja keruupalvelin käyttävät samaa tiedostoa, ja test/stats.test.mjs vahtii sitä.
 // Säännöt: nimet ja arvot pienellä ilman ääkkösiä (asemakoodit ja junatyypit kuten lähteessä), yksi merkitys nimeä kohti.
 // Nimeä tai arvon merkitystä ei muuteta jälkikäteen: lisää uusi ja nosta VERSIO.
-export const VERSIO = 3;
+export const VERSIO = 4;
 
 const lista = (selite, ...arvot) => ({ selite, arvot, ok: v => arvot.includes(v) });
 const muoto = (selite, re) => ({ selite, re, ok: v => typeof v === 'string' && re.test(v) });
@@ -78,6 +78,17 @@ export const TAPAHTUMAT = {
   virhe: {
     selite: 'Sivulla tapahtui virhe (viestiä ei tallenneta)', pakolliset: ['laji'],
     kentat: { laji: lista('Virheen laji', 'skripti', 'webgl') },
+  },
+  peukku: {
+    selite: 'Vastaus peukkukysymykseen', pakolliset: ['kysymys', 'vastaus'],
+    kentat: {
+      kysymys: lista('loytyi = juna löytyi, perilla = juna tuli perille, jako = jakaminen', 'loytyi', 'perilla', 'jako'),
+      vastaus: lista('Peukku', 'kylla', 'ei'),
+      sekunnit: luku('Seurannan kesto vastaushetkellä', 0, 86400),
+      ohjaamo_sekunnit: luku('Aika ohjaamossa', 0, 86400),
+      katko_sekunnit: luku('Aika, jolloin junan sijainti oli yli 30 s vanha', 0, 86400),
+      sujuvuus: lista('Käynnin sujuvuusluokka', 'hyva', 'kohtalainen', 'huono'),
+    },
   },
   asema_avattu: { selite: 'Aseman junataulu avattiin (asemaa ei kirjata)', pakolliset: [], kentat: {} },
   jako: {
